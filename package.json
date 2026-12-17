@@ -1,6 +1,6 @@
 {
   "name": "gym-os",
-  "version": "3.2.0",
+  "version": "5.0.0",
   "private": true,
   "description": "GYM OS - Gym Management System",
   "main": "server.js",
@@ -9,10 +9,11 @@
     "dev": "node --watch server.js"
   },
   "dependencies": {
-    "express": "^4.21.2",
-    "firebase-admin": "^13.0.0",
     "dotenv": "^16.4.7",
-    "helmet": "^8.0.0",
-    "express-rate-limit": "^7.5.0"
+    "express": "^4.21.2",
+    "express-rate-limit": "^7.5.0",
+    "firebase": "^13.5.1",
+    "firebase-admin": "^13.0.0",
+    "helmet": "^8.0.0"
   }
 }

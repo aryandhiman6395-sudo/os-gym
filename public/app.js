@@ -1713,4 +1713,1773 @@ render();
 })();
 
 const renderBeforeProfile=render;
-render=function(){renderBeforeProfile();if(page!=="Settings"||typeof ownerProfile==='undefined')return;const panel=document.createElement('div');panel.className='settings-grid';panel.innerHTML=`<div class="panel settings-panel"><h2>Owner profile</h2><form id="profileForm"><label>Full name<input name="name" required maxlength="80" value="${esc(ownerProfile.name)}"></label><label>Registered email<input readonly value="${esc(ownerAccountEmail)}"></label><label>Gym name<input name="gymName" maxlength="100" value="${esc(ownerProfile.gymName)}"></label><button class="primary">Save profile</button></form></div><div class="panel settings-panel"><h2>Payment settings</h2><p>Upload your UPI QR code.</p>${ownerProfile.qrImage?`<img class="profileQR" src="${esc(ownerProfile.qrImage)}" alt="UPI QR">`:''}<input id="qrFile" type="file" accept="image/png,image/jpeg,image/webp"><div class="settings-actions"><button class="primary" id="qrSave">Save QR code</button><button class="ghost" id="qrRemove">Remove QR</button></div></div><div class="panel settings-panel"><h2>Account</h2><button class="ghost danger" id="signout">Sign out</button></div>`;$('#app').append(panel);async function persist(next){if(busy)return;busy=true;$('#workspace').inert=true;try{ownerProfile=await profileAPI('PUT',next);updateOwnerHeader();render();alert('Settings saved')}catch(e){alert(e.message)}finally{busy=false;$('#workspace').inert=false}}$('#profileForm').onsubmit=e=>{e.preventDefault();const v=Object.fromEntries(new FormData(e.target));persist({...ownerProfile,name:v.name.trim(),gymName:v.gymName.trim()})};$('#qrSave').onclick=async()=>{try{const file=$('#qrFile').files[0];if(!file||!['image/png','image/jpeg','image/webp'].includes(file.type)||file.size>5*1024*1024)throw Error('Choose a PNG, JPG or WEBP under 5 MB');const bitmap=await createImageBitmap(file);const c=document.createElement('canvas'),scale=Math.min(1,700/Math.max(bitmap.width,bitmap.height));c.width=Math.max(1,Math.round(bitmap.width*scale));c.height=Math.max(1,Math.round(bitmap.height*scale));const ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);ctx.imageSmoothingEnabled=false;ctx.drawImage(bitmap,0,0,c.width,c.height);bitmap.close();const qrImage=c.toDataURL('image/png');if(qrImage.length>400000)throw Error('Use a smaller cropped QR');await persist({...ownerProfile,qrImage})}catch(e){alert(e.message)}};$('#qrRemove').onclick=()=>{if(confirm('Remove QR?'))persist({...ownerProfile,qrImage:''})};$('#signout').onclick=()=>{if(confirm('Sign out?'))location.reload()}};
+render=function(){renderBeforeProfile();if(page!=="Settings"||typeof ownerProfile==='undefined')return;const panel=document.createElement('div');panel.className='settings-grid';panel.innerHTML=`<div class="panel settings-panel"><h2>Owner profile</h2><form id="profileForm"><label>Full name<input name="name" required maxlength="80" value="${esc(ownerProfile.name)}"></label><label>Registered email<input readonly value="${esc(ownerAccountEmail)}"></label><label>Gym name<input name="gymName" maxlength="100" value="${esc(ownerProfile.gymName)}"></label><button class="primary">Save profile</button></form></div><div class="panel settings-panel"><h2>Payment settings</h2><p>Upload your UPI QR code.</p>${ownerProfile.qrImage?`<img class="profileQR" src="${esc(ownerProfile.qrImage)}" alt="UPI QR">`:''}<input id="qrFile" type="file" accept="image/png,image/jpeg,image/webp"><div class="settings-actions"><button class="primary" id="qrSave">Save QR code</button><button class="ghost" id="qrRemove">Remove QR</button></div></div><div class="panel settings-panel"><h2>Account</h2><button class="ghost danger" id="signout">Sign out</button></div>`;$('#app').append(panel);async function persist(next){if(busy)return;busy=true;$('#workspace').inert=true;try{ownerProfile=await profileAPI('PUT',next);updateOwnerHeader();render();alert('Settings saved')}catch(e){alert(e.message)}finally{busy=false;$('#workspace').inert=false}}$('#profileForm').onsubmit=e=>{e.preventDefault();const v=Object.fromEntries(new FormData(e.target));persist({...ownerProfile,name:v.name.trim(),gymName:v.gymName.trim()})};$('#qrSave').onclick=async()=>{try{const file=$('#qrFile').files[0];if(!file||!['image/png','image/jpeg','image/webp'].includes(file.type)||file.size>5*1024*1024)throw Error('Choose a PNG, JPG or WEBP under 5 MB');const bitmap=await createImageBitmap(file);const c=document.createElement('canvas'),scale=Math.min(1,700/Math.max(bitmap.width,bitmap.height));c.width=Math.max(1,Math.round(bitmap.width*scale));c.height=Math.max(1,Math.round(bitmap.height*scale));const ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);ctx.imageSmoothingEnabled=false;ctx.drawImage(bitmap,0,0,c.width,c.height);bitmap.close();const qrImage=c.toDataURL('image/png');if(qrImage.length>400000)throw Error('Use a smaller cropped QR');await persist({...ownerProfile,qrImage})}catch(e){alert(e.message)}};$('#qrRemove').onclick=()=>{if(confirm('Remove QR?'))persist({...ownerProfile,qrImage:''})};$('#signout').onclick = () => signOutOwner()};
+/* =========================================
+   GYM OS 4.2 — PREMIUM OVERVIEW
+   ========================================= */
+
+function gymIcon(name) {
+
+    const icons = {
+        users: `<circle cx="12" cy="7" r="3"/>
+                <path d="M5 21v-3a7 7 0 0 1 14 0v3Z"/>
+                <circle cx="4" cy="10" r="2"/>
+                <circle cx="20" cy="10" r="2"/>`,
+
+        crown: `<path d="m3 7 5 5 4-8 4 8 5-5-3 13H6Z"/>`,
+
+        calendar: `<rect x="3" y="5" width="18" height="16" rx="2"/>
+                   <path d="M7 2v6M17 2v6M3 11h18M8 15h2M14 15h2"/>`,
+
+        wallet: `<rect x="3" y="5" width="18" height="15" rx="3"/>
+                 <path d="M21 10h-7v5h7M16 12.5h1"/>`,
+
+        receipt: `<rect x="5" y="3" width="14" height="18" rx="2"/>
+                  <path d="M8 8h8M8 12h8M8 16h5"/>`,
+
+        cash: `<rect x="2" y="5" width="20" height="14" rx="2"/>
+               <circle cx="12" cy="12" r="3"/>
+               <path d="M5 9v6M19 9v6"/>`,
+
+        chart: `<path d="M5 20V12M12 20V7M19 20V3"
+                      stroke-width="5"/>`,
+
+        refresh: `<path d="M20 7a9 9 0 0 0-16 4M20 3v5h-5
+                          M4 17a9 9 0 0 0 16-4M4 21v-5h5"/>`,
+
+        dumbbell: `<path d="M7 12h10M2 9v6M5 5v14
+                           M19 5v14M22 9v6"
+                           stroke-width="4"/>`,
+
+        check: `<path d="m5 12 4 4L19 6"/>`,
+
+        arrow: `<path d="M5 19 19 5M9 5h10v10"/>`
+    };
+
+    return `
+        <svg viewBox="0 0 24 24"
+             fill="none"
+             stroke="currentColor"
+             stroke-width="2"
+             stroke-linecap="round"
+             stroke-linejoin="round"
+             aria-hidden="true">
+            ${icons[name] || icons.check}
+        </svg>
+    `;
+}
+
+
+function overviewCard(icon, title, value, caption) {
+
+    return `
+        <div class="ov-card">
+
+            <div class="ov-icon">
+                ${gymIcon(icon)}
+            </div>
+
+            <div class="ov-card-title">
+                ${title}
+            </div>
+
+            <strong class="ov-value">
+                ${value}
+            </strong>
+
+            <div class="ov-caption">
+
+                <span class="ov-mini-icon">
+                    ${gymIcon("check")}
+                </span>
+
+                ${caption}
+
+            </div>
+
+        </div>
+    `;
+}
+
+
+let overviewMonths = 6;
+
+
+function changeOverviewMonths(value) {
+
+    overviewMonths = Number(value) === 12 ? 12 : 6;
+
+    renderPremiumOverview();
+}
+
+
+function renderPremiumOverview() {
+
+    const paid = db.payments.filter(paymentPaid);
+
+    const revenue = sum(
+        paid.filter(p => p.date?.startsWith(month()))
+    );
+
+    const expenses = sum(
+        db.expenses.filter(e => e.date?.startsWith(month()))
+    );
+
+    const active = db.members.filter(m =>
+        ["Active", "Expiring"].includes(status(m))
+    ).length;
+
+    const expired = db.members.filter(m =>
+        status(m) === "Expired"
+    ).length;
+
+    const soon = db.members.filter(m =>
+        status(m) === "Expiring"
+    ).sort((a, b) => days(a) - days(b));
+
+    const months = Array.from(
+        { length: overviewMonths },
+        (_, i) => {
+
+            const d = new Date();
+
+            d.setDate(1);
+
+            d.setMonth(
+                d.getMonth() - overviewMonths + 1 + i
+            );
+
+            const key = d.getFullYear() + "-" +
+                String(d.getMonth() + 1).padStart(2, "0");
+
+            return {
+                label: d.toLocaleString("en", {
+                    month: "short"
+                }),
+
+                value: sum(
+                    paid.filter(p => p.date?.startsWith(key))
+                )
+            };
+        }
+    );
+
+    const max = Math.max(
+        1,
+        ...months.map(m => m.value)
+    );
+
+    const recent = db.members
+        .slice(-5)
+        .reverse();
+
+    $("#app").innerHTML = `
+
+        <section class="premium-overview">
+
+            <!-- HERO -->
+
+            <div class="ov-hero">
+
+                <div class="ov-hero-text">
+
+                    <h1>Gym overview</h1>
+
+                    <p>Your business at a glance.</p>
+
+                </div>
+
+                <button class="ov-add"
+                    onclick="editMember()">
+
+                    + Add member
+
+                </button>
+
+                <div class="ov-hero-art">
+                    ${gymIcon("dumbbell")}
+                </div>
+
+            </div>
+
+
+            <!-- SIX STATISTIC CARDS -->
+
+            <div class="ov-stats">
+
+                ${overviewCard(
+                    "users",
+                    "Total members",
+                    db.members.length,
+                    "All registered members"
+                )}
+
+                ${overviewCard(
+                    "crown",
+                    "Active memberships",
+                    active,
+                    "Valid memberships"
+                )}
+
+                ${overviewCard(
+                    "calendar",
+                    "Expired memberships",
+                    expired,
+                    "Renewal required"
+                )}
+
+                ${overviewCard(
+                    "wallet",
+                    "Monthly revenue",
+                    money(revenue),
+                    "Payments received"
+                )}
+
+                ${overviewCard(
+                    "receipt",
+                    "Monthly expenses",
+                    money(expenses),
+                    "Recorded expenses"
+                )}
+
+                ${overviewCard(
+                    "cash",
+                    "Net cash flow",
+                    money(revenue - expenses),
+                    "Revenue less expenses"
+                )}
+
+            </div>
+
+
+            <!-- REVENUE AND WATCHLIST -->
+
+            <div class="ov-panels">
+
+                <div class="ov-panel ov-revenue">
+
+                    <div class="ov-panel-header">
+
+                        <h2>
+                            ${gymIcon("chart")}
+                            Revenue trend
+                        </h2>
+
+                        <select
+                            aria-label="Revenue period"
+                            onchange="changeOverviewMonths(this.value)">
+
+                            <option value="6"
+                                ${overviewMonths === 6
+                                    ? "selected" : ""}>
+                                Last six months
+                            </option>
+
+                            <option value="12"
+                                ${overviewMonths === 12
+                                    ? "selected" : ""}>
+                                Last 12 months
+                            </option>
+
+                        </select>
+
+                    </div>
+
+                    <div class="ov-chart">
+
+                        <div class="ov-axis">
+
+                            <span>${money(max)}</span>
+
+                            <span>${money(max / 2)}</span>
+
+                            <span>₹0</span>
+
+                        </div>
+
+                        <div class="ov-plot">
+
+                            ${months.map(m => `
+
+                                <div class="ov-column">
+
+                                    <div class="ov-bar-area">
+
+                                        <div class="ov-bar"
+                                            style="height:${
+                                                Math.max(
+                                                    0,
+                                                    m.value / max * 100
+                                                )
+                                            }%">
+
+                                            <span>
+                                                ${money(m.value)}
+                                            </span>
+
+                                        </div>
+
+                                    </div>
+
+                                    <small>${m.label}</small>
+
+                                </div>
+
+                            `).join("")}
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <div class="ov-panel ov-watchlist">
+
+                    <h2>
+
+                        ${gymIcon("refresh")}
+
+                        Renewal watchlist
+
+                    </h2>
+
+                    ${soon.length ? soon.map(m => `
+
+                        <div class="ov-watch-member">
+
+                            <strong>${esc(m.name)}</strong>
+
+                            <small>${esc(m.phone)}</small>
+
+                            <span>${days(m)} days left</span>
+
+                        </div>
+
+                    `).join("") : `
+
+                        <p>No upcoming expiries.</p>
+
+                        <div class="ov-empty-art">
+
+                            ${gymIcon("calendar")}
+
+                        </div>
+
+                    `}
+
+                </div>
+
+            </div>
+
+
+            <!-- RECENT MEMBERS -->
+
+            <div class="ov-panel ov-recent">
+
+                <div class="ov-panel-header">
+
+                    <h2>
+
+                        ${gymIcon("users")}
+
+                        Recent members
+
+                    </h2>
+
+                    <button class="ov-view-all"
+                        onclick="go('Members')">
+
+                        View all →
+
+                    </button>
+
+                </div>
+
+                ${table(
+                    [
+                        "Member",
+                        "Joining",
+                        "Expiry",
+                        "Remaining",
+                        "Status"
+                    ],
+
+                    recent.map(m => `
+
+                        <tr>
+
+                            <td>
+
+                                <b>${esc(m.name)}</b>
+
+                                <small>${esc(m.phone)}</small>
+
+                            </td>
+
+                            <td>${esc(m.start)}</td>
+
+                            <td>${esc(m.end)}</td>
+
+                            <td>
+                                ${Math.max(0, days(m))} days
+                            </td>
+
+                            <td>${pill(m)}</td>
+
+                        </tr>
+
+                    `)
+                )}
+
+            </div>
+
+        </section>
+    `;
+}
+
+
+/* CONNECT PREMIUM OVERVIEW */
+
+const renderBefore42 = render;
+
+render = function() {
+
+    renderBefore42();
+
+    if (page === "Overview") {
+
+        renderPremiumOverview();
+
+    }
+};
+
+render();
+/* =========================================
+   GYM OS 4.3 — PREMIUM MEMBERS
+   ========================================= */
+
+function premiumMemberCard(m) {
+
+    const memberStatus = status(m);
+
+    const payment = currentPayment(m);
+
+    const paymentLabel = !payment
+        ? "Not linked"
+        : paymentPaid(payment)
+            ? "Paid"
+            : "Unpaid";
+
+    const remaining = Math.max(0, days(m));
+
+    const progress = Math.min(
+        100,
+        remaining / 30 * 100
+    );
+
+    const initials = String(m.name || "M")
+        .trim()
+        .split(/\s+/)
+        .slice(0, 2)
+        .map(n => n.charAt(0))
+        .join("")
+        .toUpperCase();
+
+    return `
+
+        <article class="pm-card">
+
+            <div class="pm-card-top">
+
+                <div class="pm-avatar">
+                    ${esc(initials)}
+                </div>
+
+                <details class="pm-options">
+
+                    <summary>⋯</summary>
+
+                    <div class="pm-dropdown">
+
+                        <button
+                            onclick="editMember('${m.id}')">
+                            Edit member
+                        </button>
+
+                        <button
+                            onclick="freeze('${m.id}')">
+                            ${m.frozen ? "Unfreeze" : "Freeze"}
+                        </button>
+
+                        <button class="pm-delete"
+                            onclick="removeRecord('members','${m.id}')">
+                            Delete member
+                        </button>
+
+                    </div>
+
+                </details>
+
+            </div>
+
+
+            <div class="pm-person">
+
+                <h3>${esc(m.name)}</h3>
+
+                <p>${esc(m.phone)}</p>
+
+            </div>
+
+
+            <div class="pm-badges">
+
+                <span class="pm-status ${memberStatus}">
+                    ${memberStatus}
+                </span>
+
+                <span class="pm-payment ${
+                    paymentLabel === "Paid"
+                        ? "paid"
+                        : "unpaid"
+                }">
+                    ${paymentLabel}
+                </span>
+
+            </div>
+
+
+            <div class="pm-details">
+
+                <div>
+                    <span>Monthly fee</span>
+                    <strong>${money(Number(m.fee || 0))}</strong>
+                </div>
+
+                <div>
+                    <span>Joining date</span>
+                    <strong>${esc(m.start)}</strong>
+                </div>
+
+                <div>
+                    <span>Expiry date</span>
+                    <strong>${esc(m.end)}</strong>
+                </div>
+
+                <div>
+                    <span>Days remaining</span>
+                    <strong>${remaining} days</strong>
+                </div>
+
+            </div>
+
+
+            <div class="pm-progress">
+
+                <div class="pm-progress-track">
+
+                    <div
+                        class="pm-progress-fill ${memberStatus}"
+                        style="width:${progress}%">
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <div class="pm-actions">
+
+                <button class="pm-edit"
+                    onclick="editMember('${m.id}')">
+
+                    Edit
+
+                </button>
+
+                <button class="pm-renew"
+                    onclick="renewMembership('${m.id}')">
+
+                    Renew
+
+                </button>
+
+            </div>
+
+        </article>
+    `;
+}
+
+
+/* MEMBER SEARCH AND FILTER */
+
+function updatePremiumMembers() {
+
+    const searchValue = query.trim().toLowerCase();
+
+    const members = db.members.filter(m => {
+
+        const matchesSearch =
+            `${m.name} ${m.phone}`
+                .toLowerCase()
+                .includes(searchValue);
+
+        const matchesStatus =
+            filter === "All" ||
+            status(m) === filter;
+
+        return matchesSearch && matchesStatus;
+
+    }).slice().reverse();
+
+    const container =
+        document.getElementById("premiumMemberResults");
+
+    if (!container) return;
+
+    container.innerHTML = members.length
+
+        ? members.map(premiumMemberCard).join("")
+
+        : `
+            <div class="pm-empty">
+
+                ${gymIcon("users")}
+
+                <h3>No members found</h3>
+
+                <p>Try another search or add a new member.</p>
+
+            </div>
+        `;
+
+    const count =
+        document.getElementById("premiumMemberCount");
+
+    if (count) {
+
+        count.textContent =
+            `Showing ${members.length} of ${db.members.length} members`;
+
+    }
+}
+
+
+/* MAIN MEMBERS PAGE */
+
+function renderPremiumMembers() {
+
+    const active = db.members.filter(m =>
+        ["Active", "Expiring"].includes(status(m))
+    ).length;
+
+    const expired = db.members.filter(m =>
+        status(m) === "Expired"
+    ).length;
+
+    $("#app").innerHTML = `
+
+        <section class="premium-members">
+
+            <div class="pm-header">
+
+                <div>
+
+                    <h1>Members</h1>
+
+                    <p>Manage your gym community.</p>
+
+                </div>
+
+                <button class="ov-add"
+                    onclick="editMember()">
+
+                    + Add member
+
+                </button>
+
+            </div>
+
+
+            <div class="pm-stats">
+
+                ${overviewCard(
+                    "users",
+                    "Total members",
+                    db.members.length,
+                    "Registered members"
+                )}
+
+                ${overviewCard(
+                    "crown",
+                    "Active",
+                    active,
+                    "Valid memberships"
+                )}
+
+                ${overviewCard(
+                    "calendar",
+                    "Expired",
+                    expired,
+                    "Renewal required"
+                )}
+
+            </div>
+
+
+            <div class="pm-toolbar">
+
+                <div class="pm-search">
+
+                    <svg viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2">
+
+                        <circle cx="10" cy="10" r="6"/>
+
+                        <path d="m15 15 5 5"/>
+
+                    </svg>
+
+                    <input
+                        id="pmSearch"
+                        type="search"
+                        placeholder="Search name or phone"
+                        value="${esc(query)}"
+                    >
+
+                </div>
+
+                <select id="pmFilter"
+                    aria-label="Filter membership status">
+
+                    ${[
+                        "All",
+                        "Active",
+                        "Expiring",
+                        "Expired",
+                        "Frozen"
+                    ].map(s => `
+
+                        <option
+                            value="${s}"
+                            ${filter === s ? "selected" : ""}>
+
+                            ${s === "All" ? "All status" : s}
+
+                        </option>
+
+                    `).join("")}
+
+                </select>
+
+            </div>
+
+
+            <div id="premiumMemberCount"
+                class="pm-count">
+            </div>
+
+
+            <div class="pm-grid"
+                id="premiumMemberResults">
+            </div>
+
+        </section>
+    `;
+
+
+    document.getElementById("pmSearch")
+        .oninput = function() {
+
+            query = this.value;
+
+            updatePremiumMembers();
+
+        };
+
+
+    document.getElementById("pmFilter")
+        .onchange = function() {
+
+            filter = this.value;
+
+            updatePremiumMembers();
+
+        };
+
+
+    updatePremiumMembers();
+}
+
+
+/* CONNECT MEMBERS PAGE */
+
+const renderBefore43 = render;
+
+render = function() {
+
+    renderBefore43();
+
+    if (page === "Members") {
+
+        renderPremiumMembers();
+
+    }
+};
+
+render();
+/* =========================================
+   GYM OS 4.4 — PREMIUM MEMBERSHIPS
+   ========================================= */
+
+function enhanceMembershipDesign() {
+
+    const app = document.getElementById("app");
+
+    if (!app) return;
+
+    app.classList.toggle(
+        "premium-memberships",
+        page === "Memberships"
+    );
+
+    if (page !== "Memberships") return;
+
+    const icons = [
+
+        `<circle cx="9" cy="8" r="3"/>
+         <path d="M3 21v-3a6 6 0 0 1 12 0v3"/>
+         <path d="M16 5a3 3 0 0 1 0 6"/>
+         <path d="M21 21v-3a6 6 0 0 0-4-5"/>`,
+
+        `<circle cx="12" cy="12" r="9"/>
+         <path d="m8 12 3 3 5-6"/>`,
+
+        `<circle cx="12" cy="12" r="9"/>
+         <path d="M12 7v5l3 2"/>`,
+
+        `<rect x="3" y="5" width="18" height="16" rx="3"/>
+         <path d="M7 3v4M17 3v4M3 10h18"/>
+         <path d="m9 14 6 4m0-4-6 4"/>`
+
+    ];
+
+    app.querySelectorAll(".stats > *")
+        .forEach((card, index) => {
+
+            if (card.querySelector(".ms-icon")) return;
+
+            const icon = document.createElement("div");
+
+            icon.className = "ms-icon";
+
+            icon.innerHTML = `
+
+                <svg viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round">
+
+                    ${icons[index % icons.length]}
+
+                </svg>
+
+            `;
+
+            card.prepend(icon);
+
+        });
+
+    app.querySelectorAll("tbody tr")
+        .forEach(row => {
+
+            const content = row.textContent;
+
+            row.classList.remove(
+                "ms-expired",
+                "ms-expiring",
+                "ms-active"
+            );
+
+            if (/\bExpired\b/i.test(content)) {
+
+                row.classList.add("ms-expired");
+
+            } else if (/\bExpiring\b/i.test(content)) {
+
+                row.classList.add("ms-expiring");
+
+            } else if (/\bActive\b/i.test(content)) {
+
+                row.classList.add("ms-active");
+
+            }
+
+        });
+}
+
+
+/* CONNECT WITH EXISTING RENDER */
+
+const renderBefore44 = render;
+
+render = function() {
+
+    renderBefore44();
+
+    enhanceMembershipDesign();
+
+};
+/* =========================================
+   GYM OS — PREMIUM PAYMENTS DESIGN
+   ========================================= */
+
+function enhancePaymentsDesign() {
+
+    const app = document.getElementById("app");
+
+    if (!app) return;
+
+    app.classList.toggle(
+        "premium-payments",
+        page === "Payments"
+    );
+
+    if (page !== "Payments") return;
+
+    const icons = [
+
+        `<rect x="3" y="5" width="18" height="15" rx="3"/>
+         <path d="M3 9h18"/>
+         <path d="M16 15h2"/>`,
+
+        `<rect x="5" y="3" width="14" height="18" rx="2"/>
+         <path d="M9 8h6M9 12h6M9 16h4"/>`,
+
+        `<rect x="2" y="5" width="20" height="14" rx="3"/>
+         <circle cx="12" cy="12" r="3"/>
+         <path d="M5 12h1M18 12h1"/>`,
+
+        `<path d="m5 3 8 9-8 9"/>
+         <path d="m12 3 8 9-8 9"/>`
+
+    ];
+
+    /* Premium statistics icons */
+
+    app.querySelectorAll(".stats > *")
+        .forEach((card, index) => {
+
+            if (card.querySelector(".pay-stat-icon")) return;
+
+            const icon = document.createElement("div");
+
+            icon.className = "pay-stat-icon";
+
+            icon.innerHTML = `
+
+                <svg viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round">
+
+                    ${icons[index % icons.length]}
+
+                </svg>
+
+            `;
+
+            card.prepend(icon);
+
+        });
+
+
+    /* Payment status styling */
+
+    app.querySelectorAll("tbody tr")
+        .forEach(row => {
+
+            const content = row.textContent;
+
+            row.classList.remove(
+                "pay-paid",
+                "pay-unpaid"
+            );
+
+            if (/\bUnpaid\b/i.test(content)) {
+
+                row.classList.add("pay-unpaid");
+
+            } else if (/\bPaid\b/i.test(content)) {
+
+                row.classList.add("pay-paid");
+
+            }
+
+        });
+
+
+    /* Cash and UPI button styling */
+
+    app.querySelectorAll("button")
+        .forEach(button => {
+
+            const label = button.textContent.trim();
+
+            if (/\bcash\b/i.test(label)) {
+
+                button.classList.add("pay-cash-btn");
+
+            }
+
+            if (/\bupi\b/i.test(label)) {
+
+                button.classList.add("pay-upi-btn");
+
+            }
+
+        });
+
+
+    /* Quick information panel */
+
+    if (!app.querySelector(".pay-quick-info")) {
+
+        const info = document.createElement("div");
+
+        info.className = "pay-quick-info";
+
+        info.innerHTML = `
+
+            <div class="pay-info-icon">i</div>
+
+            <div class="pay-info-content">
+
+                <strong>Quick Info</strong>
+
+                <p>Keep track of all payments and dues easily.</p>
+
+            </div>
+
+        `;
+
+        app.appendChild(info);
+
+    }
+
+}
+
+
+/* CONNECT WITH EXISTING SYSTEM */
+
+const renderBefore45 = render;
+
+render = function() {
+
+    renderBefore45();
+
+    enhancePaymentsDesign();
+
+};
+/* =========================================
+   GYM OS 4.6 — PREMIUM FINANCIAL REPORTS
+   ========================================= */
+
+function enhanceReportsDesign() {
+
+    const app = document.getElementById("app");
+
+    if (!app) return;
+
+    const isReports = [
+        "Reports",
+        "Financial Reports"
+    ].includes(page);
+
+    app.classList.toggle(
+        "premium-reports",
+        isReports
+    );
+
+    if (!isReports) return;
+
+
+    /* FINANCIAL ICONS */
+
+    const reportIcons = {
+
+        revenue: `
+            <path d="M3 18 10 11l4 4 7-10"/>
+            <path d="M15 5h6v6"/>
+            <path d="M3 22h18"/>
+        `,
+
+        cash: `
+            <rect x="2" y="5" width="20"
+                height="14" rx="3"/>
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M5 12h1M18 12h1"/>
+        `,
+
+        upi: `
+            <path d="m5 3 8 9-8 9"/>
+            <path d="m12 3 8 9-8 9"/>
+        `,
+
+        expenses: `
+            <rect x="5" y="3" width="14"
+                height="18" rx="2"/>
+            <path d="M9 8h6M9 12h6M9 16h4"/>
+        `,
+
+        pending: `
+            <circle cx="12" cy="12" r="9"/>
+            <path d="M12 7v5l4 2"/>
+        `,
+
+        balance: `
+            <rect x="3" y="5" width="18"
+                height="15" rx="3"/>
+            <path d="M3 9h18M16 15h2"/>
+        `
+
+    };
+
+
+    /* PREMIUM STATISTICS CARDS */
+
+    app.querySelectorAll(".stats > *")
+        .forEach(card => {
+
+            if (card.querySelector(".report-stat-icon")) {
+                return;
+            }
+
+            const label = card.textContent.toLowerCase();
+
+            let type = "balance";
+
+            if (label.includes("cash")) {
+
+                type = "cash";
+
+            } else if (label.includes("upi")) {
+
+                type = "upi";
+
+            } else if (label.includes("pending")) {
+
+                type = "pending";
+
+            } else if (label.includes("expense")) {
+
+                type = "expenses";
+
+            } else if (label.includes("revenue")) {
+
+                type = "revenue";
+
+            }
+
+            card.classList.add("report-stat-card");
+
+            card.classList.add("report-" + type);
+
+            const icon = document.createElement("div");
+
+            icon.className = "report-stat-icon";
+
+            icon.innerHTML = `
+
+                <svg viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round">
+
+                    ${reportIcons[type]}
+
+                </svg>
+
+            `;
+
+            card.prepend(icon);
+
+
+            /* REVENUE HERO DECORATION */
+
+            if (type === "revenue") {
+
+                const graphic = document.createElement("div");
+
+                graphic.className = "report-revenue-graphic";
+
+                graphic.setAttribute("aria-hidden", "true");
+
+                graphic.innerHTML = `
+
+                    <svg viewBox="0 0 280 140">
+
+                        <defs>
+
+                            <linearGradient
+                                id="reportGradient"
+                                x1="0" y1="0"
+                                x2="0" y2="1">
+
+                                <stop offset="0%"
+                                    stop-color="#9ee76d"
+                                    stop-opacity=".6"/>
+
+                                <stop offset="100%"
+                                    stop-color="#9ee76d"
+                                    stop-opacity="0"/>
+
+                            </linearGradient>
+
+                        </defs>
+
+                        <path
+                            d="M0 130
+                               Q40 55 80 85
+                               T150 48
+                               T210 52
+                               T270 12
+                               L270 140 L0 140Z"
+                            fill="url(#reportGradient)"/>
+
+                        <path
+                            d="M0 130
+                               Q40 55 80 85
+                               T150 48
+                               T210 52
+                               T270 12"
+                            stroke="#d5ffbb"
+                            stroke-width="5"
+                            stroke-linecap="round"
+                            fill="none"/>
+
+                        <circle cx="270" cy="12"
+                            r="7" fill="#ffffff"/>
+
+                    </svg>
+
+                `;
+
+                card.appendChild(graphic);
+
+            }
+
+        });
+
+
+    /* FINANCIAL PANELS */
+
+    app.querySelectorAll(".panel")
+        .forEach(panel => {
+
+            panel.classList.add("premium-report-panel");
+
+        });
+
+
+    /* TRANSACTION TABLES */
+
+    app.querySelectorAll("tbody tr")
+        .forEach(row => {
+
+            row.classList.add("report-transaction-row");
+
+        });
+
+}
+
+
+/* CONNECT WITH EXISTING RENDER */
+
+const renderBefore46 = render;
+
+render = function() {
+
+    renderBefore46();
+
+    enhanceReportsDesign();
+
+};
+/* =========================================
+   GYM OS 4.7 — PREMIUM NOTIFICATIONS
+   ========================================= */
+
+function enhanceNotificationsDesign() {
+
+    const app = document.getElementById("app");
+
+    if (!app) return;
+
+    const isNotifications = page === "Notifications";
+
+    app.classList.toggle(
+        "premium-notifications",
+        isNotifications
+    );
+
+    if (!isNotifications) return;
+
+
+    /* NOTIFICATION ICONS */
+
+    const notificationIcons = {
+
+        clock: `
+            <circle cx="12" cy="12" r="9"/>
+            <path d="M12 6v6l4 2"/>
+        `,
+
+        renewal: `
+            <path d="M20 7v5h-5"/>
+            <path d="M4 17v-5h5"/>
+            <path d="M5 8a8 8 0 0 1 15 4"/>
+            <path d="M19 16a8 8 0 0 1-15-4"/>
+        `,
+
+        hourglass: `
+            <path d="M6 3h12M6 21h12"/>
+            <path d="M7 3v4l5 5-5 5v4"/>
+            <path d="M17 3v4l-5 5 5 5v4"/>
+        `
+
+    };
+
+
+    /* STATISTICS CARDS */
+
+    app.querySelectorAll(".stats > *")
+        .forEach((card, index) => {
+
+            if (card.querySelector(".nt-stat-icon")) {
+                return;
+            }
+
+            const icon = document.createElement("div");
+
+            icon.className = "nt-stat-icon";
+
+            icon.innerHTML = `
+
+                <svg viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round">
+
+                    ${index === 0
+                        ? notificationIcons.clock
+                        : notificationIcons.renewal}
+
+                </svg>
+
+            `;
+
+            card.prepend(icon);
+
+        });
+
+
+    /* NOTIFICATION PANELS */
+
+    app.querySelectorAll(".panel")
+        .forEach(panel => {
+
+            const heading = panel.querySelector(
+                "h2, h3, h4"
+            );
+
+            if (!heading) return;
+
+            const label = heading.textContent
+                .toLowerCase();
+
+            const expired = label.includes("expired");
+
+            const expiring = label.includes("expiring");
+
+            if (!expired && !expiring) return;
+
+            panel.classList.add("nt-panel");
+
+            panel.classList.toggle(
+                "nt-expired",
+                expired
+            );
+
+            panel.classList.toggle(
+                "nt-expiring",
+                expiring
+            );
+
+
+            /* PANEL HEADING ICON */
+
+            if (!heading.querySelector(".nt-heading-icon")) {
+
+                const icon = document.createElement("span");
+
+                icon.className = "nt-heading-icon";
+
+                icon.innerHTML = `
+
+                    <svg viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round">
+
+                        ${expired
+                            ? notificationIcons.clock
+                            : notificationIcons.hourglass}
+
+                    </svg>
+
+                `;
+
+                heading.prepend(icon);
+
+            }
+
+
+            /* EMPTY STATE ILLUSTRATION */
+
+            const emptyMessage = Array.from(
+                panel.querySelectorAll("p, .empty, .muted")
+            ).find(element => {
+
+                return /^no\b.*\b(expiring|expired|memberships)\b/i
+                    .test(element.textContent.trim());
+
+            });
+
+            if (
+                emptyMessage &&
+                !panel.querySelector(".nt-empty-art")
+            ) {
+
+                const illustration =
+                    document.createElement("div");
+
+                illustration.className = "nt-empty-art";
+
+                illustration.setAttribute(
+                    "aria-hidden",
+                    "true"
+                );
+
+                illustration.innerHTML = `
+
+                    <svg viewBox="0 0 150 120"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="5"
+                        stroke-linecap="round"
+                        stroke-linejoin="round">
+
+                        <ellipse cx="75" cy="105"
+                            rx="65" ry="10"
+                            fill="currentColor"
+                            opacity=".08"
+                            stroke="none"/>
+
+                        <rect x="25" y="20"
+                            width="88" height="82"
+                            rx="13"
+                            fill="currentColor"
+                            fill-opacity=".06"/>
+
+                        <path d="M25 43h88"/>
+
+                        <path d="M45 12v18M92 12v18"/>
+
+                        <g fill="currentColor"
+                            stroke="none"
+                            opacity=".65">
+
+                            <rect x="42" y="56"
+                                width="10" height="10" rx="2"/>
+
+                            <rect x="64" y="56"
+                                width="10" height="10" rx="2"/>
+
+                            <rect x="42" y="77"
+                                width="10" height="10" rx="2"/>
+
+                            <rect x="64" y="77"
+                                width="10" height="10" rx="2"/>
+
+                        </g>
+
+                        ${expired ? `
+
+                            <path d="M97 75l30 30
+                                     M127 75l-30 30"
+                                stroke="#d94750"
+                                stroke-width="8"/>
+
+                        ` : `
+
+                            <circle cx="111" cy="87"
+                                r="24" fill="#ffffff"/>
+
+                            <path d="M111 73v14l11 6"/>
+
+                        `}
+
+                    </svg>
+
+                `;
+
+                emptyMessage.before(illustration);
+
+                emptyMessage.classList.add(
+                    "nt-empty-message"
+                );
+
+            }
+
+        });
+
+}
+
+
+/* CONNECT WITH EXISTING RENDER */
+
+const renderBefore47 = render;
+
+render = function() {
+
+    renderBefore47();
+
+    enhanceNotificationsDesign();
+
+};
+/* =========================================
+   GYM OS 4.8 — PREMIUM SETTINGS
+   ========================================= */
+
+function enhanceSettingsDesign() {
+
+    const app = document.getElementById("app");
+
+    if (!app) return;
+
+    app.classList.toggle(
+        "premium-settings",
+        page === "Settings"
+    );
+
+    if (page !== "Settings") return;
+
+    if (typeof ownerProfile === "undefined") return;
+
+
+    /* OWNER PROFILE CARD */
+
+    if (!app.querySelector(".ps-owner-card")) {
+
+        const name = ownerProfile.name || "Owner";
+
+        const gym = ownerProfile.gymName || "Gym owner";
+
+        const profile = document.createElement("div");
+
+        profile.className = "ps-owner-card";
+
+        profile.innerHTML = `
+
+            <div class="ps-avatar">
+                ${esc(name.charAt(0).toUpperCase())}
+            </div>
+
+            <div class="ps-owner-info">
+
+                <h2>${esc(name)}</h2>
+
+                <p>${esc(gym)}</p>
+
+            </div>
+
+            <span class="ps-active">
+                ● Active
+            </span>
+
+        `;
+
+        const firstPanel = app.querySelector(".panel");
+
+        if (firstPanel) {
+
+            const container = firstPanel.closest(
+                ".settings-grid"
+            ) || firstPanel;
+
+            container.before(profile);
+
+        } else {
+
+            app.append(profile);
+
+        }
+
+    }
+
+
+    /* SETTINGS ICONS */
+
+    const icons = {
+
+        data: `
+            <path d="M12 16V4m-5 5 5-5 5 5"/>
+            <path d="M4 15v5h16v-5"/>
+        `,
+
+        user: `
+            <circle cx="12" cy="7" r="4"/>
+            <path d="M4 21v-3a8 8 0 0 1 16 0v3"/>
+        `,
+
+        payment: `
+            <rect x="3" y="5" width="18" height="14" rx="3"/>
+            <path d="M3 10h18M7 15h4"/>
+        `,
+
+        account: `
+            <path d="M12 3l8 3v6c0 5-8 9-8 9s-8-4-8-9V6z"/>
+            <path d="m8 12 3 3 5-6"/>
+        `
+
+    };
+
+
+    /* SETTINGS PANELS */
+
+    app.querySelectorAll(".panel").forEach(panel => {
+
+        const heading = panel.querySelector(
+            "h2, h3, h4"
+        );
+
+        if (!heading) return;
+
+        if (heading.querySelector(".ps-heading-icon")) {
+            return;
+        }
+
+        const title = heading.textContent.toLowerCase();
+
+        let type = "";
+
+        if (/data|backup/.test(title)) {
+
+            type = "data";
+
+        } else if (title.includes("profile")) {
+
+            type = "user";
+
+        } else if (title.includes("payment")) {
+
+            type = "payment";
+
+        } else if (title.includes("account")) {
+
+            type = "account";
+
+        }
+
+        if (!type) return;
+
+        panel.classList.add("ps-panel", "ps-" + type);
+
+        const icon = document.createElement("span");
+
+        icon.className = "ps-heading-icon";
+
+        icon.innerHTML = `
+
+            <svg viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round">
+
+                ${icons[type]}
+
+            </svg>
+
+        `;
+
+        heading.prepend(icon);
+
+    });
+
+
+    /* EXISTING QR PREVIEW */
+
+    const qr = app.querySelector(".profileQR");
+
+    if (qr && !qr.closest(".ps-qr-preview")) {
+
+        const wrapper = document.createElement("div");
+
+        wrapper.className = "ps-qr-preview";
+
+        const info = document.createElement("div");
+
+        info.innerHTML = `
+
+            <strong>Your UPI QR Code</strong>
+
+            <p>Scan to make payments</p>
+
+        `;
+
+        qr.before(wrapper);
+
+        wrapper.append(info, qr);
+
+    }
+
+
+    /* SIGN OUT BUTTON */
+
+    const signout = app.querySelector("#signout");
+
+    if (signout) {
+
+        signout.classList.add("ps-signout");
+
+    }
+
+}
+
+
+/* CONNECT TO EXISTING RENDER */
+
+const renderBefore48 = render;
+
+render = function() {
+
+    renderBefore48();
+
+    enhanceSettingsDesign();
+
+};

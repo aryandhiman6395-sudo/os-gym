@@ -1,3 +1,256 @@
 <!doctype html><html lang="en"><head>
     <link rel="icon" href="data:,">
-    <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>GYM OS — Owner dashboard</title><link rel="stylesheet" href="style.css"></head><body><section id="gate" class="login-screen"><form id="login" class="panel"><div class="brand">GYM<span>OS.</span></div><h1>Owner sign in</h1><label>Full name<input name="ownerName" maxlength="80" required></label><label>Email<input name="email" type="email" required></label><label>Password<input name="password" type="password" required></label><button class="primary">Sign in</button><p id="loginError" role="alert"></p></form></section><div id="workspace" hidden><aside id="sidebar"><div class="brand">GYM<span>OS.</span><small>OWNER WORKSPACE</small></div><nav id="nav"></nav><div class="sidefoot">PRIVATE WORKSPACE<br><small>Gym management system</small></div></aside><main><header><button id="menu" class="ghost" aria-label="Toggle menu">☰</button><span hidden><b id="crumb">Overview</b></span><div class="owner"><strong id="ownerDisplayName">Owner</strong><span id="ownerAvatar">O</span></div></header><section id="app"></section></main><dialog id="modal"><form id="form"><div class="dialoghead"><h2 id="modalTitle"></h2><button type="button" class="ghost" id="close">✕</button></div><div id="fields"></div><button class="primary" type="submit">Save details</button></form></dialog><div id="toast" role="status"></div></div><script src="app.js"></script><script src="auth.js"></script></body></html>
+    <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>GYM OS — Owner dashboard</title><link rel="stylesheet" href="style.css"></head><body>
+        <!-- GYM OS 5.0 AUTHENTICATION -->
+
+<section id="gate" class="login-screen">
+
+    <div class="auth-card">
+
+        <div class="auth-brand">
+            GYM<span>OS.</span>
+        </div>
+
+        <p class="auth-tagline">
+            YOUR PRIVATE GYM WORKSPACE
+        </p>
+
+        <div class="auth-tabs">
+
+            <button type="button"
+                id="loginTab"
+                class="active">
+                Sign in
+            </button>
+
+            <button type="button"
+                id="registerTab">
+                Create account
+            </button>
+
+        </div>
+
+
+        <!-- LOGIN FORM -->
+
+        <form id="login">
+
+            <h1>Welcome back</h1>
+
+            <p class="auth-description">
+                Sign in to manage your gym.
+            </p>
+
+            <label>
+                Email address
+
+                <input
+                    name="email"
+                    type="email"
+                    placeholder="Enter your email"
+                    autocomplete="username"
+                    required
+                >
+            </label>
+
+            <label>
+                Password
+
+                <input
+                    name="password"
+                    type="password"
+                    placeholder="Enter your password"
+                    autocomplete="current-password"
+                    required
+                >
+            </label>
+
+            <button type="button"
+                id="forgotPassword"
+                class="auth-link">
+
+                Forgot password?
+
+            </button>
+
+            <button type="submit"
+                class="primary auth-submit">
+
+                Sign in
+
+            </button>
+
+        </form>
+
+
+        <!-- REGISTRATION FORM -->
+
+        <form id="register" hidden>
+
+            <h1>Create your account</h1>
+
+            <p class="auth-description">
+                Start managing your own gym.
+            </p>
+
+            <label>
+                Full name
+
+                <input
+                    name="ownerName"
+                    type="text"
+                    maxlength="80"
+                    placeholder="Enter your full name"
+                    autocomplete="name"
+                    required
+                >
+            </label>
+
+            <label>
+                Gym name
+
+                <input
+                    name="gymName"
+                    type="text"
+                    maxlength="100"
+                    placeholder="Enter gym name"
+                    autocomplete="organization"
+                    required
+                >
+            </label>
+
+            <label>
+                Email address
+
+                <input
+                    name="email"
+                    type="email"
+                    placeholder="Enter your email"
+                    autocomplete="email"
+                    required
+                >
+            </label>
+
+            <label>
+                Password
+
+                <input
+                    name="password"
+                    type="password"
+                    minlength="8"
+                    placeholder="Minimum 8 characters"
+                    autocomplete="new-password"
+                    required
+                >
+            </label>
+
+            <label>
+                Confirm password
+
+                <input
+                    name="confirmPassword"
+                    type="password"
+                    minlength="8"
+                    placeholder="Confirm your password"
+                    autocomplete="new-password"
+                    required
+                >
+            </label>
+
+            <button type="submit"
+                class="primary auth-submit">
+
+                Create account
+
+            </button>
+
+        </form>
+
+
+        <!-- RESET PASSWORD FORM -->
+
+        <form id="resetPassword" hidden>
+
+            <h1>Reset password</h1>
+
+            <p class="auth-description">
+                Enter your registered email address.
+            </p>
+
+            <label>
+                Email address
+
+                <input
+                    name="email"
+                    type="email"
+                    placeholder="Enter your email"
+                    autocomplete="email"
+                    required
+                >
+            </label>
+
+            <button type="submit"
+                class="primary auth-submit">
+
+                Send reset link
+
+            </button>
+
+            <button type="button"
+                id="backToLogin"
+                class="auth-link">
+
+                Back to sign in
+
+            </button>
+
+        </form>
+
+
+        <!-- AUTHENTICATION MESSAGES -->
+
+        <p id="loginError" role="alert"></p>
+
+        <p id="authSuccess" role="status"></p>
+
+
+        <!-- SECURITY FOOTER -->
+
+        <div class="auth-security">
+
+            <svg viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round">
+
+                <path d="M12 3l8 3v6c0 5-8 9-8 9s-8-4-8-9V6z"/>
+
+                <path d="m8 12 3 3 5-6"/>
+
+            </svg>
+
+            Secure and private gym workspace
+
+        </div>
+
+    </div>
+
+</section>
+<div id="workspace" hidden><aside id="sidebar"><div class="brand">GYM<span>OS.</span><small>OWNER WORKSPACE</small></div><nav id="nav"></nav><div class="sidefoot">PRIVATE WORKSPACE<br><small>Gym management system</small></div></aside><main><header><button id="menu" class="ghost" aria-label="Toggle menu">☰</button><span hidden><b id="crumb">Overview</b></span><div id="cloudSyncStatus" class="cloud-sync-status">
+
+    <span class="cloud-sync-dot"></span>
+
+    <span>Cloud sync</span>
+
+</div>
+<div class="owner"><strong id="ownerDisplayName">Owner</strong><span id="ownerAvatar">O</span></div></header><section id="app"></section></main><dialog id="modal"><form id="form"><div class="dialoghead"><h2 id="modalTitle"></h2><button type="button" class="ghost" id="close">✕</button></div><div id="fields"></div><button class="primary" type="submit">Save details</button></form></dialog><div id="toast" role="status"></div></div>
+<script src="/firebase-sdk/firebase-app-compat.js"></script>
+
+<script src="/firebase-sdk/firebase-auth-compat.js"></script>
+
+<script src="app.js"></script>
+
+<script src="auth.js"></script>
+</body></html>

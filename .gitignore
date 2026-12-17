@@ -7,3 +7,4 @@ serviceAccountKey.json
 *.log
 *.pem
 gymos-backup*.json
+.DS_Store
