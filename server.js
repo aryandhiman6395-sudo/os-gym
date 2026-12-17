@@ -5,7 +5,18 @@ const {getAuth}=require('firebase-admin/auth');const {getFirestore}=require('fir
 if (!process.env.FIREBASE_API_KEY) {
     throw Error("Configure Firebase API key first");
 }
-initializeApp({credential:applicationDefault()});const store=getFirestore(),app=express();
+initializeApp({ credential: applicationDefault() });
+
+const store = getFirestore();
+const app = express();
+
+// =====================================
+// RENDER REVERSE PROXY CONFIGURATION
+// =====================================
+
+if (process.env.RENDER === "true") {
+    app.set("trust proxy", 1);
+}
 app.use(helmet({contentSecurityPolicy:{directives:{scriptSrc:["'self'","'unsafe-inline'"],imgSrc:["'self'","data:"],scriptSrcAttr:["'unsafe-inline'"],styleSrc:["'self'","'unsafe-inline'"],connectSrc: [
     "'self'",
     "https://identitytoolkit.googleapis.com",
