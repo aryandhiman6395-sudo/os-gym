@@ -3483,3 +3483,350 @@ render = function() {
     enhanceSettingsDesign();
 
 };
+/* =====================================================
+   GYM OS 6.2 — SECURE SETTINGS SESSION
+   ===================================================== */
+
+function captureSettingsSession() {
+
+    if (
+        !activeUID ||
+        firebaseAuth?.currentUser?.uid !== activeUID ||
+        workspace.hidden ||
+        busy
+    ) {
+        throw new Error("Account session is not ready.");
+    }
+
+    return {
+        uid: activeUID,
+        generation: sessionGeneration
+    };
+
+}
+
+function isSettingsSessionValid(session) {
+
+    return Boolean(
+        session &&
+        activeUID === session.uid &&
+        firebaseAuth?.currentUser?.uid === session.uid &&
+        sessionGeneration === session.generation &&
+        !workspace.hidden
+    );
+
+}
+
+async function secureProfileSave(session, next) {
+
+    if (!isSettingsSessionValid(session) || busy) {
+        return;
+    }
+
+    busy = true;
+    workspace.inert = true;
+
+    try {
+
+        const updatedProfile = await profileAPI("PUT", next);
+
+        if (!isSettingsSessionValid(session)) return;
+
+        ownerProfile = updatedProfile;
+
+        updateOwnerHeader();
+
+        render();
+
+        alert("Settings saved successfully.");
+
+    } catch (error) {
+
+        if (isSettingsSessionValid(session)) {
+            alert(error.message);
+        }
+
+    } finally {
+
+        busy = false;
+
+        if (isSettingsSessionValid(session)) {
+            workspace.inert = false;
+        }
+
+    }
+
+}
+
+/* =====================================================
+   SECURE SETTINGS EVENT HANDLERS
+   ===================================================== */
+
+function bindSecureSettings() {
+
+    if (page !== "Settings" || !activeUID) return;
+
+    const profileForm = $("#profileForm");
+    const qrSave = $("#qrSave");
+    const qrRemove = $("#qrRemove");
+    const restoreInput = $("#restore");
+
+    // Bind handlers to the account that rendered Settings.
+
+    const session = {
+        uid: activeUID,
+        generation: sessionGeneration
+    };
+
+    // OWNER PROFILE
+
+    if (profileForm) {
+
+        profileForm.onsubmit = async event => {
+
+            event.preventDefault();
+
+            if (!isSettingsSessionValid(session) || busy) return;
+
+            const values = Object.fromEntries(
+                new FormData(event.target)
+            );
+
+            const name = String(values.name || "").trim();
+            const gymName = String(values.gymName || "").trim();
+
+            if (!name || name.length > 80) {
+                return alert("Enter a valid full name.");
+            }
+
+            if (gymName.length > 100) {
+                return alert("Gym name is too long.");
+            }
+
+            await secureProfileSave(session, {
+
+                ...ownerProfile,
+                name,
+                gymName
+
+            });
+
+        };
+
+    }
+
+    // UPI QR UPLOAD
+
+    if (qrSave) {
+
+        qrSave.onclick = async () => {
+
+            if (!isSettingsSessionValid(session) || busy) return;
+
+            try {
+
+                const file = $("#qrFile")?.files[0];
+
+                if (!file) {
+                    throw new Error("Select a QR image first.");
+                }
+
+                const allowedTypes = [
+                    "image/png",
+                    "image/jpeg",
+                    "image/webp"
+                ];
+
+                if (
+                    !allowedTypes.includes(file.type) ||
+                    file.size > 5 * 1024 * 1024
+                ) {
+                    throw new Error(
+                        "Choose a PNG, JPG or WEBP under 5 MB."
+                    );
+                }
+
+                const bitmap = await createImageBitmap(file);
+
+                if (!isSettingsSessionValid(session)) {
+                    bitmap.close();
+                    return;
+                }
+
+                const canvas = document.createElement("canvas");
+
+                const scale = Math.min(
+                    1,
+                    700 / Math.max(bitmap.width, bitmap.height)
+                );
+
+                canvas.width = Math.max(
+                    1,
+                    Math.round(bitmap.width * scale)
+                );
+
+                canvas.height = Math.max(
+                    1,
+                    Math.round(bitmap.height * scale)
+                );
+
+                const ctx = canvas.getContext("2d");
+
+                ctx.fillStyle = "#ffffff";
+
+                ctx.fillRect(
+                    0, 0,
+                    canvas.width,
+                    canvas.height
+                );
+
+                ctx.imageSmoothingEnabled = false;
+
+                ctx.drawImage(
+                    bitmap,
+                    0, 0,
+                    canvas.width,
+                    canvas.height
+                );
+
+                bitmap.close();
+
+                const qrImage = canvas.toDataURL("image/png");
+
+                if (qrImage.length > 400000) {
+                    throw new Error("Use a smaller cropped QR.");
+                }
+
+                if (!isSettingsSessionValid(session) || busy) return;
+
+                await secureProfileSave(session, {
+
+                    ...ownerProfile,
+                    qrImage
+
+                });
+
+            } catch (error) {
+
+                if (isSettingsSessionValid(session)) {
+                    alert(error.message);
+                }
+
+            }
+
+        };
+
+    }
+
+    // REMOVE UPI QR
+
+    if (qrRemove) {
+
+        qrRemove.onclick = async () => {
+
+            if (!isSettingsSessionValid(session) || busy) return;
+
+            if (!confirm("Remove your UPI QR code?")) return;
+
+            if (!isSettingsSessionValid(session)) return;
+
+            await secureProfileSave(session, {
+
+                ...ownerProfile,
+                qrImage: ""
+
+            });
+
+        };
+
+    }
+
+    // SECURE BACKUP RESTORE
+
+    if (restoreInput) {
+
+        restoreInput.onchange = event => {
+
+            event.target.value = "";
+
+            alert(
+                "Backup restore is temporarily disabled " +
+                "until account ownership validation is enabled."
+            );
+
+        };
+
+    }
+
+}
+
+/* =====================================================
+   ACCOUNT-SPECIFIC BACKUP EXPORT
+   ===================================================== */
+
+backup = function () {
+
+    try {
+
+        const session = captureSettingsSession();
+
+        const backupData = {
+
+            application: "GYM OS",
+
+            backupVersion: 2,
+
+            ownerUID: session.uid,
+
+            gymName: ownerProfile.gymName || "",
+
+            exportedAt: new Date().toISOString(),
+
+            data: JSON.parse(JSON.stringify(db))
+
+        };
+
+        if (!isSettingsSessionValid(session)) return;
+
+        const blob = new Blob(
+
+            [JSON.stringify(backupData, null, 2)],
+
+            { type: "application/json" }
+
+        );
+
+        const url = URL.createObjectURL(blob);
+
+        const link = document.createElement("a");
+
+        link.href = url;
+
+        link.download = `gymos-backup-${date()}.json`;
+
+        link.click();
+
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+    } catch (error) {
+
+        alert(error.message);
+
+    }
+
+};
+/* ACTIVATE GYM OS 6.2 */
+
+const renderBeforeSecureSettings62 = render;
+
+render = function () {
+
+    renderBeforeSecureSettings62();
+
+    if (page === "Settings") {
+
+        bindSecureSettings();
+
+    }
+
+};

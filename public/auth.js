@@ -17,7 +17,34 @@ let ownerAccountEmail = "";
 let firebaseAuth = null;
 let authWorking = false;
 let activeUID = null;
+// GYM OS 6.1 — Session protection
 
+let sessionGeneration = 0;
+
+let sessionController = new AbortController();
+
+function invalidateSession() {
+
+    sessionGeneration++;
+
+    sessionController.abort();
+
+    sessionController = new AbortController();
+
+}
+
+function assertSession(uid, generation) {
+
+    if (
+        firebaseAuth?.currentUser?.uid !== uid ||
+        sessionGeneration !== generation
+    ) {
+
+        throw new Error("Account session changed.");
+
+    }
+
+}
 const gate = document.getElementById("gate");
 const workspace = document.getElementById("workspace");
 
@@ -123,9 +150,7 @@ document.getElementById("backToLogin").onclick =
 async function secureRequest(
 
     url,
-
     method = "GET",
-
     body
 
 ) {
@@ -133,35 +158,35 @@ async function secureRequest(
     const user = firebaseAuth?.currentUser;
 
     if (!user || !user.emailVerified) {
-
-        throw new Error(
-            "Please sign in with a verified account."
-        );
-
+        throw new Error("Please sign in with a verified account.");
     }
 
     const requestUID = user.uid;
+    const generation = sessionGeneration;
+    const signal = sessionController.signal;
 
     if (activeUID && activeUID !== requestUID) {
-
         throw new Error("Account session changed.");
-
     }
+
+    if (method !== "GET" && !activeUID) {
+        throw new Error("Workspace is not ready.");
+    }
+
+    const requestBody = body === undefined
+        ? undefined
+        : JSON.stringify(body);
 
     const requestToken = await user.getIdToken();
 
-    if (firebaseAuth.currentUser?.uid !== requestUID) {
-
-        throw new Error("Account session changed.");
-
-    }
+    assertSession(requestUID, generation);
 
     token = requestToken;
 
     const response = await fetch(url, {
 
         method,
-
+        signal,
         cache: "no-store",
 
         headers: {
@@ -172,66 +197,38 @@ async function secureRequest(
 
         },
 
-        body: body === undefined
-
-            ? undefined
-
-            : JSON.stringify(body)
+        body: requestBody
 
     });
 
-    if (firebaseAuth.currentUser?.uid !== requestUID) {
-
-        throw new Error("Account session changed.");
-
-    }
+    assertSession(requestUID, generation);
 
     if (response.status === 401) {
-
-        throw new Error(
-            "Session invalid. Please sign in again."
-        );
-
+        throw new Error("Session invalid. Please sign in again.");
     }
 
     if (response.status === 403) {
-
-        throw new Error(
-            "Access denied."
-        );
-
+        throw new Error("Access denied.");
     }
 
     if (response.status === 409) {
-
-        throw new Error(
-            "Records were updated on another device."
-        );
-
+        throw new Error("Records were updated on another device.");
     }
 
     if (!response.ok) {
-
         throw new Error(
-
-            "Cloud request failed (" +
-            response.status + ")"
-
+            "Cloud request failed (" + response.status + ")"
         );
-
     }
 
     const result = await response.json();
 
-    if (firebaseAuth.currentUser?.uid !== requestUID) {
-
-        throw new Error("Account session changed.");
-
-    }
+    assertSession(requestUID, generation);
 
     return result;
 
 }
+
 
 async function api(method = "GET", body) {
 
@@ -269,7 +266,10 @@ function updateOwnerHeader() {
    ===================================================== */
 
 function clearWorkspace() {
+    invalidateSession();
 
+workspace.hidden = true;
+workspace.inert = true;
     activeUID = null;
 
     token = "";
@@ -319,27 +319,33 @@ function clearWorkspace() {
    LOAD PRIVATE GYM WORKSPACE
    ===================================================== */
 
+
 async function openOwnerWorkspace(user) {
 
+    const uid = user.uid;
+    const generation = sessionGeneration;
+
     if (!user.emailVerified) {
-
         throw new Error("Verify your email address first.");
-
     }
 
-    ownerAccountEmail = user.email;
+    assertSession(uid, generation);
 
-    token = await user.getIdToken(true);
+    const freshToken = await user.getIdToken(true);
+
+    assertSession(uid, generation);
 
     const profile = await profileAPI();
 
+    assertSession(uid, generation);
+
     const cloud = await api("GET");
 
-    if (firebaseAuth.currentUser?.uid !== user.uid) {
+    assertSession(uid, generation);
 
-        return;
+    ownerAccountEmail = user.email;
 
-    }
+    token = freshToken;
 
     ownerProfile = profile;
 
@@ -347,23 +353,21 @@ async function openOwnerWorkspace(user) {
 
     version = cloud.version;
 
-    activeUID = user.uid;
+    activeUID = uid;
 
     updateOwnerHeader();
 
     page = "Overview";
-
     query = "";
-
     filter = "All";
-
     paymentFilter = "All";
+    reportMonth = month();
 
     render();
 
-    gate.hidden = true;
-
+    workspace.inert = false;
     workspace.hidden = false;
+    gate.hidden = true;
 
     authMessage("");
 
@@ -722,18 +726,12 @@ async function initializeOwnerProfile(user) {
 
     if (!savedProfile.name) {
 
-        await profileAPI("PUT", {
+    throw new Error(
+        "Your owner profile is incomplete. " +
+        "Please contact support."
+    );
 
-            ...savedProfile,
-
-            name,
-
-            gymName
-
-        });
-
-    }
-
+}
 
     // Remove obsolete temporary registration data.
 
@@ -960,7 +958,17 @@ async function startFirebaseAuth() {
 
         firebaseAuth.onAuthStateChanged(async user => {
 
-            if (authWorking) return;
+           if (authWorking) {
+
+    if (activeUID && activeUID !== user?.uid) {
+
+        clearWorkspace();
+
+    }
+
+    return;
+
+}
 
             if (!user) {
 
