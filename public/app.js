@@ -4455,3 +4455,300 @@ async function downloadMembersExcel() {
     applyDesktopTheme(getDesktopTheme());
 
 })();
+/* =====================================
+   GYM OS — DESKTOP SETTINGS LAYOUT
+===================================== */
+
+(function () {
+
+    const desktop = window.matchMedia(
+        "(min-width: 768px)"
+    );
+
+    const openedSettings = new Set();
+
+    const icons = {
+
+        user: `<circle cx="12" cy="7" r="4"/>
+               <path d="M4 21v-3a8 8 0 0 1 16 0v3"/>`,
+
+        appearance: `<circle cx="12" cy="12" r="9"/>
+                     <path d="M12 3v18"/>`,
+
+        payment: `<rect x="3" y="5" width="18"
+                        height="14" rx="3"/>
+                  <path d="M3 10h18M7 15h4"/>`,
+
+        reports: `<path d="M12 3v12m-5-5 5 5 5-5"/>
+                  <path d="M4 16v5h16v-5"/>`
+
+    };
+
+    function desktopSettingsIcon(name) {
+
+        return `
+            <svg viewBox="0 0 24 24"
+                width="23" height="23"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round">
+
+                ${icons[name] || icons.user}
+
+            </svg>
+        `;
+    }
+
+    function arrangeDesktopSettings() {
+
+        if (!desktop.matches) return;
+        if (page !== "Settings") return;
+
+        const app = document.getElementById("app");
+
+        if (!app) return;
+
+        if (app.querySelector("#desktopSettingsLayout")) {
+            return;
+        }
+
+        const ownerCard = app.querySelector(
+            ".ps-owner-card"
+        );
+
+        const profilePanel = app
+            .querySelector("#profileForm")
+            ?.closest(".panel");
+
+        const appearancePanel = app.querySelector(
+            "#desktopAppearance"
+        );
+
+        const paymentPanel = app
+            .querySelector("#qrFile")
+            ?.closest(".panel");
+
+        const reportsPanel = (
+            app.querySelector("#downloadMembersExcelBtn") ||
+            app.querySelector("#restore")
+        )?.closest(".panel");
+
+        const accountPanel = app
+            .querySelector("#signout")
+            ?.closest(".panel");
+
+        if (
+            !profilePanel ||
+            !appearancePanel ||
+            !paymentPanel ||
+            !reportsPanel ||
+            !accountPanel
+        ) return;
+
+
+        const settings = [
+
+            {
+                key: "profile",
+                title: "Owner Profile",
+                description: "Personal and gym details",
+                icon: "user",
+                panel: profilePanel
+            },
+
+            {
+                key: "appearance",
+                title: "Appearance",
+                description: "Personalise your desktop theme",
+                icon: "appearance",
+                panel: appearancePanel
+            },
+
+            {
+                key: "payment",
+                title: "Payment Settings",
+                description: "Manage your UPI QR code",
+                icon: "payment",
+                panel: paymentPanel
+            },
+
+            {
+                key: "reports",
+                title: "Download Reports",
+                description: "Export your gym records to Excel",
+                icon: "reports",
+                panel: reportsPanel
+            }
+
+        ];
+
+
+        const layout = document.createElement("div");
+
+        layout.id = "desktopSettingsLayout";
+
+
+        /* OWNER SUMMARY */
+
+        if (ownerCard) {
+
+            layout.append(ownerCard);
+
+        }
+
+
+        /* PREFERENCES LABEL */
+
+        const label = document.createElement("div");
+
+        label.className = "ds-label";
+
+        label.textContent = "Preferences";
+
+        layout.append(label);
+
+
+        /* SETTINGS OPTIONS */
+
+        settings.forEach(item => {
+
+            const details = document.createElement(
+                "details"
+            );
+
+            details.className = "ds-option";
+
+            details.dataset.setting = item.key;
+
+            details.open = openedSettings.has(item.key);
+
+
+            const summary = document.createElement(
+                "summary"
+            );
+
+            summary.innerHTML = `
+
+                <div class="ds-icon">
+                    ${desktopSettingsIcon(item.icon)}
+                </div>
+
+                <div class="ds-option-text">
+
+                    <strong>${item.title}</strong>
+
+                    <small>${item.description}</small>
+
+                </div>
+
+                <svg class="ds-arrow"
+                    width="20"
+                    height="20"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2">
+
+                    <path d="m6 9 6 6 6-6"/>
+
+                </svg>
+
+            `;
+
+
+            const content = document.createElement("div");
+
+            content.className = "ds-content";
+
+            item.panel.classList.add("ds-inner-panel");
+
+            content.append(item.panel);
+
+            details.append(summary, content);
+
+            layout.append(details);
+
+
+            details.addEventListener("toggle", () => {
+
+                if (!details.isConnected) return;
+
+                if (details.open) {
+
+                    openedSettings.add(item.key);
+
+                } else {
+
+                    openedSettings.delete(item.key);
+
+                }
+
+            });
+
+        });
+
+
+        /* SIGN OUT */
+
+        accountPanel.classList.add("ds-account");
+
+        layout.append(accountPanel);
+
+
+        /* FOOTER */
+
+        const footer = document.createElement("div");
+
+        footer.className = "ds-footer";
+
+        footer.innerHTML = `
+
+            <strong>GYM OS</strong>
+
+            <p>Gym Management System</p>
+
+            <small>Your gym. Your workspace.</small>
+
+        `;
+
+        layout.append(footer);
+
+
+        /* APPLY NEW LAYOUT */
+
+        app.replaceChildren(layout);
+
+    }
+
+
+    const previousRender = render;
+
+    render = function () {
+
+        previousRender();
+
+        arrangeDesktopSettings();
+
+    };
+
+
+    const settingsObserver = new MutationObserver(() => {
+
+        arrangeDesktopSettings();
+
+    });
+
+    settingsObserver.observe(
+        document.getElementById("workspace"),
+        {
+            childList: true,
+            subtree: true
+        }
+    );
+
+
+    arrangeDesktopSettings();
+
+})();

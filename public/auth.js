@@ -367,6 +367,7 @@ async function openOwnerWorkspace(user) {
 
     workspace.inert = false;
     workspace.hidden = false;
+    playGymIntro(user.uid);
     gate.hidden = true;
 
     authMessage("");
@@ -617,6 +618,7 @@ await initializeNewAccount(
 );
 
         await user.sendEmailVerification();
+        playGymIntro(user.uid, true);
 
         await firebaseAuth.signOut();
 
@@ -815,10 +817,15 @@ async function (event) {
 
         await initializeOwnerProfile(user);
 
-        await openOwnerWorkspace(user);
+try {
+    sessionStorage.removeItem(
+        "gymos_intro_seen_" + user.uid
+    );
+} catch {}
 
-        form.reset();
+await openOwnerWorkspace(user);
 
+form.reset();
     } catch (error) {
 
         authMessage(friendlyAuthError(error));
@@ -1284,3 +1291,114 @@ window.addEventListener(
 );
 
 updateCloudIndicator();
+/* =====================================
+   GYM OS — ONE TIME INTRO CONTROLLER
+===================================== */
+
+let gymIntroPlaying = false;
+
+function playGymIntro(uid, force = false) {
+
+    const intro = document.getElementById("gymIntro");
+
+    if (!intro || !uid || gymIntroPlaying) return;
+
+    const key = "gymos_intro_seen_" + uid;
+
+    try {
+
+        if (!force && sessionStorage.getItem(key)) {
+            return;
+        }
+
+        sessionStorage.setItem(key, "true");
+
+    } catch (error) {
+
+        console.warn("Intro storage unavailable.");
+
+        const navigation =
+            performance.getEntriesByType("navigation")[0];
+
+        if (!force && navigation?.type === "reload") {
+            return;
+        }
+    }
+
+    gymIntroPlaying = true;
+
+    intro.hidden = false;
+
+    intro.classList.add("gym-intro-playing");
+
+    const reducedMotion = window.matchMedia(
+        "(prefers-reduced-motion: reduce)"
+    ).matches;
+
+    setTimeout(() => {
+
+        intro.classList.remove("gym-intro-playing");
+
+        intro.hidden = true;
+
+        gymIntroPlaying = false;
+
+    }, reducedMotion ? 200 : 2400);
+
+}
+/* =====================================
+   LOGIN ERROR ANIMATION CONTROLLER
+   ===================================== */
+
+(() => {
+
+    const errorBox = document.getElementById("loginError");
+
+    if (!errorBox) return;
+
+    const observer = new MutationObserver(() => {
+
+        if (!errorBox.textContent.trim()) return;
+
+        errorBox.classList.remove("login-error-fade");
+
+        void errorBox.offsetWidth;
+
+        errorBox.classList.add("login-error-fade");
+
+    });
+
+    observer.observe(errorBox, {
+        childList: true,
+        characterData: true,
+        subtree: true
+    });
+
+})();
+/* AUTH SUCCESS FADE CONTROLLER */
+
+(() => {
+
+    const successBox = document.getElementById("authSuccess");
+
+    if (!successBox) return;
+
+    const observer = new MutationObserver(() => {
+
+        if (!successBox.textContent.trim()) return;
+
+        successBox.classList.remove("login-success-fade");
+
+        void successBox.offsetWidth;
+
+        successBox.classList.add("login-success-fade");
+
+    });
+
+    observer.observe(successBox, {
+        childList: true,
+        characterData: true,
+        subtree: true
+    });
+
+})();

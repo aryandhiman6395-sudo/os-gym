@@ -78,56 +78,36 @@
             .toUpperCase();
 
         document.getElementById("gymMobileHeader").innerHTML = `
-            <div class="gm-logo gm-metal-logo">
+            <div class="gm-logo gm-simple-logo"
+    role="button"
+    tabindex="0"
+    aria-label="Go to Overview"
+    onclick="go('Overview')"
+    onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();go('Overview')}">
 
-    <svg viewBox="0 0 64 64" aria-hidden="true">
+    <svg viewBox="0 0 24 24"
+        width="22"
+        height="22"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round">
 
-        <defs>
-
-            <linearGradient id="gmChrome"
-                x1="0" y1="0" x2="0" y2="1">
-
-                <stop offset="0%" stop-color="#ffffff"/>
-                <stop offset="25%" stop-color="#c8ced7"/>
-                <stop offset="48%" stop-color="#424954"/>
-                <stop offset="65%" stop-color="#aab2bf"/>
-                <stop offset="85%" stop-color="#ffffff"/>
-                <stop offset="100%" stop-color="#626b78"/>
-
-            </linearGradient>
-
-        </defs>
-
-        <g transform="rotate(-35 32 32)"
-            fill="url(#gmChrome)"
-            stroke="#7b8491"
-            stroke-width=".7">
-
-            <rect x="12" y="28"
-                width="40" height="8" rx="3"/>
-
-            <rect x="9" y="20"
-                width="8" height="24" rx="3"/>
-
-            <rect x="18" y="13"
-                width="9" height="38" rx="3"/>
-
-            <rect x="37" y="13"
-                width="9" height="38" rx="3"/>
-
-            <rect x="47" y="20"
-                width="8" height="24" rx="3"/>
-
-        </g>
+        <path d="M3 9v6M7 5v14M17 5v14M21 9v6M7 12h10"/>
 
     </svg>
-
-    <span class="gm-logo-shine"></span>
 
 </div>
 
            <div class="gm-brand">
-    <strong id="gmOwnerFirstName"></strong>
+    <strong id="gmOwnerFirstName"
+        role="button"
+        tabindex="0"
+        aria-label="Go to Overview"
+        onclick="go('Overview')"
+        onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();go('Overview')}">
+    </strong>
 </div>
 
             <button class="gm-header-button"
@@ -137,11 +117,24 @@
                 ${alerts ? '<i class="gm-dot"></i>' : ""}
             </button>
 
-            <button class="gm-header-button"
-                aria-label="Owner settings"
-                onclick="go('Settings')">
-                ${esc(initials)}
-            </button>
+            <button class="gm-header-button gm-menu-button"
+    aria-label="Open navigation menu"
+    aria-expanded="false"
+    onclick="toggleGymMobileMenu()">
+
+    <svg viewBox="0 0 24 24"
+        width="23"
+        height="23"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round">
+
+        <path d="M4 6h16M4 12h16M4 18h16"/>
+
+    </svg>
+
+</button>
         `;
 
         document.getElementById("gymMobileNav").innerHTML =
@@ -1145,104 +1138,354 @@
 
         updateList();
     }
+    function detailIcon(name) {
 
-    function openMemberDetails(memberId) {
+    const paths = {
+        phone: '<path d="M5 3h4l2 5-3 2c2 4 3 5 7 7l2-3 5 2v4c-9 4-23-10-17-17z"/>',
 
-        const m = member(memberId);
+        calendar: '<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 2v6M17 2v6M3 11h18"/>',
 
-        if (!m) return;
+        wallet: '<rect x="3" y="6" width="18" height="15" rx="3"/><path d="M21 11h-6v5h6"/>',
 
-        const p = currentPayment(m);
+        clock: '<circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 3"/>',
 
-        const dialog = $("#modal");
+        edit: '<path d="m4 16 12-12 4 4L8 20H4z"/>',
 
-        $("#modalTitle").textContent = m.name;
+        renew: '<path d="M20 7a9 9 0 0 0-15 0L3 10m0-6v6h6M4 17a9 9 0 0 0 15 0l2-3m0 6v-6h-6"/>',
 
-        $("#fields").innerHTML = `
+        freeze: '<path d="M12 2v20M3 7l18 10M3 17 21 7M9 4l3 3 3-3M9 20l3-3 3 3"/>',
 
-            <div class="gm-detail-info">
+        delete: '<path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7M14 10v7"/>',
 
-                <p>Phone: ${esc(m.phone)}</p>
-                <p>Joining: ${formattedDate(m.start)}</p>
-                <p>Expiry: ${formattedDate(m.end)}</p>
-                <p>Status: ${status(m)}</p>
-                <p>Fee: ${money(m.fee || 0)}</p>
+        arrow: '<path d="m9 6 6 6-6 6"/>'
+    };
+
+    return `
+        <svg class="md-icon"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true">
+
+            ${paths[name] || paths.wallet}
+
+        </svg>
+    `;
+}
+
+function detailRow(icon, label, value) {
+
+    return `
+        <div class="md-row">
+            ${detailIcon(icon)}
+            <span>${label}</span>
+            <strong>${esc(String(value))}</strong>
+        </div>
+    `;
+}
+
+function decorateDetailActions() {
+
+    $("#fields")
+        .querySelectorAll(".gm-detail-actions button")
+        .forEach(button => {
+
+            const label = button.textContent.trim();
+
+            const symbol =
+                button.dataset.action || "wallet";
+
+            button.innerHTML = `
+                <span class="md-action-icon">
+                    ${detailIcon(symbol)}
+                </span>
+
+                <span class="md-action-label">
+                    ${esc(label)}
+                </span>
+
+                ${detailIcon("arrow")}
+            `;
+
+        });
+}
+function openMemberDetails(memberId) {
+
+    const m = member(memberId);
+
+    if (!m) return;
+
+    const p = currentPayment(m);
+    const dialog = $("#modal");
+
+    const state = status(m);
+    const remaining = Math.max(0, days(m));
+
+    const duration = Math.round(
+        (Date.parse(m.end) - Date.parse(m.start))
+        / 86400000
+    );
+
+    const validDuration =
+        Number.isFinite(duration) && duration > 0;
+
+    const progress = validDuration
+        ? Math.max(0, Math.min(100,
+            remaining / duration * 100))
+        : 0;
+
+    const badge = `
+        <span class="gm-profile-status"
+            data-status="${esc(state)}">
+            ${esc(state)}
+        </span>
+    `;
+
+    const paymentState = !p
+        ? "Pending"
+        : paymentPaid(p) ? "Paid" : "Due";
+
+    dialog.classList.remove("gm-premium-payment");
+
+    dialog.classList.add(
+        "gm-premium-member",
+        "gm-premium-details"
+    );
+
+    $("#modalTitle").textContent = "Member Details";
+
+    $("#fields").innerHTML = `
+
+        <div class="gm-member-profile md-profile">
+
+            <div class="gm-profile-initials">
+                ${esc(initials(m.name))}
+            </div>
+
+            <div class="md-identity">
+
+                <div class="md-name">
+                    <h2>${esc(m.name)}</h2>
+                    ${badge}
+                </div>
+
+                <small>
+                    Member ID: #${esc(
+                        String(m.id).slice(-8).toUpperCase()
+                    )}
+                </small>
 
             </div>
 
-            <div class="gm-detail-actions">
+        </div>
 
-                <button type="button"
-                    data-action="edit">
-                    Edit Member
-                </button>
+        <div class="md-info">
 
-                <button type="button"
-                    data-action="renew">
-                    Renew Membership
-                </button>
+            ${detailRow(
+                "phone",
+                "Phone",
+                m.phone || "Not available"
+            )}
 
-                ${!p ? `
-                    <button type="button"
-                        data-action="setup">
-                        Set Up Payment
-                    </button>
-                ` : !paymentPaid(p) ? `
-                    <button type="button"
-                        data-action="cash">
-                        Confirm Cash Payment
-                    </button>
+            ${detailRow(
+                "calendar",
+                "Joined",
+                formattedDate(firstJoin(m))
+            )}
 
-                    <button type="button"
-                        data-action="upi">
-                        Pay via UPI
-                    </button>
-                ` : ""}
+            ${detailRow(
+                "calendar",
+                "Expiry",
+                formattedDate(m.end)
+            )}
 
-                <button type="button"
-                    data-action="freeze">
-                    ${m.frozen ? "Unfreeze" : "Freeze"} Member
-                </button>
+            ${detailRow(
+                "wallet",
+                "Fee",
+                money(m.fee || 0)
+            )}
 
-                <button type="button"
-                    data-action="delete"
-                    class="gm-negative">
-                    Delete Member
-                </button>
+        </div>
+
+        <div class="md-metrics">
+
+            <div class="md-tile">
+
+                ${detailIcon("calendar")}
+
+                <div>
+                    <small>Membership</small>
+
+                    <strong>
+                        ${validDuration
+                            ? duration + " Days"
+                            : "—"}
+                    </strong>
+                </div>
+
+                <div class="md-progress">
+                    <i style="width:${progress}%"></i>
+                </div>
 
             </div>
-        `;
 
-        $("#form").onsubmit = event => {
+            <div class="md-tile">
 
-            event.preventDefault();
+                ${detailIcon("clock")}
 
-            dialog.close();
-        };
+                <div>
+                    <small>Remaining</small>
+                    <strong>${remaining} Days</strong>
+                </div>
 
-        $("#fields").querySelectorAll("[data-action]")
-            .forEach(button => {
+                <small class="md-tile-note">
+                    Current cycle
+                </small>
 
-                button.onclick = () => {
+            </div>
 
-                    dialog.close();
+        </div>
 
-                    const actions = {
-                        edit: () => editMember(m.id),
-                        renew: () => renewMembership(m.id),
-                        setup: () => setupMemberPayment(m.id),
-                        cash: () => confirmCashPayment(p.id),
-                        upi: () => openUPIPayment(p.id),
-                        freeze: () => freeze(m.id),
-                        delete: () => removeRecord("members", m.id)
-                    };
+        <div class="md-status-card">
 
-                    actions[button.dataset.action]?.();
-                };
-            });
+            ${detailIcon("calendar")}
 
+            <div>
+                <strong>Membership Status</strong>
+
+                <small>
+                    Expiry: ${formattedDate(m.end)}
+                </small>
+            </div>
+
+            ${badge}
+
+        </div>
+
+        <div class="md-status-card">
+
+            ${detailIcon("wallet")}
+
+            <div>
+                <strong>Payment Status</strong>
+                <small>${money(m.fee || 0)}</small>
+            </div>
+
+            <span class="gm-profile-status"
+                data-status="${paymentState}">
+
+                ${!p ? "Not Set Up" : paymentState}
+
+            </span>
+
+        </div>
+
+        <h3 class="gm-actions-heading">
+            Quick Actions
+        </h3>
+
+        <div class="gm-detail-actions">
+
+            <button type="button" data-action="edit">
+                Edit Member
+            </button>
+
+            <button type="button" data-action="renew">
+                Renew Membership
+            </button>
+
+            ${!p ? `
+
+                <button type="button" data-action="setup">
+                    Set Up Payment
+                </button>
+
+            ` : !paymentPaid(p) ? `
+
+                <button type="button" data-action="cash">
+                    Confirm Cash Payment
+                </button>
+
+                <button type="button" data-action="upi">
+                    Pay via UPI
+                </button>
+
+            ` : ""}
+
+            <button type="button" data-action="freeze">
+                ${m.frozen ? "Unfreeze" : "Freeze"} Member
+            </button>
+
+            <button type="button"
+                data-action="delete"
+                class="gm-negative">
+
+                Delete Member
+
+            </button>
+
+        </div>
+    `;
+
+    decorateDetailActions();
+
+    $("#form").onsubmit = event => {
+        event.preventDefault();
+        dialog.close();
+    };
+
+    const actions = {
+
+        edit: () => editMember(m.id),
+
+        renew: () => renewMembership(m.id),
+
+        setup: () => setupMemberPayment(m.id),
+
+        cash: () => {
+            if (p) confirmCashPayment(p.id);
+        },
+
+        upi: () => {
+            if (p) openUPIPayment(p.id);
+        },
+
+        freeze: () => freeze(m.id),
+
+        delete: () => removeRecord("members", m.id)
+
+    };
+
+    $("#fields")
+        .querySelectorAll("[data-action]")
+        .forEach(button => {
+
+            button.onclick = () => {
+
+                dialog.close();
+
+                actions[button.dataset.action]?.();
+
+            };
+
+        });
+
+    if (!dialog.open) {
         dialog.showModal();
     }
+
+    dialog.scrollTop = 0;
+    $("#fields").scrollTop = 0;
+
+    requestAnimationFrame(() => {
+        dialog.scrollTop = 0;
+        $("#fields").scrollTop = 0;
+    });
+
+}
 
     /* =====================================
        PAYMENTS PAGE
@@ -1591,90 +1834,175 @@
 
     function openPaymentDetails(paymentId) {
 
-        const p = db.payments.find(x =>
-            x.id === paymentId
-        );
+    const p = db.payments.find(x =>
+        x.id === paymentId
+    );
 
-        if (!p) return;
+    if (!p) return;
 
-        const m = member(p.memberId);
+    const m = member(p.memberId);
+    const received = paymentPaid(p);
+    const dialog = $("#modal");
 
-        const received = paymentPaid(p);
+    dialog.classList.remove("gm-premium-member");
 
-        const dialog = $("#modal");
+    dialog.classList.add(
+        "gm-premium-payment",
+        "gm-premium-details"
+    );
 
-        $("#modalTitle").textContent = "Payment Details";
+    $("#modalTitle").textContent = "Payment Details";
 
-        $("#fields").innerHTML = `
+    $("#fields").innerHTML = `
 
-            <div class="gm-payment-detail">
+        <div class="gm-payment-detail md-payment-hero">
 
-                <div class="gm-avatar gm-tone-purple">
+            <div class="md-payment-person">
+
+                <div class="gm-profile-initials">
                     ${esc(initials(m?.name))}
                 </div>
 
-                <h2>${esc(m?.name || "Member")}</h2>
+                <div>
 
-                <strong class="gm-detail-amount">
-                    ${money(received
-                        ? p.amount : p.dueAmount)}
-                </strong>
+                    <h2>
+                        ${esc(m?.name || "Member")}
+                    </h2>
 
-                <span class="gm-status gm-tone-${
-                    received ? "green" : "red"
-                }">
-                    ${received ? "Paid" : "Payment Due"}
-                </span>
+                    <small>Membership Payment</small>
 
-                <p>Method: ${esc(p.method || "Pending")}</p>
-
-                <p>Membership expiry:
-                    ${formattedDate(p.cycleEnd || m?.end)}
-                </p>
+                </div>
 
             </div>
 
-            ${!received ? `
-                <div class="gm-detail-actions">
+            <div class="md-payment-amount-box">
 
-                    <button type="button" id="gmCashPay">
-                        Confirm Cash Payment
-                    </button>
+                <small>
+                    ${received
+                        ? "Amount Received"
+                        : "Amount Due"}
+                </small>
 
-                    <button type="button" id="gmUPIPay">
-                        Pay via UPI
-                    </button>
+                <strong class="gm-detail-amount">
 
-                </div>
-            ` : ""}
-        `;
+                    ${money(received
+                        ? p.amount
+                        : p.dueAmount)}
 
-        $("#form").onsubmit = event => {
+                </strong>
 
-            event.preventDefault();
+                <span class="gm-profile-status"
+                    data-status="${received ? "Paid" : "Due"}">
+
+                    ${received ? "Paid" : "Payment Due"}
+
+                </span>
+
+            </div>
+
+        </div>
+
+        <div class="md-info">
+
+            ${detailRow(
+                "wallet",
+                "Method",
+                p.method || "Pending"
+            )}
+
+            ${detailRow(
+                "calendar",
+                "Expiry",
+                formattedDate(p.cycleEnd || m?.end)
+            )}
+
+            ${detailRow(
+                "calendar",
+                "Cycle Start",
+                formattedDate(p.cycleStart || m?.start)
+            )}
+
+            ${received ? detailRow(
+                "calendar",
+                "Paid On",
+                formattedDate(p.paidAt || p.date)
+            ) : ""}
+
+        </div>
+
+        ${!received ? `
+
+            <h3 class="gm-actions-heading">
+                Payment Options
+            </h3>
+
+            <div class="gm-detail-actions">
+
+                <button type="button"
+                    id="gmCashPay"
+                    data-action="cash">
+
+                    Confirm Cash Payment
+
+                </button>
+
+                <button type="button"
+                    id="gmUPIPay"
+                    data-action="upi">
+
+                    Pay via UPI
+
+                </button>
+
+            </div>
+
+        ` : ""}
+
+    `;
+
+    decorateDetailActions();
+
+    $("#form").onsubmit = event => {
+
+        event.preventDefault();
+
+        dialog.close();
+
+    };
+
+    if (!received) {
+
+        $("#gmCashPay").onclick = () => {
 
             dialog.close();
+
+            confirmCashPayment(p.id);
+
         };
 
-        if (!received) {
+        $("#gmUPIPay").onclick = () => {
 
-            $("#gmCashPay").onclick = () => {
+            dialog.close();
 
-                dialog.close();
+            openUPIPayment(p.id);
 
-                confirmCashPayment(p.id);
-            };
+        };
 
-            $("#gmUPIPay").onclick = () => {
+    }
 
-                dialog.close();
-
-                openUPIPayment(p.id);
-            };
-        }
-
+    if (!dialog.open) {
         dialog.showModal();
     }
+
+    dialog.scrollTop = 0;
+    $("#fields").scrollTop = 0;
+
+    requestAnimationFrame(() => {
+        dialog.scrollTop = 0;
+        $("#fields").scrollTop = 0;
+    });
+
+}
 
     /* MOBILE PAGE CONTROLLER */
 
@@ -2990,3 +3318,401 @@ downloadReportsObserver.observe(
 );
 
 setupDownloadReports();
+/* =====================================
+   GYM OS — MOBILE NAVIGATION MENU
+===================================== */
+
+function closeGymMobileMenu() {
+
+    document.getElementById("gmMenuOverlay")?.remove();
+
+    document.querySelector(".gm-menu-button")
+        ?.setAttribute("aria-expanded", "false");
+
+}
+
+
+function toggleGymMobileMenu() {
+
+    if (document.getElementById("gmMenuOverlay")) {
+
+        closeGymMobileMenu();
+        return;
+
+    }
+
+    if (!window.matchMedia("(max-width: 767px)").matches) {
+        return;
+    }
+
+
+    const menuPages = [
+
+    ["Settings",
+        '<circle cx="12" cy="12" r="4"/><path d="m9 3-1 3-3 1-2 3 2 2-1 3 2 2 3-1 2 4 3-1 1-3 3-1 2-3-2-2 1-3-3-1-1-3z"/>']
+
+];
+
+
+    const overlay = document.createElement("div");
+
+    overlay.id = "gmMenuOverlay";
+
+    overlay.innerHTML = `
+
+        <div class="gm-menu-panel">
+
+            <div class="gm-menu-heading">
+
+                <strong>Menu</strong>
+
+                <button class="gm-menu-close"
+                    aria-label="Close menu"
+                    onclick="closeGymMobileMenu()">
+
+                    <svg viewBox="0 0 24 24"
+                        width="22" height="22"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2">
+
+                        <path d="m6 6 12 12M18 6 6 18"/>
+
+                    </svg>
+
+                </button>
+
+            </div>
+
+
+            <div class="gm-menu-list">
+
+                ${menuPages.map(([name, symbol]) => `
+
+                    <button
+                        class="gm-menu-item ${
+                            page === name ? "active" : ""
+                        }"
+
+                        ${page === name
+                            ? 'aria-current="page"'
+                            : ""}
+
+                        onclick="closeGymMobileMenu(); go('${name}')">
+
+                        <svg viewBox="0 0 24 24"
+                            width="22" height="22"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="1.8"
+                            stroke-linecap="round"
+                            stroke-linejoin="round">
+
+                            ${symbol}
+
+                        </svg>
+
+                        <span>${name}</span>
+
+                        <svg class="gm-menu-arrow"
+                            viewBox="0 0 24 24"
+                            width="17" height="17"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="1.8">
+
+                            <path d="m9 6 6 6-6 6"/>
+
+                        </svg>
+
+                    </button>
+
+                `).join("")}
+
+            </div>
+
+        </div>
+
+    `;
+
+
+    overlay.addEventListener("click", event => {
+
+        if (event.target === overlay) {
+            closeGymMobileMenu();
+        }
+
+    });
+
+
+    document.body.append(overlay);
+
+    document.querySelector(".gm-menu-button")
+        ?.setAttribute("aria-expanded", "true");
+
+}
+
+
+document.addEventListener("keydown", event => {
+
+    if (event.key === "Escape") {
+        closeGymMobileMenu();
+    }
+
+});
+
+
+window.matchMedia("(max-width: 767px)")
+    .addEventListener("change", closeGymMobileMenu);
+
+
+(function () {
+
+    const previousGo = go;
+
+    go = function (nextPage) {
+
+        closeGymMobileMenu();
+
+        previousGo(nextPage);
+
+    };
+
+})();
+/* =====================================
+   GYM OS — MOBILE SWIPE NAVIGATION
+===================================== */
+
+(function () {
+
+    const swipePages = [
+        "Overview",
+        "Members",
+        "Payments",
+        "Reports"
+    ];
+
+    let startX = 0;
+    let startY = 0;
+    let startTime = 0;
+    let tracking = false;
+
+    const mobileScreen = window.matchMedia(
+        "(max-width: 767px)"
+    );
+
+    const workspace = document.getElementById("workspace");
+
+    function swipeAllowed(target) {
+
+        if (!mobileScreen.matches) return false;
+        if (workspace.hidden || workspace.inert) return false;
+        if (!swipePages.includes(page)) return false;
+
+        if (document.querySelector("dialog[open]")) {
+            return false;
+        }
+
+        if (document.getElementById("gmMenuOverlay")) {
+            return false;
+        }
+
+        if (!target.closest("#app")) return false;
+
+        if (target.closest(
+            "input, textarea, select, button, a, label, " +
+            "[contenteditable], dialog, .gm-chart, .gm-filters"
+        )) {
+            return false;
+        }
+
+        // Preserve horizontal scrolling inside filters.
+        let element = target;
+
+        while (element && element !== workspace) {
+
+            const style = getComputedStyle(element);
+
+            if (
+                /auto|scroll/.test(style.overflowX) &&
+                element.scrollWidth > element.clientWidth + 2
+            ) {
+                return false;
+            }
+
+            element = element.parentElement;
+        }
+
+        return true;
+    }
+
+
+    workspace.addEventListener("touchstart", event => {
+
+        tracking = false;
+
+        if (event.touches.length !== 1) return;
+        if (!swipeAllowed(event.target)) return;
+
+        const touch = event.touches[0];
+
+        // Preserve native browser edge gestures.
+        if (
+            touch.clientX < 22 ||
+            touch.clientX > window.innerWidth - 22
+        ) return;
+
+        startX = touch.clientX;
+        startY = touch.clientY;
+        startTime = Date.now();
+
+        tracking = true;
+
+    }, { passive: true });
+
+
+    workspace.addEventListener("touchmove", event => {
+
+        if (!tracking) return;
+
+        if (event.touches.length !== 1) {
+
+            tracking = false;
+            return;
+
+        }
+
+        const touch = event.touches[0];
+
+        const dx = touch.clientX - startX;
+        const dy = touch.clientY - startY;
+
+        // Do not interrupt vertical scrolling.
+        if (
+            Math.abs(dy) > 25 &&
+            Math.abs(dy) > Math.abs(dx)
+        ) {
+            tracking = false;
+        }
+
+    }, { passive: true });
+
+
+    workspace.addEventListener("touchend", event => {
+
+        if (!tracking) return;
+
+        tracking = false;
+
+        if (!swipeAllowed(event.target)) return;
+
+        const touch = event.changedTouches[0];
+
+        if (!touch) return;
+
+        const dx = touch.clientX - startX;
+        const dy = touch.clientY - startY;
+        const duration = Date.now() - startTime;
+
+        if (duration > 900) return;
+        if (Math.abs(dx) < 75) return;
+        if (Math.abs(dx) < Math.abs(dy) * 1.7) return;
+
+        const currentIndex = swipePages.indexOf(page);
+
+        if (currentIndex < 0) return;
+
+        const nextIndex = dx < 0
+            ? currentIndex + 1
+            : currentIndex - 1;
+
+        if (
+            nextIndex < 0 ||
+            nextIndex >= swipePages.length
+        ) return;
+
+        go(swipePages[nextIndex]);
+
+        const app = document.getElementById("app");
+
+        if (
+            app &&
+            !window.matchMedia(
+                "(prefers-reduced-motion: reduce)"
+            ).matches
+        ) {
+
+            app.animate(
+                [
+                    {
+                        opacity: .5,
+                        transform: `translateX(${dx < 0 ? 22 : -22}px)`
+                    },
+                    {
+                        opacity: 1,
+                        transform: "translateX(0)"
+                    }
+                ],
+                {
+                    duration: 180,
+                    easing: "ease-out"
+                }
+            );
+
+        }
+
+    }, { passive: true });
+
+
+    workspace.addEventListener("touchcancel", () => {
+
+        tracking = false;
+
+    });
+
+})();
+/* PREMIUM DETAILS POPUP CONTROLLER */
+
+(function () {
+
+    const dialog = document.getElementById("modal");
+    const fields = document.getElementById("fields");
+
+    if (!dialog || !fields) return;
+
+    function updateDetailsDesign() {
+
+        const isMember = !!fields.querySelector(
+            ".gm-member-profile"
+        );
+
+        const isPayment = !!fields.querySelector(
+            ".gm-detail-amount"
+        );
+
+        dialog.classList.toggle(
+            "gm-premium-member", isMember
+        );
+
+        dialog.classList.toggle(
+            "gm-premium-payment", isPayment
+        );
+
+        dialog.classList.toggle(
+            "gm-premium-details", isMember || isPayment
+        );
+
+    }
+
+    const observer = new MutationObserver(
+        updateDetailsDesign
+    );
+
+    observer.observe(fields, {
+        childList: true,
+        subtree: true
+    });
+
+    updateDetailsDesign();
+
+})();

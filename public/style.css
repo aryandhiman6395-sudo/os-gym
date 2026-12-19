@@ -10174,3 +10174,580 @@ html[data-gym-theme="black"]
     }
 
 }
+/* =====================================
+   REMOVE ALL DESKTOP PAGE HEADINGS
+===================================== */
+
+@media (min-width: 768px) {
+
+    /* All six page titles */
+
+    html body #workspace #app h1 {
+        display: none !important;
+    }
+
+    /* Page subtitles */
+
+    html body #workspace #app .top p,
+    html body #workspace #app .ov-hero-text p,
+    html body #workspace #app h1 + p {
+        display: none !important;
+    }
+
+    /* Overview top hero */
+
+    html body #workspace #app .ov-hero {
+        display: none !important;
+    }
+
+    /* Empty page header */
+
+    html body #workspace #app
+    .top:not(:has(button, input, select, a)) {
+        display: none !important;
+    }
+
+    /* Remove unnecessary spacing */
+
+    html body #workspace #app .top {
+        margin-top: 0 !important;
+        margin-bottom: 12px !important;
+        min-height: 0 !important;
+        padding: 0 !important;
+    }
+
+    html body #workspace #app {
+        padding-top: 20px !important;
+    }
+
+}
+/* =====================================
+   DESKTOP SETTINGS — PREMIUM LAYOUT
+===================================== */
+
+@media (min-width: 768px) {
+
+    #desktopSettingsLayout {
+        width: 100%;
+        max-width: 950px;
+        margin: 0 auto;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+    }
+
+
+    /* OWNER PROFILE CARD */
+
+    #desktopSettingsLayout .ps-owner-card {
+        width: 100%;
+        margin: 0 0 8px !important;
+        padding: 28px !important;
+        border-radius: 22px !important;
+        background: var(--dt-card) !important;
+        border: 1px solid var(--dt-border) !important;
+        box-shadow: var(--dt-shadow) !important;
+    }
+
+    #desktopSettingsLayout .ps-avatar {
+        width: 76px;
+        height: 76px;
+        font-size: 28px;
+        border-radius: 50%;
+        background: var(--dt-accent-soft) !important;
+        color: var(--dt-text) !important;
+    }
+
+    #desktopSettingsLayout .ps-owner-info h2 {
+        font-size: 24px;
+        color: var(--dt-text) !important;
+    }
+
+    #desktopSettingsLayout .ps-owner-info p {
+        color: var(--dt-muted) !important;
+    }
+
+
+    /* SECTION LABEL */
+
+    .ds-label {
+        font-size: 12px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 1.3px;
+        color: var(--dt-muted);
+        padding: 8px 5px 0;
+    }
+
+
+    /* SETTINGS OPTION CARD */
+
+    .ds-option {
+        width: 100%;
+        border: 1px solid var(--dt-border);
+        border-radius: 20px;
+        background: var(--dt-card);
+        box-shadow: var(--dt-shadow);
+        overflow: hidden;
+    }
+
+
+    /* OPTION HEADER */
+
+    .ds-option > summary {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        padding: 20px;
+        cursor: pointer;
+        list-style: none;
+        transition: background .2s ease;
+    }
+
+    .ds-option > summary::-webkit-details-marker {
+        display: none;
+    }
+
+    .ds-option > summary:hover {
+        background: var(--dt-accent-soft);
+    }
+
+
+    /* OPTION ICON */
+
+    .ds-icon {
+        width: 50px;
+        height: 50px;
+        flex-shrink: 0;
+        border-radius: 15px;
+        display: grid;
+        place-items: center;
+        background: var(--dt-accent-soft);
+        color: var(--dt-accent);
+    }
+
+
+    /* OPTION TEXT */
+
+    .ds-option-text {
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+    }
+
+    .ds-option-text strong {
+        font-size: 16px;
+        font-weight: 700;
+        color: var(--dt-text);
+    }
+
+    .ds-option-text small {
+        font-size: 12px;
+        color: var(--dt-muted);
+    }
+
+
+    /* EXPAND ARROW */
+
+    .ds-arrow {
+        color: var(--dt-muted);
+        flex-shrink: 0;
+        transition: transform .25s ease;
+    }
+
+    .ds-option[open] .ds-arrow {
+        transform: rotate(180deg);
+    }
+
+
+    /* EXPANDED CONTENT */
+
+    .ds-content {
+        padding: 20px 24px 24px;
+        border-top: 1px solid var(--dt-border);
+    }
+
+    html[data-desktop-theme]
+    #workspace #app
+    .ds-content .ds-inner-panel {
+        width: 100% !important;
+        max-width: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: transparent !important;
+        border: none !important;
+        box-shadow: none !important;
+    }
+
+    .ds-content .ds-inner-panel > h2 {
+        display: none !important;
+    }
+
+
+    /* APPEARANCE OPTIONS */
+
+    #desktopSettingsLayout #desktopAppearance {
+        display: block !important;
+    }
+
+
+    /* OWNER PROFILE FORM */
+
+    #desktopSettingsLayout #profileForm {
+        width: 100%;
+        gap: 18px;
+    }
+
+    #desktopSettingsLayout #profileForm input {
+        min-height: 46px;
+    }
+
+
+    /* SIGN OUT PANEL */
+
+    html[data-desktop-theme]
+    #workspace #app .ds-account {
+        background: transparent !important;
+        border: none !important;
+        box-shadow: none !important;
+        padding: 5px 0 !important;
+        margin: 8px 0 0 !important;
+    }
+
+    .ds-account > h2 {
+        display: none !important;
+    }
+
+    #desktopSettingsLayout #signout {
+        width: 100% !important;
+        min-height: 52px;
+        border-radius: 15px;
+        background: #fce8e8 !important;
+        border: 1px solid #f4cccc !important;
+        color: #c03939 !important;
+        font-size: 14px;
+        font-weight: 700;
+    }
+
+    #desktopSettingsLayout #signout:hover {
+        background: #f9d6d6 !important;
+    }
+
+
+    /* FOOTER */
+
+    .ds-footer {
+        text-align: center;
+        padding: 24px 10px;
+        color: var(--dt-muted);
+    }
+
+    .ds-footer strong {
+        font-size: 20px;
+        letter-spacing: 2px;
+        color: var(--dt-text);
+    }
+
+    .ds-footer p {
+        font-size: 12px;
+        margin: 8px 0;
+    }
+
+    .ds-footer small {
+        font-size: 11px;
+    }
+
+}
+/* DESKTOP RESPONSIVE WORKSPACE */
+
+@media (min-width: 768px) {
+
+    #gymMobileHeader,
+    #gymMobileNav,
+    #gmMenuOverlay {
+        display: none !important;
+    }
+
+    #workspace main,
+    #workspace #app {
+        min-width: 0 !important;
+        max-width: 100%;
+        box-sizing: border-box;
+    }
+
+    #workspace #app img {
+        max-width: 100%;
+    }
+
+    #workspace #app .panel {
+        min-width: 0;
+    }
+
+    #workspace #app .table-wrap {
+        max-width: 100%;
+        overflow-x: auto;
+    }
+
+}
+/* =====================================
+   GYM OS — PREMIUM BRAND INTRO
+===================================== */
+
+#gymIntro[hidden] {
+    display: none !important;
+}
+
+#gymIntro {
+
+    position: fixed;
+    inset: 0;
+
+    width: 100%;
+    height: 100%;
+
+    z-index: 999999;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background: linear-gradient(
+        145deg,
+        #fafbfc,
+        #e2e6ed,
+        #bfc7d3
+    );
+
+    overflow: hidden;
+
+    opacity: 0;
+}
+
+#gymIntro.gym-intro-playing {
+
+    animation: gymIntroFade 2.4s ease-in-out both;
+}
+
+.gym-intro-brand {
+
+    display: flex;
+    flex-direction: column;
+
+    align-items: center;
+    justify-content: center;
+
+    gap: 18px;
+
+    animation: gymBrandReveal 2.4s ease both;
+}
+
+
+/* PREMIUM LOGO */
+
+.gym-intro-logo {
+
+    width: 86px;
+    height: 86px;
+
+    display: grid;
+    place-items: center;
+
+    border-radius: 27px;
+
+    background: linear-gradient(
+        145deg,
+        #ffffff,
+        #c4cbd5
+    );
+
+    border: 1px solid #ffffff;
+
+    color: #151515;
+
+    box-shadow:
+        0 12px 35px #66708025,
+        inset 0 2px 5px #ffffff;
+
+}
+
+.gym-intro-logo svg {
+
+    width: 48px;
+    height: 48px;
+
+}
+
+
+/* BRAND TEXT */
+
+#gymIntro h1 {
+
+    margin: 0 !important;
+
+    font-family: inherit;
+
+    font-size: 42px !important;
+    font-weight: 900 !important;
+
+    letter-spacing: -2.5px;
+
+    color: #151515 !important;
+
+    line-height: 1.1;
+}
+
+
+/* FADE ANIMATION */
+
+@keyframes gymIntroFade {
+
+    0% {
+        opacity: 0;
+    }
+
+    15%, 78% {
+        opacity: 1;
+    }
+
+    100% {
+        opacity: 0;
+    }
+
+}
+
+@keyframes gymBrandReveal {
+
+    0% {
+        opacity: 0;
+        transform: scale(.92);
+    }
+
+    30%, 78% {
+        opacity: 1;
+        transform: scale(1);
+    }
+
+    100% {
+        opacity: 0;
+        transform: scale(1.02);
+    }
+
+}
+
+
+/* MOBILE RESPONSIVENESS */
+
+@media (max-width: 767px) {
+
+    .gym-intro-logo {
+
+        width: 76px;
+        height: 76px;
+
+        border-radius: 24px;
+    }
+
+    .gym-intro-logo svg {
+
+        width: 42px;
+        height: 42px;
+    }
+
+    #gymIntro h1 {
+
+        font-size: 36px !important;
+    }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    #gymIntro.gym-intro-playing,
+    .gym-intro-brand {
+
+        animation-duration: .2s !important;
+    }
+
+}
+/* =====================================
+   LOGIN ERROR — FADE ANIMATION
+   ===================================== */
+
+html body #gate #loginError {
+    color: #c62828 !important;
+    -webkit-text-fill-color: #c62828 !important;
+
+    font-size: 13px !important;
+    font-weight: 600 !important;
+    line-height: 1.6 !important;
+    text-align: center !important;
+
+    margin: 16px 0 22px !important;
+    padding: 0 12px !important;
+
+    background: transparent !important;
+    border: none !important;
+}
+
+#loginError:empty,
+#loginError[hidden] {
+    display: none !important;
+}
+
+#loginError.login-error-fade {
+    animation: gymLoginErrorFade 0.45s ease-out both;
+}
+
+@keyframes gymLoginErrorFade {
+    from {
+        opacity: 0;
+        transform: translateY(7px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #loginError.login-error-fade {
+        animation: none;
+    }
+}
+/* AUTH SUCCESS MESSAGE — BLUE FADE */
+
+html body #gate #authSuccess {
+
+    color: #1558b0 !important;
+    -webkit-text-fill-color: #1558b0 !important;
+
+    font-size: 13px !important;
+    font-weight: 600 !important;
+    line-height: 1.6 !important;
+
+    text-align: center !important;
+
+    margin: 16px 0 22px !important;
+    padding: 0 12px !important;
+
+    background: transparent !important;
+    border: none !important;
+}
+
+#authSuccess:empty,
+#authSuccess[hidden] {
+    display: none !important;
+}
+
+#authSuccess.login-success-fade {
+    animation: gymLoginErrorFade 0.45s ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #authSuccess.login-success-fade {
+        animation: none;
+    }
+}
