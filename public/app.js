@@ -1713,7 +1713,101 @@ render();
 })();
 
 const renderBeforeProfile=render;
-render=function(){renderBeforeProfile();if(page!=="Settings"||typeof ownerProfile==='undefined')return;const panel=document.createElement('div');panel.className='settings-grid';panel.innerHTML=`<div class="panel settings-panel"><h2>Owner profile</h2><form id="profileForm"><label>Full name<input name="name" required maxlength="80" value="${esc(ownerProfile.name)}"></label><label>Registered email<input readonly value="${esc(ownerAccountEmail)}"></label><label>Gym name<input name="gymName" maxlength="100" value="${esc(ownerProfile.gymName)}"></label><button class="primary">Save profile</button></form></div><div class="panel settings-panel"><h2>Payment settings</h2><p>Upload your UPI QR code.</p>${ownerProfile.qrImage?`<img class="profileQR" src="${esc(ownerProfile.qrImage)}" alt="UPI QR">`:''}<input id="qrFile" type="file" accept="image/png,image/jpeg,image/webp"><div class="settings-actions"><button class="primary" id="qrSave">Save QR code</button><button class="ghost" id="qrRemove">Remove QR</button></div></div><div class="panel settings-panel"><h2>Account</h2><button class="ghost danger" id="signout">Sign out</button></div>`;$('#app').append(panel);async function persist(next){if(busy)return;busy=true;$('#workspace').inert=true;try{ownerProfile=await profileAPI('PUT',next);updateOwnerHeader();render();alert('Settings saved')}catch(e){alert(e.message)}finally{busy=false;$('#workspace').inert=false}}$('#profileForm').onsubmit=e=>{e.preventDefault();const v=Object.fromEntries(new FormData(e.target));persist({...ownerProfile,name:v.name.trim(),gymName:v.gymName.trim()})};$('#qrSave').onclick=async()=>{try{const file=$('#qrFile').files[0];if(!file||!['image/png','image/jpeg','image/webp'].includes(file.type)||file.size>5*1024*1024)throw Error('Choose a PNG, JPG or WEBP under 5 MB');const bitmap=await createImageBitmap(file);const c=document.createElement('canvas'),scale=Math.min(1,700/Math.max(bitmap.width,bitmap.height));c.width=Math.max(1,Math.round(bitmap.width*scale));c.height=Math.max(1,Math.round(bitmap.height*scale));const ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);ctx.imageSmoothingEnabled=false;ctx.drawImage(bitmap,0,0,c.width,c.height);bitmap.close();const qrImage=c.toDataURL('image/png');if(qrImage.length>400000)throw Error('Use a smaller cropped QR');await persist({...ownerProfile,qrImage})}catch(e){alert(e.message)}};$('#qrRemove').onclick=()=>{if(confirm('Remove QR?'))persist({...ownerProfile,qrImage:''})};$('#signout').onclick = () => signOutOwner()};
+render=function(){renderBeforeProfile();if(page!=="Settings"||typeof ownerProfile==='undefined')return;const panel=document.createElement('div');panel.className='settings-grid';panel.innerHTML=`<div class="panel settings-panel"><h2>Owner profile</h2><form id="profileForm">
+
+    <div class="owner-profile-row">
+
+        <label>First Name
+            <input name="firstName" required maxlength="40"
+            value="${esc(ownerProfile.firstName || (ownerProfile.name || '').split(' ')[0])}">
+        </label>
+
+        <label>Last Name
+            <input name="lastName" maxlength="39"
+            value="${esc(ownerProfile.lastName ?? (ownerProfile.name || '').split(' ').slice(1).join(' '))}">
+        </label>
+
+    </div>
+
+    <label>Gym Name
+        <input name="gymName" maxlength="100"
+        value="${esc(ownerProfile.gymName || '')}">
+    </label>
+
+    <div class="owner-profile-row">
+
+        <label>State
+            <input name="state" maxlength="60"
+            value="${esc(ownerProfile.state || '')}">
+        </label>
+
+        <label>City
+            <input name="city" maxlength="60"
+            value="${esc(ownerProfile.city || '')}">
+        </label>
+
+    </div>
+
+    <label>Email Address
+        <input type="email" readonly
+        value="${esc(ownerAccountEmail || '')}">
+    </label>
+
+    <label>Contact Number
+        <input name="contact" type="tel"
+        maxlength="10" pattern="[6-9][0-9]{9}"
+        value="${esc(ownerProfile.contact || '')}">
+    </label>
+
+    <div class="owner-profile-actions">
+
+    <button type="button"
+        id="ownerEditBtn"
+        class="ghost">
+        Edit
+    </button>
+
+    <button type="submit"
+        id="ownerSaveBtn"
+        class="primary"
+        disabled>
+        Save Changes
+    </button>
+
+</div>
+
+</form>
+</div><div class="panel settings-panel"><h2>Payment settings</h2><p>Upload your UPI QR code.</p>${ownerProfile.qrImage?`<img class="profileQR" src="${esc(ownerProfile.qrImage)}" alt="UPI QR">`:''}<input id="qrFile" type="file" accept="image/png,image/jpeg,image/webp"><div class="settings-actions"><button class="primary" id="qrSave">Save QR code</button><button class="ghost" id="qrRemove">Remove QR</button></div></div><div class="panel settings-panel"><h2>Account</h2><button class="ghost danger" id="signout">Sign out</button></div>`;$('#app').append(panel);async function persist(next){if(busy)return;busy=true;$('#workspace').inert=true;try{ownerProfile=await profileAPI('PUT',next);updateOwnerHeader();render();alert('Settings saved')}catch(e){alert(e.message)}finally{busy=false;$('#workspace').inert=false}}$('#profileForm').onsubmit = e => {
+
+    e.preventDefault();
+
+    const v = Object.fromEntries(
+        new FormData(e.target)
+    );
+
+    const firstName = v.firstName.trim();
+    const lastName = v.lastName.trim();
+
+    if (!firstName) {
+        return alert("Enter your first name.");
+    }
+
+    persist({
+        ...ownerProfile,
+
+        firstName,
+        lastName,
+
+        name: `${firstName} ${lastName}`.trim(),
+
+        gymName: v.gymName.trim(),
+        state: v.state.trim(),
+        city: v.city.trim(),
+        contact: v.contact.trim()
+    });
+
+};
+$('#qrSave').onclick=async()=>{try{const file=$('#qrFile').files[0];if(!file||!['image/png','image/jpeg','image/webp'].includes(file.type)||file.size>5*1024*1024)throw Error('Choose a PNG, JPG or WEBP under 5 MB');const bitmap=await createImageBitmap(file);const c=document.createElement('canvas'),scale=Math.min(1,700/Math.max(bitmap.width,bitmap.height));c.width=Math.max(1,Math.round(bitmap.width*scale));c.height=Math.max(1,Math.round(bitmap.height*scale));const ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);ctx.imageSmoothingEnabled=false;ctx.drawImage(bitmap,0,0,c.width,c.height);bitmap.close();const qrImage=c.toDataURL('image/png');if(qrImage.length>400000)throw Error('Use a smaller cropped QR');await persist({...ownerProfile,qrImage})}catch(e){alert(e.message)}};$('#qrRemove').onclick=()=>{if(confirm('Remove QR?'))persist({...ownerProfile,qrImage:''})};$('#signout').onclick = () => signOutOwner()};
 /* =========================================
    GYM OS 4.2 — PREMIUM OVERVIEW
    ========================================= */
@@ -3580,40 +3674,61 @@ function bindSecureSettings() {
 
     // OWNER PROFILE
 
-    if (profileForm) {
+   if (profileForm) {
 
-        profileForm.onsubmit = async event => {
+    profileForm.onsubmit = async event => {
 
-            event.preventDefault();
+        event.preventDefault();
 
-            if (!isSettingsSessionValid(session) || busy) return;
+        if (!isSettingsSessionValid(session) || busy) return;
 
-            const values = Object.fromEntries(
-                new FormData(event.target)
-            );
+        const values = Object.fromEntries(
+            new FormData(event.target)
+        );
 
-            const name = String(values.name || "").trim();
-            const gymName = String(values.gymName || "").trim();
+        const firstName = String(values.firstName || "").trim();
+        const lastName = String(values.lastName || "").trim();
 
-            if (!name || name.length > 80) {
-                return alert("Enter a valid full name.");
-            }
+        const name = `${firstName} ${lastName}`.trim();
 
-            if (gymName.length > 100) {
-                return alert("Gym name is too long.");
-            }
+        const gymName = String(values.gymName || "").trim();
+        const state = String(values.state || "").trim();
+        const city = String(values.city || "").trim();
+        const contact = String(values.contact || "").trim();
 
-            await secureProfileSave(session, {
+        if (!firstName || firstName.length > 40 || lastName.length > 39 || name.length > 80) {
+            return alert("Enter valid name details.");
+        }
 
-                ...ownerProfile,
-                name,
-                gymName
+        if (gymName.length > 100) {
+            return alert("Gym name is too long.");
+        }
 
-            });
+        if (state.length > 60 || city.length > 60) {
+            return alert("Invalid state or city.");
+        }
 
-        };
+        if (contact && !/^[6-9][0-9]{9}$/.test(contact)) {
+            return alert("Enter a valid contact number.");
+        }
 
-    }
+        await secureProfileSave(session, {
+
+            ...ownerProfile,
+
+            firstName,
+            lastName,
+            name,
+            gymName,
+            state,
+            city,
+            contact
+
+        });
+
+    };
+
+}
 
     // UPI QR UPLOAD
 
@@ -3830,3 +3945,513 @@ render = function () {
     }
 
 };
+/* =====================================
+   GYM OS — MEMBERS EXCEL REPORT
+===================================== */
+
+async function downloadMembersExcel() {
+
+    if (
+        !activeUID ||
+        firebaseAuth?.currentUser?.uid !== activeUID ||
+        workspace.hidden ||
+        busy
+    ) {
+        return alert("Please wait until your account is ready.");
+    }
+
+    if (!db.members.length) {
+        return alert("No members available to export.");
+    }
+
+    if (typeof ExcelJS === "undefined") {
+        return alert("Excel library could not be loaded.");
+    }
+
+    const exportUID = activeUID;
+    const exportGeneration = sessionGeneration;
+
+    try {
+
+        const workbook = new ExcelJS.Workbook();
+
+        workbook.creator = "GYM OS";
+        workbook.created = new Date();
+
+        const sheet = workbook.addWorksheet("All Members");
+
+        sheet.columns = [
+            { key: "sr", width: 10 },
+            { key: "id", width: 25 },
+            { key: "name", width: 28 },
+            { key: "phone", width: 18 },
+            { key: "start", width: 18 },
+            { key: "end", width: 18 },
+            { key: "plan", width: 20 },
+            { key: "fee", width: 18 },
+            { key: "status", width: 18 },
+            { key: "payment", width: 20 },
+            { key: "method", width: 18 },
+            { key: "paid", width: 18 }
+        ];
+
+        sheet.mergeCells("A1:L1");
+
+        sheet.getCell("A1").value =
+            `${ownerProfile.gymName || "GYM OS"} - Members Report`;
+
+        sheet.getCell("A1").font = {
+            bold: true,
+            size: 20,
+            color: { argb: "FFFFFFFF" }
+        };
+
+        sheet.getCell("A1").fill = {
+            type: "pattern",
+            pattern: "solid",
+            fgColor: { argb: "FF171717" }
+        };
+
+        sheet.getCell("A1").alignment = {
+            vertical: "middle",
+            horizontal: "center"
+        };
+
+        sheet.getRow(1).height = 42;
+
+        sheet.mergeCells("A2:L2");
+
+        sheet.getCell("A2").value =
+            `Generated: ${date()} | Total Members: ${db.members.length}`;
+
+        sheet.getRow(2).height = 24;
+
+        sheet.getRow(4).values = [
+            "S.No.",
+            "Member ID",
+            "Member Name",
+            "Mobile Number",
+            "Cycle Start Date",
+            "Expiry Date",
+            "Membership Plan",
+            "Monthly Fee (INR)",
+            "Membership Status",
+            "Payment Status",
+            "Payment Method",
+            "Paid Amount (INR)"
+        ];
+
+        sheet.getRow(4).height = 30;
+
+        sheet.getRow(4).eachCell(cell => {
+
+            cell.font = {
+                bold: true,
+                color: { argb: "FFFFFFFF" }
+            };
+
+            cell.fill = {
+                type: "pattern",
+                pattern: "solid",
+                fgColor: { argb: "FF217346" }
+            };
+
+            cell.alignment = {
+                vertical: "middle",
+                horizontal: "center",
+                wrapText: true
+            };
+
+        });
+
+        db.members.forEach((m, index) => {
+
+            const payment = currentPayment(m);
+
+            const row = sheet.addRow({
+
+                sr: index + 1,
+                id: String(m.id || ""),
+                name: String(m.name || ""),
+                phone: String(m.phone || ""),
+                start: String(m.start || ""),
+                end: String(m.end || ""),
+                plan: String(m.plan || ""),
+                fee: Number(m.fee || 0),
+                status: status(m),
+
+                payment: payment
+                    ? (paymentPaid(payment) ? "Paid" : "Unpaid")
+                    : "Not Recorded",
+
+                method: payment?.method || "-",
+
+                paid: payment && paymentPaid(payment)
+                    ? Number(payment.amount || 0)
+                    : 0
+
+            });
+
+            row.height = 25;
+
+            row.eachCell({ includeEmpty: true }, cell => {
+
+                cell.fill = {
+                    type: "pattern",
+                    pattern: "solid",
+                    fgColor: {
+                        argb: index % 2 === 0
+                            ? "FFF2F6F3"
+                            : "FFFFFFFF"
+                    }
+                };
+
+                cell.alignment = {
+                    vertical: "middle"
+                };
+
+            });
+
+            const statusColors = {
+                Active: "FF16803C",
+                Expiring: "FFB77900",
+                Expired: "FFDC2626",
+                Frozen: "FF2563EB"
+            };
+
+            row.getCell(9).font = {
+                bold: true,
+                color: {
+                    argb: statusColors[status(m)] || "FF333333"
+                }
+            };
+
+            row.getCell(10).font = {
+                bold: true,
+                color: {
+                    argb: !payment
+                        ? "FF777777"
+                        : paymentPaid(payment)
+                            ? "FF16803C"
+                            : "FFDC2626"
+                }
+            };
+
+        });
+
+        sheet.getColumn(4).numFmt = "@";
+        sheet.getColumn(8).numFmt = '"₹"#,##0.00';
+        sheet.getColumn(12).numFmt = '"₹"#,##0.00';
+
+        sheet.autoFilter = {
+            from: "A4",
+            to: `L${sheet.rowCount}`
+        };
+
+        sheet.views = [
+            { state: "frozen", ySplit: 4 }
+        ];
+
+        const buffer = await workbook.xlsx.writeBuffer();
+
+        if (
+            activeUID !== exportUID ||
+            firebaseAuth?.currentUser?.uid !== exportUID ||
+            sessionGeneration !== exportGeneration ||
+            workspace.hidden
+        ) return;
+
+        const blob = new Blob([buffer], {
+            type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+        });
+
+        const url = URL.createObjectURL(blob);
+
+        const link = document.createElement("a");
+
+        link.href = url;
+        link.download = `GYM-OS-Members-${date()}.xlsx`;
+
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+    } catch (error) {
+
+        console.error("Excel export error:", error);
+        alert("Unable to download report.");
+
+    }
+
+}
+/* =========================================
+   GYM OS — DESKTOP THEME SYSTEM
+========================================= */
+
+(function () {
+
+    const desktopScreen = window.matchMedia(
+        "(min-width: 768px)"
+    );
+
+    const desktopThemes = [
+
+        {
+            id: "default",
+            name: "Classic White",
+            description: "Clean and minimal appearance"
+        },
+
+        {
+            id: "silver",
+            name: "Silver Glass",
+            description: "Premium metallic glass"
+        },
+
+        {
+            id: "apple",
+            name: "Apple Liquid Glass",
+            description: "Soft translucent glass"
+        }
+
+    ];
+
+    function desktopThemeKey() {
+
+        const uid = typeof firebaseAuth !== "undefined"
+            ? firebaseAuth?.currentUser?.uid
+            : null;
+
+        return uid
+            ? "gymos_desktop_theme_" + uid
+            : "gymos_desktop_theme";
+    }
+
+    function getDesktopTheme() {
+
+        try {
+
+            const saved = localStorage.getItem(
+                desktopThemeKey()
+            );
+
+            return desktopThemes.some(t => t.id === saved)
+                ? saved
+                : "silver";
+
+        } catch {
+
+            return "silver";
+
+        }
+
+    }
+
+    function applyDesktopTheme(theme) {
+
+        if (!desktopThemes.some(t => t.id === theme)) {
+
+            theme = "silver";
+
+        }
+
+        document.documentElement.dataset.desktopTheme =
+            theme;
+
+    }
+
+    function selectDesktopTheme(theme) {
+
+        applyDesktopTheme(theme);
+
+        try {
+
+            localStorage.setItem(
+                desktopThemeKey(),
+                theme
+            );
+
+        } catch (error) {
+
+            console.warn("Unable to save theme.", error);
+
+        }
+
+        document.querySelectorAll(
+            "[data-desktop-theme-choice]"
+        ).forEach(button => {
+
+            const selected =
+                button.dataset.desktopThemeChoice === theme;
+
+            button.classList.toggle(
+                "selected",
+                selected
+            );
+
+            button.setAttribute(
+                "aria-pressed",
+                String(selected)
+            );
+
+        });
+
+    }
+
+    function addDesktopAppearance() {
+
+        if (!desktopScreen.matches) return;
+
+        if (page !== "Settings") return;
+
+        if (
+            document.getElementById(
+                "desktopAppearance"
+            )
+        ) return;
+
+        const panel = document.createElement("section");
+
+        panel.id = "desktopAppearance";
+
+        panel.className = "panel desktop-appearance";
+
+        panel.innerHTML = `
+
+            <div class="desktop-appearance-heading">
+
+                <h2>Appearance</h2>
+
+                <p>Personalise your desktop workspace.</p>
+
+            </div>
+
+            <div class="desktop-theme-grid">
+
+                ${desktopThemes.map(theme => `
+
+                    <button type="button"
+
+                        class="desktop-theme-option
+                        ${getDesktopTheme() === theme.id
+                            ? "selected" : ""}"
+
+                        data-desktop-theme-choice="${theme.id}"
+
+                        aria-pressed="${getDesktopTheme() === theme.id}">
+
+                        <div class="desktop-theme-preview
+                            desktop-preview-${theme.id}">
+
+                            <div class="dt-preview-sidebar">
+
+                                <i></i>
+                                <i></i>
+                                <i></i>
+                                <i></i>
+
+                            </div>
+
+                            <div class="dt-preview-content">
+
+                                <div class="dt-preview-header"></div>
+
+                                <div class="dt-preview-cards">
+
+                                    <i></i>
+                                    <i></i>
+                                    <i></i>
+                                    <i></i>
+                                    <i></i>
+                                    <i></i>
+
+                                </div>
+
+                                <div class="dt-preview-chart"></div>
+
+                            </div>
+
+                        </div>
+
+                        <div class="desktop-theme-info">
+
+                            <div>
+
+                                <strong>${theme.name}</strong>
+
+                                <small>${theme.description}</small>
+
+                            </div>
+
+                            <span class="desktop-theme-check"></span>
+
+                        </div>
+
+                    </button>
+
+                `).join("")}
+
+            </div>
+
+        `;
+
+        const app = document.getElementById("app");
+
+        if (!app) return;
+
+        app.prepend(panel);
+
+        panel.querySelectorAll(
+            "[data-desktop-theme-choice]"
+        ).forEach(button => {
+
+            button.onclick = () => {
+
+                selectDesktopTheme(
+                    button.dataset.desktopThemeChoice
+                );
+
+            };
+
+        });
+
+    }
+
+    const previousDesktopThemeRender = render;
+
+    render = function (...args) {
+
+        const result =
+            previousDesktopThemeRender.apply(this, args);
+
+        applyDesktopTheme(getDesktopTheme());
+
+        addDesktopAppearance();
+
+        return result;
+
+    };
+
+    desktopScreen.addEventListener("change", () => {
+
+        if (!desktopScreen.matches) {
+
+            document.getElementById(
+                "desktopAppearance"
+            )?.remove();
+
+            return;
+
+        }
+
+        applyDesktopTheme(getDesktopTheme());
+
+        addDesktopAppearance();
+
+    });
+
+    applyDesktopTheme(getDesktopTheme());
+
+})();

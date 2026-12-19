@@ -6200,3 +6200,3977 @@ input[type="file"]::file-selector-button {
     }
 
 }
+
+/* =========================================
+   GYM OS — NOTIFICATIONS AND SETTINGS
+   ========================================= */
+
+@media (max-width: 767px) {
+
+    /* NOTIFICATION FILTERS */
+
+    .gm-alert-tabs {
+        margin-top: 20px;
+        margin-bottom: 22px;
+    }
+
+    .gm-alert-tabs button {
+        flex: 1;
+        padding: 11px 8px;
+        font-size: 12px;
+    }
+
+    .gm-alert-heading {
+        margin-bottom: 13px;
+    }
+
+    .gm-live-label {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 11px;
+        font-weight: 600;
+        color: #168329;
+    }
+
+    .gm-live-label i {
+        width: 7px;
+        height: 7px;
+        background: #24a148;
+        border-radius: 50%;
+    }
+
+    .gm-orange-text {
+        color: #a1640b !important;
+    }
+
+    /* NOTIFICATION CARDS */
+
+    #gmAlertList {
+        display: grid;
+        gap: 12px;
+    }
+
+    .gm-alert-card {
+        padding: 15px 12px;
+        border: 1px solid #ededed;
+        border-radius: 18px;
+        background: #ffffff;
+        box-shadow: 0 2px 5px #00000006;
+    }
+
+    .gm-alert-main {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+    }
+
+    .gm-alert-main .gm-icon-box {
+        width: 42px;
+        height: 42px;
+        border-radius: 13px;
+    }
+
+    .gm-alert-info {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .gm-alert-info strong {
+        display: block;
+        font-size: 16px;
+        font-weight: 750;
+        letter-spacing: -.3px;
+        color: #111;
+        overflow-wrap: anywhere;
+    }
+
+    .gm-alert-info > span {
+        display: block;
+        font-size: 12px;
+        font-weight: 600;
+        margin-top: 5px;
+        line-height: 1.4;
+    }
+
+    .gm-alert-info small {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        margin-top: 7px;
+        font-size: 12px;
+        color: #666;
+    }
+
+    .gm-alert-info small .gm-icon {
+        width: 13px;
+        height: 13px;
+    }
+
+    .gm-alert-date {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        color: #666;
+        font-size: 12px;
+        margin-top: 14px;
+        padding: 10px 0;
+        border-top: 1px solid #f0f0f0;
+    }
+
+    .gm-alert-date .gm-icon {
+        width: 16px;
+        height: 16px;
+    }
+
+    /* NOTIFICATION ACTIONS */
+
+    .gm-alert-actions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-top: 5px;
+    }
+
+    .gm-reminder-button,
+    .gm-alert-view {
+        flex: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        padding: 11px 7px;
+        font-size: 11px;
+        font-weight: 650;
+        border-radius: 11px;
+        text-decoration: none !important;
+        white-space: nowrap;
+    }
+
+    .gm-reminder-button {
+        background: #e9f7ec;
+        border: 1px solid #e9f7ec;
+        color: #176326 !important;
+    }
+
+    .gm-alert-view {
+        background: #f5f5f5;
+        border: 1px solid #eeeeee;
+        color: #111;
+    }
+
+    .gm-alert-actions .gm-icon {
+        width: 16px;
+        height: 16px;
+    }
+
+    /* EMPTY NOTIFICATION STATE */
+
+    .gm-alert-empty {
+        padding: 35px 18px;
+        border: 1px solid #ededed;
+        border-radius: 20px;
+        text-align: center;
+        background: #fff;
+    }
+
+    .gm-empty-icon {
+        width: 65px;
+        height: 65px;
+        border-radius: 50%;
+        background: #e9f7ec;
+        color: #168329;
+        display: grid;
+        place-items: center;
+        margin: 0 auto 17px;
+    }
+
+    .gm-empty-icon .gm-icon {
+        width: 34px;
+        height: 34px;
+    }
+
+    #workspace #app .gm-alert-empty h2 {
+        font-size: 19px !important;
+        font-weight: 750 !important;
+        color: #111 !important;
+        margin: 0 0 7px !important;
+    }
+
+    .gm-alert-empty p {
+        font-size: 13px;
+        line-height: 1.5;
+        color: #777;
+        margin: 0;
+    }
+
+    /* =====================================
+       SETTINGS PROFILE CARD
+       ===================================== */
+
+    .gm-owner-card {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        padding: 20px 15px;
+        border: 1px solid #ededed;
+        border-radius: 20px;
+        background: #fff;
+        box-shadow: 0 2px 6px #00000006;
+        margin: 20px 0 25px;
+    }
+
+    .gm-owner-avatar {
+        width: 65px;
+        height: 65px;
+        display: grid;
+        place-items: center;
+        border-radius: 50%;
+        background: #080808;
+        color: #fff;
+        font-size: 23px;
+        font-weight: 750;
+        flex-shrink: 0;
+    }
+
+    .gm-owner-details {
+        flex: 1;
+        min-width: 0;
+    }
+
+    #workspace #app .gm-owner-details h2 {
+        font-size: 21px !important;
+        font-weight: 800 !important;
+        letter-spacing: -.5px;
+        color: #111 !important;
+        margin: 0 0 4px !important;
+        overflow-wrap: anywhere;
+    }
+
+    .gm-owner-details p {
+        color: #555;
+        font-size: 13px;
+        margin: 4px 0;
+    }
+
+    .gm-owner-details small {
+        display: block;
+        font-size: 12px;
+        color: #777;
+        overflow-wrap: anywhere;
+    }
+
+    .gm-verified {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        color: #168329;
+        font-size: 11px;
+        font-weight: 600;
+        margin-top: 9px;
+    }
+
+    .gm-verified .gm-icon {
+        width: 15px;
+        height: 15px;
+    }
+
+    /* SETTINGS MENU */
+
+    .gm-settings-label {
+        font-size: 18px;
+        font-weight: 750;
+        letter-spacing: -.4px;
+        color: #111;
+        margin-bottom: 12px;
+    }
+
+    #gmSettingsOptions {
+        display: grid;
+        gap: 10px;
+    }
+
+    .gm-setting-item {
+        border: 1px solid #ededed;
+        border-radius: 17px;
+        background: #fff;
+        overflow: hidden;
+        box-shadow: 0 2px 5px #00000006;
+    }
+
+    .gm-setting-item summary {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 15px 12px;
+        cursor: pointer;
+        list-style: none;
+    }
+
+    .gm-setting-item summary::-webkit-details-marker {
+        display: none;
+    }
+
+    .gm-setting-icon {
+        width: 43px;
+        height: 43px;
+        display: grid;
+        place-items: center;
+        border-radius: 13px;
+        background: #f4f4f4;
+        color: #111;
+        flex-shrink: 0;
+    }
+
+    .gm-setting-text {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .gm-setting-text strong {
+        display: block;
+        color: #111;
+        font-size: 15px;
+        font-weight: 750;
+    }
+
+    .gm-setting-text small {
+        display: block;
+        color: #777;
+        font-size: 12px;
+        margin-top: 5px;
+        line-height: 1.4;
+    }
+
+    .gm-setting-arrow {
+        display: flex;
+        color: #111;
+        transition: transform .2s ease;
+    }
+
+    .gm-setting-arrow .gm-icon {
+        width: 18px;
+        height: 18px;
+    }
+
+    .gm-setting-item[open] .gm-setting-arrow {
+        transform: rotate(90deg);
+    }
+
+    .gm-setting-content {
+        padding: 0 13px 15px;
+        border-top: 1px solid #f0f0f0;
+    }
+
+    /* ORIGINAL SECURE SETTINGS PANELS */
+
+    #workspace #app .gm-preserved-panel {
+        padding: 15px 0 0 !important;
+        margin: 0 !important;
+        width: 100% !important;
+        min-height: 0 !important;
+        border: 0 !important;
+        border-radius: 0 !important;
+        background: #fff !important;
+        box-shadow: none !important;
+        color: #111 !important;
+    }
+
+    #workspace #app .gm-preserved-panel > h2 {
+        display: none !important;
+    }
+
+    #workspace #app .gm-preserved-panel p {
+        color: #666 !important;
+        font-size: 13px !important;
+        line-height: 1.5;
+    }
+
+    #workspace #app .gm-preserved-panel label {
+        display: block;
+        color: #333 !important;
+        font-size: 13px !important;
+        font-weight: 650;
+        margin: 0 0 15px !important;
+    }
+
+    #workspace #app .gm-preserved-panel input {
+        display: block;
+        width: 100% !important;
+        min-width: 0 !important;
+        padding: 13px 12px !important;
+        border: 1px solid #e5e5e5 !important;
+        border-radius: 11px !important;
+        background: #fafafa !important;
+        color: #111 !important;
+        font-size: 14px !important;
+        box-shadow: none !important;
+        margin-top: 8px !important;
+    }
+
+    #workspace #app .gm-preserved-panel input:focus {
+        border-color: #111 !important;
+        outline: none !important;
+    }
+
+    #workspace #app .gm-preserved-panel input[readonly] {
+        background: #f0f0f0 !important;
+        color: #777 !important;
+    }
+
+    #workspace #app .gm-preserved-panel .primary {
+        width: 100% !important;
+        background: #080808 !important;
+        color: #fff !important;
+        border: 0 !important;
+        border-radius: 12px !important;
+        padding: 13px !important;
+        font-size: 13px !important;
+        font-weight: 650 !important;
+    }
+
+    /* QR CODE SETTINGS */
+
+    #workspace #app .gm-preserved-panel .ps-qr-preview {
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: center !important;
+        background: #fafafa !important;
+        border: 1px solid #eee !important;
+        border-radius: 15px !important;
+        padding: 15px !important;
+        margin: 12px 0 !important;
+        text-align: center;
+    }
+
+    #workspace #app .gm-preserved-panel .profileQR {
+        display: block;
+        width: 150px !important;
+        max-width: 100% !important;
+        height: auto !important;
+        object-fit: contain;
+        margin: 12px auto !important;
+        background: #fff;
+    }
+
+    #workspace #app .gm-preserved-panel .settings-actions {
+        display: grid !important;
+        grid-template-columns: 1fr 1fr !important;
+        gap: 8px !important;
+        margin-top: 14px !important;
+    }
+
+    #workspace #app .gm-preserved-panel .ghost {
+        background: #f4f4f4 !important;
+        color: #111 !important;
+        border: 1px solid #eee !important;
+        border-radius: 12px !important;
+        padding: 12px !important;
+        font-size: 12px !important;
+    }
+
+    #workspace #app .gm-preserved-panel #restore {
+        display: none !important;
+    }
+
+    .gm-restore-note {
+        font-size: 11px !important;
+        color: #888 !important;
+        margin-top: 12px !important;
+    }
+
+    /* SIGN OUT */
+
+    .gm-signout-row {
+        margin-top: 23px;
+    }
+
+    #workspace #app .gm-signout-row #signout {
+        display: flex !important;
+        align-items: center;
+        justify-content: center;
+        gap: 9px;
+        width: 100% !important;
+        padding: 15px !important;
+        background: #fff0f0 !important;
+        color: #b91c1c !important;
+        border: 1px solid #f9dddd !important;
+        border-radius: 15px !important;
+        font-size: 14px !important;
+        font-weight: 700 !important;
+        box-shadow: none !important;
+    }
+
+    .gm-signout-row .gm-icon {
+        width: 20px;
+        height: 20px;
+    }
+
+    /* SETTINGS FOOTER */
+
+    .gm-settings-footer {
+        text-align: center;
+        padding: 30px 10px 10px;
+    }
+
+    .gm-settings-footer-logo {
+        display: grid;
+        place-items: center;
+        width: 40px;
+        height: 40px;
+        margin: 0 auto 10px;
+        border-radius: 13px;
+        background: #f3f3f3;
+        color: #555;
+    }
+
+    .gm-settings-footer strong {
+        font-size: 15px;
+        font-weight: 800;
+        color: #333;
+    }
+
+    .gm-settings-footer p {
+        font-size: 12px;
+        color: #888;
+        margin: 5px 0;
+    }
+
+    .gm-settings-footer small {
+        font-size: 11px;
+        color: #999;
+    }
+
+}
+
+/* =========================================
+   GYM OS 7.1 — SILVER GLASS AUTHENTICATION
+   ========================================= */
+
+#gate.login-screen {
+    min-height: 100vh !important;
+    min-height: 100dvh !important;
+    display: grid;
+    place-items: center;
+    padding: 32px 20px !important;
+
+    background:
+        radial-gradient(
+            ellipse at 10% 5%,
+            #ffffff 0%,
+            transparent 45%
+        ),
+        radial-gradient(
+            ellipse at 95% 60%,
+            #aeb4c0 0%,
+            transparent 55%
+        ),
+        linear-gradient(
+            135deg,
+            #d1d5dc,
+            #f5f6f8 40%,
+            #c5cad3 75%,
+            #e8eaee
+        ) !important;
+
+    color: #111 !important;
+    font-family: -apple-system, BlinkMacSystemFont,
+        "Segoe UI", Arial, sans-serif !important;
+}
+
+#gate .auth-card {
+    width: 100% !important;
+    max-width: 440px !important;
+    padding: 30px !important;
+    border-radius: 32px !important;
+
+    background: linear-gradient(
+        145deg,
+        rgba(255,255,255,.78),
+        rgba(225,229,235,.46)
+    ) !important;
+
+    border: 1px solid rgba(255,255,255,.95) !important;
+
+    backdrop-filter: blur(30px);
+    -webkit-backdrop-filter: blur(30px);
+
+    box-shadow:
+        0 25px 65px rgba(38,45,60,.15),
+        inset 0 1px 1px #ffffff,
+        inset 0 -1px 1px #00000008 !important;
+}
+
+/* BRAND */
+
+#gate .auth-brand {
+    color: #111 !important;
+    font-size: 25px !important;
+    font-weight: 850 !important;
+    letter-spacing: -1px !important;
+    text-align: center;
+    margin: 0 !important;
+}
+
+#gate .auth-tagline {
+    color: #62666e !important;
+    font-size: 12px !important;
+    text-align: center;
+    letter-spacing: 0 !important;
+    margin: 6px 0 24px !important;
+}
+
+/* LOGIN / SIGNUP SWITCH */
+
+#gate .auth-tabs {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr;
+    gap: 5px;
+    padding: 5px !important;
+    border-radius: 18px !important;
+
+    background: rgba(255,255,255,.35) !important;
+    border: 1px solid rgba(255,255,255,.8) !important;
+    margin-bottom: 24px !important;
+}
+
+#gate .auth-tabs button {
+    padding: 12px !important;
+    border-radius: 13px !important;
+    border: none !important;
+    background: transparent !important;
+    color: #656970 !important;
+    font-size: 13px !important;
+    font-weight: 650;
+}
+
+#gate .auth-tabs button.active {
+    background: rgba(255,255,255,.95) !important;
+    color: #111 !important;
+    box-shadow: 0 4px 12px #0000000d !important;
+}
+
+/* FORM */
+
+#gate .auth-card form {
+    width: 100% !important;
+    max-width: none !important;
+    padding: 0 !important;
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+}
+
+#gate form h1 {
+    color: #111 !important;
+    font-size: 29px !important;
+    font-weight: 800 !important;
+    letter-spacing: -1.1px !important;
+    text-align: center;
+    margin: 0 0 7px !important;
+}
+
+#gate .auth-description {
+    color: #676b73 !important;
+    text-align: center;
+    font-size: 13px !important;
+    margin: 0 0 24px !important;
+}
+
+#gate .auth-row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0,1fr));
+    gap: 10px;
+}
+
+#gate form label {
+    display: grid !important;
+    gap: 7px !important;
+    color: #34363b !important;
+    font-size: 12px !important;
+    font-weight: 600 !important;
+    margin: 0 0 13px !important;
+}
+
+/* SILVER INPUTS */
+
+#gate form input {
+    width: 100% !important;
+    min-width: 0 !important;
+    height: 48px !important;
+    padding: 0 14px !important;
+    border-radius: 14px !important;
+
+    background: rgba(255,255,255,.58) !important;
+    border: 1px solid rgba(255,255,255,.95) !important;
+
+    color: #111 !important;
+    font-size: 16px !important;
+
+    box-shadow:
+        inset 0 2px 5px rgba(50,55,65,.035),
+        0 2px 5px rgba(50,55,65,.025) !important;
+
+    outline: none !important;
+    transition: .2s ease;
+}
+
+#gate form input::placeholder {
+    color: #858991 !important;
+    font-size: 13px !important;
+}
+
+#gate form input:focus {
+    background: rgba(255,255,255,.95) !important;
+    border-color: #9ba0a9 !important;
+    box-shadow: 0 0 0 3px #aeb4c025 !important;
+}
+
+/* PRIMARY BUTTON */
+
+#gate .auth-submit {
+    width: 100% !important;
+    min-height: 50px !important;
+    border: 1px solid #333 !important;
+    border-radius: 17px !important;
+
+    background: linear-gradient(
+        145deg,
+        #303030,
+        #080808
+    ) !important;
+
+    color: #fff !important;
+    font-size: 14px !important;
+    font-weight: 700 !important;
+    margin-top: 9px !important;
+
+    box-shadow: 0 8px 18px #00000020 !important;
+    transition: transform .18s ease;
+}
+
+#gate .auth-submit:active {
+    transform: scale(.98);
+}
+
+#gate button:disabled {
+    opacity: .6;
+    cursor: wait;
+}
+
+/* LINKS */
+
+#gate .auth-link {
+    color: #333 !important;
+    font-size: 12px !important;
+    background: transparent !important;
+    border: none !important;
+    padding: 3px 0 10px !important;
+    text-decoration: none !important;
+}
+
+#gate .auth-bottom-text {
+    text-align: center;
+    font-size: 12px !important;
+    color: #676b73 !important;
+    margin: 20px 0 0 !important;
+}
+
+#gate .auth-bottom-text button {
+    color: #111 !important;
+    background: transparent !important;
+    border: none !important;
+    padding: 0 3px !important;
+    font-size: 12px;
+    font-weight: 750;
+    text-decoration: underline;
+}
+
+#gate .auth-security {
+    color: #72767d !important;
+    font-size: 10px !important;
+    text-align: center;
+    margin-top: 22px !important;
+}
+
+#gate #loginError:empty,
+#gate #authSuccess:empty {
+    display: none !important;
+}
+
+/* MOBILE RESPONSIVE */
+
+@media (max-width: 767px) {
+
+    #gate.login-screen {
+        padding: 22px 16px !important;
+    }
+
+    #gate .auth-card {
+        max-width: 420px !important;
+        padding: 24px 20px !important;
+        border-radius: 28px !important;
+    }
+
+    #gate form h1 {
+        font-size: 26px !important;
+    }
+
+    #gate .auth-row {
+        gap: 9px;
+    }
+
+    #gate form input {
+        height: 46px !important;
+        padding: 0 12px !important;
+    }
+}
+/* SILVER METALLIC AUTH BACKGROUND */
+
+#gate.login-screen {
+    min-height: 100dvh !important;
+
+    background: #dce1eb
+        url("./silver-bg.png")
+        center center / cover
+        no-repeat !important;
+
+    background-attachment: fixed !important;
+    color: #111 !important;
+}
+#gate .auth-card {
+    background: linear-gradient(
+        145deg,
+        rgba(255,255,255,.42),
+        rgba(255,255,255,.12)
+    ) !important;
+
+    backdrop-filter: blur(22px);
+    -webkit-backdrop-filter: blur(22px);
+
+    border: 2px solid rgba(255,255,255,.85)
+        !important;
+
+    border-radius: 32px !important;
+
+    box-shadow:
+        0 25px 50px rgba(65,80,110,.22),
+        inset 0 1px 8px rgba(255,255,255,.7)
+        !important;
+}
+
+#gate form input {
+    border-radius: 50px !important;
+
+    background: linear-gradient(
+        160deg,
+        rgba(255,255,255,.25),
+        rgba(255,255,255,.55)
+    ) !important;
+
+    border: 1.5px solid rgba(255,255,255,.9)
+        !important;
+
+    box-shadow:
+        0 8px 18px rgba(70,85,110,.08),
+        inset 0 1px 5px #ffffff70
+        !important;
+}
+
+#gate .auth-submit {
+    border-radius: 50px !important;
+
+    background: linear-gradient(
+        180deg,
+        #303030,
+        #080808
+    ) !important;
+
+    color: #fff !important;
+    border: 1px solid #ffffff90 !important;
+}
+/* =========================================
+   GYM OS — SILVER GLASS AUTH FINAL DESIGN
+========================================= */
+
+#gate.login-screen:not([hidden]) {
+    display: flex !important;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    width: 100%;
+    min-height: 100dvh;
+    padding: 24px 16px !important;
+    box-sizing: border-box;
+
+    background: #dce1eb
+        url("./silver-bg.png")
+        center / cover no-repeat fixed !important;
+
+    font-family: "Inter", Arial, sans-serif;
+    color: #111 !important;
+}
+
+/* MAIN SILVER GLASS BOX */
+
+#gate .auth-card {
+    width: 100% !important;
+    max-width: 460px !important;
+    margin: 0 auto !important;
+    padding: 28px 22px !important;
+    box-sizing: border-box;
+
+    background: linear-gradient(
+        145deg,
+        rgba(255,255,255,.45),
+        rgba(220,228,240,.20)
+    ) !important;
+
+    border: 2px solid rgba(255,255,255,.9)
+        !important;
+
+    border-radius: 36px !important;
+
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+
+    box-shadow:
+        0 24px 60px rgba(50,65,90,.22),
+        inset 0 0 18px rgba(255,255,255,.5)
+        !important;
+}
+
+/* HEADINGS */
+
+#gate h1,
+#gate h2 {
+    color: #080808 !important;
+    font-size: 30px !important;
+    font-weight: 800 !important;
+    letter-spacing: -1.2px;
+    text-align: center;
+    line-height: 1.15;
+    margin: 12px 0 8px !important;
+}
+
+#gate p {
+    color: #414955 !important;
+    text-align: center;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+/* FORM SPACING */
+
+#gate form:not([hidden]) {
+    display: grid;
+    gap: 12px !important;
+    width: 100%;
+    margin: 22px 0 0 !important;
+}
+
+#gate form label {
+    min-width: 0;
+    margin: 0 !important;
+}
+
+/* TWO COLUMN FIELDS */
+
+#gate .auth-row,
+#gate .form-row,
+#gate .auth-grid,
+#gate .auth-two {
+    display: grid !important;
+    grid-template-columns:
+        minmax(0, 1fr) minmax(0, 1fr);
+    gap: 10px !important;
+}
+
+/* SILVER GLASS INPUTS */
+
+#gate input:not([type="checkbox"]):not([type="hidden"]),
+#gate select {
+    width: 100% !important;
+    min-width: 0 !important;
+    height: 50px !important;
+    box-sizing: border-box;
+
+    padding: 0 16px;
+    border-radius: 50px !important;
+
+    background: linear-gradient(
+        145deg,
+        rgba(255,255,255,.22),
+        rgba(255,255,255,.60)
+    ) !important;
+
+    border: 1.5px solid rgba(255,255,255,.95)
+        !important;
+
+    color: #20252c !important;
+    font-size: 15px !important;
+    font-weight: 500;
+
+    box-shadow:
+        0 5px 14px rgba(60,75,100,.07),
+        inset 0 0 8px rgba(255,255,255,.55)
+        !important;
+
+    outline: none;
+}
+
+#gate input::placeholder {
+    color: #555d68 !important;
+    opacity: 1;
+}
+
+#gate input:focus,
+#gate select:focus {
+    border-color: #7d899b !important;
+
+    box-shadow:
+        0 0 0 3px rgba(100,115,140,.15)
+        !important;
+}
+
+#gate select option {
+    background: #f1f3f7;
+    color: #111;
+}
+
+/* BLACK PREMIUM SUBMIT BUTTON */
+
+#gate button[type="submit"],
+#gate .auth-submit {
+    width: 100% !important;
+    min-height: 52px !important;
+    margin-top: 12px !important;
+    border-radius: 50px !important;
+
+    background: linear-gradient(
+        180deg,
+        #303030,
+        #090909
+    ) !important;
+
+    color: #fff !important;
+    font-size: 16px !important;
+    font-weight: 700 !important;
+
+    border: 1.5px solid #ffffffc0 !important;
+
+    box-shadow:
+        0 10px 20px rgba(0,0,0,.16),
+        inset 0 1px 2px #ffffff30;
+
+    cursor: pointer;
+    transition: transform .18s ease;
+}
+
+#gate button[type="submit"]:active {
+    transform: scale(.98);
+}
+
+/* ACCOUNT SWITCH LINKS */
+
+#gate a,
+#gate .auth-link {
+    color: #080808 !important;
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+}
+
+/* MOBILE RESPONSIVENESS */
+
+@media (max-width: 767px) {
+
+    #gate.login-screen:not([hidden]) {
+        padding: 18px 14px !important;
+    }
+
+    #gate .auth-card {
+        max-width: 420px !important;
+        padding: 24px 16px !important;
+        border-radius: 30px !important;
+    }
+
+    #gate h1,
+    #gate h2 {
+        font-size: 26px !important;
+    }
+
+    #gate form:not([hidden]) {
+        gap: 11px !important;
+    }
+
+    #gate input:not([type="checkbox"]):not([type="hidden"]),
+    #gate select {
+        height: 48px !important;
+        font-size: 16px !important;
+    }
+}
+
+/* KEEP AUTH HIDDEN AFTER LOGIN */
+
+#gate[hidden],
+#gate [hidden] {
+    display: none !important;
+}
+/* OWNER PROFILE UPDATE */
+
+#profileForm {
+    display: grid;
+    gap: 15px;
+}
+
+#profileForm .owner-profile-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 12px;
+}
+
+#profileForm label {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    min-width: 0;
+}
+
+#profileForm input {
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+    border-radius: 12px;
+    padding: 12px;
+}
+
+#profileForm input[readonly] {
+    opacity: .75;
+    cursor: not-allowed;
+}
+
+#profileForm button.primary {
+    width: 100%;
+    min-height: 46px;
+    border-radius: 12px;
+    margin-top: 5px;
+}
+/* =====================================
+   OWNER PROFILE VIEW & EDIT MODE
+===================================== */
+
+#profileForm input[readonly] {
+    color: #8b8b8b !important;
+    -webkit-text-fill-color: #8b8b8b !important;
+    opacity: 1 !important;
+    cursor: default;
+}
+
+#profileForm.profile-editing input:not([readonly]) {
+    color: #111111 !important;
+    -webkit-text-fill-color: #111111 !important;
+    cursor: text;
+}
+
+#profileForm .owner-profile-actions {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-top: 8px;
+}
+
+#ownerEditBtn,
+#ownerSaveBtn {
+    width: 100% !important;
+    min-height: 46px;
+    border-radius: 12px !important;
+    margin: 0 !important;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+#ownerEditBtn {
+    background: transparent !important;
+    border: 1px solid #999999 !important;
+    color: inherit !important;
+}
+
+#ownerSaveBtn {
+    background: #111111 !important;
+    color: #ffffff !important;
+}
+
+#ownerSaveBtn:disabled {
+    opacity: 0.4 !important;
+    cursor: not-allowed;
+}
+
+#ownerEditBtn:disabled {
+    opacity: 0.5 !important;
+    cursor: default;
+}
+
+/* BLACK THEME */
+
+html[data-gym-theme="black"]
+#profileForm.profile-editing input:not([readonly]) {
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+}
+/* =====================================
+   PREMIUM QR UPLOAD DESIGN
+===================================== */
+
+#qrFile {
+    display: none !important;
+}
+
+.qr-upload-box {
+    margin: 14px 0;
+}
+
+.qr-upload-trigger {
+    width: 100%;
+    min-height: 140px;
+    border: 1.5px dashed #a5a5a5;
+    border-radius: 18px;
+    background: rgba(150,150,150,.06);
+    color: inherit;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 7px;
+    cursor: pointer;
+}
+
+.qr-upload-plus {
+    font-size: 32px;
+    font-weight: 400;
+}
+
+.qr-upload-trigger small {
+    font-size: 11px;
+    color: #888888;
+}
+
+.qr-live-preview {
+    display: flex;
+    align-items: center;
+    flex-direction: column;
+    gap: 12px;
+    padding: 18px;
+    border: 1px solid rgba(150,150,150,.25);
+    border-radius: 18px;
+}
+
+.qr-live-preview img {
+    width: 100%;
+    max-width: 210px;
+    max-height: 240px;
+    object-fit: contain;
+    background: #ffffff;
+    padding: 10px;
+    border-radius: 12px;
+}
+
+.qr-live-preview strong {
+    font-size: 13px;
+}
+
+.qr-cancel-preview {
+    width: 100%;
+    margin-top: 12px;
+    min-height: 40px;
+    border: 1px solid #aaaaaa;
+    border-radius: 12px;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+}
+
+#qrSave,
+#qrRemove {
+    width: 100%;
+    min-height: 44px;
+    border-radius: 12px;
+}
+
+.qr-upload-box[hidden],
+.qr-upload-box [hidden],
+#qrSave[hidden],
+#qrRemove[hidden] {
+    display: none !important;
+}
+/* DOWNLOAD REPORTS */
+
+.gym-excel-report {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 20px 12px;
+    gap: 9px;
+}
+
+.excel-file-icon {
+    width: 65px;
+    height: 75px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #217346;
+    color: #ffffff;
+    border-radius: 14px;
+    font-size: 15px;
+    font-weight: 800;
+}
+
+.gym-excel-report h3 {
+    margin: 8px 0 0;
+    font-size: 17px;
+}
+
+.gym-excel-report p,
+.gym-excel-report small {
+    margin: 0;
+    color: #888888;
+    font-size: 12px;
+}
+
+#downloadMembersExcelBtn {
+    width: 100%;
+    min-height: 46px;
+    border-radius: 12px;
+    margin-top: 12px;
+    background: #111111 !important;
+    color: #ffffff !important;
+}
+/* =========================================
+   GYM OS — DESKTOP AUTH RESPONSIVE FIX
+   MOBILE DESIGN UNCHANGED
+========================================= */
+
+@media (min-width: 768px) {
+
+    #gate.login-screen.silver-auth-v2:not([hidden]) {
+
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: center !important;
+        justify-content: safe center !important;
+
+        width: 100% !important;
+        height: auto !important;
+        min-height: 100dvh !important;
+
+        padding: 14px 24px !important;
+        margin: 0 !important;
+
+        box-sizing: border-box !important;
+
+        background: #dce1eb
+            url("./silver-bg.png")
+            center center / cover
+            no-repeat fixed !important;
+    }
+
+    /* MAIN AUTH CONTAINER */
+
+    #gate.silver-auth-v2 .auth-card {
+
+        width: 100% !important;
+        max-width: 440px !important;
+
+        height: auto !important;
+        min-height: 0 !important;
+
+        padding: 0 !important;
+        margin: 0 auto !important;
+
+        background: transparent !important;
+        border: none !important;
+        box-shadow: none !important;
+
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+
+        overflow: visible !important;
+    }
+
+    /* FORM LAYOUT */
+
+    #gate.silver-auth-v2 .auth-card form:not([hidden]) {
+
+        display: flex !important;
+        flex-direction: column !important;
+
+        width: 100% !important;
+        max-width: 100% !important;
+
+        height: auto !important;
+        min-height: 0 !important;
+
+        margin: 0 !important;
+        padding: 0 !important;
+        gap: 14px !important;
+    }
+
+    /* LOGO AND HEADING */
+
+    #gate.silver-auth-v2 .silver-hero {
+
+        position: relative !important;
+
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: center !important;
+        justify-content: center !important;
+
+        height: auto !important;
+        min-height: 0 !important;
+
+        margin: 0 !important;
+        padding: 0 !important;
+
+        gap: 5px !important;
+    }
+
+    #gate.silver-auth-v2 .silver-dumbbell {
+
+        position: relative !important;
+
+        top: auto !important;
+        bottom: auto !important;
+        left: auto !important;
+        right: auto !important;
+
+        margin: 10px auto 16px !important;
+
+        flex-shrink: 0 !important;
+
+        transform: rotate(-25deg) scale(.72)
+            !important;
+
+        transform-origin: center !important;
+    }
+
+    #gate.silver-auth-v2 .silver-hero h1 {
+
+        position: static !important;
+        transform: none !important;
+
+        font-size: clamp(25px, 4.5vh, 34px)
+            !important;
+
+        line-height: 1.15 !important;
+        margin: 0 !important;
+
+        font-weight: 800 !important;
+        letter-spacing: -1px !important;
+    }
+
+    #gate.silver-auth-v2 .auth-description {
+
+        font-size: 13px !important;
+        line-height: 1.4 !important;
+        margin: 4px 0 0 !important;
+    }
+
+    /* SILVER GLASS FORM CARD */
+
+    #gate.silver-auth-v2 .silver-form-box {
+
+        position: relative !important;
+
+        display: flex !important;
+        flex-direction: column !important;
+
+        width: 100% !important;
+        height: auto !important;
+        min-height: 0 !important;
+
+        padding: 22px !important;
+        margin: 0 !important;
+
+        gap: 12px !important;
+
+        box-sizing: border-box !important;
+
+        border-radius: 26px !important;
+
+        background: linear-gradient(
+            145deg,
+            rgba(255,255,255,.42),
+            rgba(225,230,240,.18)
+        ) !important;
+
+        border: 2px solid
+            rgba(255,255,255,.85) !important;
+
+        box-shadow:
+            0 15px 35px rgba(50,65,90,.14),
+            inset 0 1px 6px #ffffff90
+            !important;
+
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+    }
+
+    /* INPUT FIELDS */
+
+    #gate.silver-auth-v2 form label {
+
+        margin: 0 !important;
+        padding: 0 !important;
+        min-width: 0 !important;
+    }
+
+    #gate.silver-auth-v2 form input:not([type="hidden"]) {
+
+        width: 100% !important;
+        height: 44px !important;
+        min-height: 44px !important;
+
+        padding: 0 17px !important;
+        margin: 0 !important;
+
+        font-size: 14px !important;
+        border-radius: 50px !important;
+
+        box-sizing: border-box !important;
+    }
+
+    #gate.silver-auth-v2 .auth-row {
+
+        display: grid !important;
+        grid-template-columns:
+            minmax(0, 1fr) minmax(0, 1fr);
+
+        gap: 10px !important;
+        margin: 0 !important;
+    }
+
+    /* LOGIN AND CREATE ACCOUNT BUTTON */
+
+    #gate.silver-auth-v2 .auth-submit {
+
+        width: 100% !important;
+
+        height: 46px !important;
+        min-height: 46px !important;
+
+        margin: 4px 0 0 !important;
+        padding: 0 16px !important;
+
+        font-size: 14px !important;
+        border-radius: 50px !important;
+    }
+
+    #gate.silver-auth-v2 .auth-link {
+
+        margin: 0 !important;
+        padding: 0 !important;
+
+        font-size: 12px !important;
+    }
+
+    #gate.silver-auth-v2 .silver-security {
+
+        margin: 5px 0 !important;
+        padding: 0 !important;
+        font-size: 11px !important;
+    }
+
+    #gate.silver-auth-v2 .auth-bottom-text {
+
+        margin: 5px 0 0 !important;
+        padding: 0 !important;
+
+        font-size: 12px !important;
+        line-height: 1.5 !important;
+    }
+
+    /* KEEP INACTIVE FORMS HIDDEN */
+
+    #gate.silver-auth-v2[hidden],
+    #gate.silver-auth-v2 [hidden] {
+
+        display: none !important;
+    }
+
+}
+
+
+/* =========================================
+   COMPACT LAPTOP SCREEN HEIGHT
+========================================= */
+
+@media (min-width: 768px) and (max-height: 800px) {
+
+    #gate.silver-auth-v2:not([hidden]) {
+
+        padding: 10px 20px !important;
+    }
+
+    #gate.silver-auth-v2 .auth-card {
+
+        max-width: 420px !important;
+    }
+
+    #gate.silver-auth-v2 .auth-card form:not([hidden]) {
+
+        gap: 10px !important;
+    }
+
+    #gate.silver-auth-v2 .silver-dumbbell {
+
+        margin: 0 auto 8px !important;
+
+        transform: rotate(-25deg) scale(.60)
+            !important;
+    }
+
+    #gate.silver-auth-v2 .silver-hero h1 {
+
+        font-size: 28px !important;
+    }
+
+    #gate.silver-auth-v2 .silver-form-box {
+
+        padding: 16px 20px !important;
+        gap: 8px !important;
+    }
+
+    #gate.silver-auth-v2 form input:not([type="hidden"]) {
+
+        height: 38px !important;
+        min-height: 38px !important;
+
+        font-size: 13px !important;
+    }
+
+    #gate.silver-auth-v2 .auth-submit {
+
+        height: 42px !important;
+        min-height: 42px !important;
+    }
+
+    #gate.silver-auth-v2 .auth-bottom-text {
+
+        margin-top: 3px !important;
+    }
+
+}
+/* =========================================
+   GYM OS — PREMIUM DESKTOP SPLIT AUTH
+========================================= */
+
+/* HIDE DESKTOP BRANDING ON MOBILE */
+
+.desktop-auth-brand {
+    display: none !important;
+}
+
+
+/* =========================================
+   DESKTOP ONLY
+========================================= */
+
+@media (min-width: 768px) {
+
+    /* MAIN BACKGROUND AND LAYOUT */
+
+    html body #gate.login-screen.silver-auth-v2:not([hidden]) {
+
+        display: grid !important;
+
+        grid-template-columns:
+            minmax(0, 1fr)
+            minmax(0, 1fr) !important;
+
+        align-items: center !important;
+        justify-items: center !important;
+        align-content: center !important;
+
+        gap: clamp(24px, 5vw, 80px) !important;
+
+        width: 100% !important;
+        height: auto !important;
+        min-height: 100dvh !important;
+
+        padding: 20px clamp(28px, 8vw, 130px)
+            !important;
+
+        margin: 0 !important;
+
+        box-sizing: border-box !important;
+
+        background: #dce1eb
+            url("./silver-bg.png")
+            center center / cover
+            no-repeat fixed !important;
+
+        font-family: "Inter", Arial, sans-serif;
+
+        overflow-y: auto !important;
+    }
+
+
+    /* =====================================
+       LEFT SIDE — GLASS AUTH CARD
+    ===================================== */
+
+    html body #gate.silver-auth-v2 .auth-card {
+
+        position: relative !important;
+
+        width: 100% !important;
+        max-width: 470px !important;
+
+        height: auto !important;
+        min-height: 0 !important;
+
+        margin: 0 !important;
+
+        padding: clamp(22px, 4vh, 36px)
+            !important;
+
+        box-sizing: border-box !important;
+
+        background: linear-gradient(
+            145deg,
+            rgba(255,255,255,.42),
+            rgba(220,228,240,.25)
+        ) !important;
+
+        border: 2px solid
+            rgba(255,255,255,.85) !important;
+
+        border-radius: 34px !important;
+
+        backdrop-filter: blur(24px);
+        -webkit-backdrop-filter: blur(24px);
+
+        box-shadow:
+            0 24px 55px rgba(55,70,100,.15),
+            inset 0 1px 10px rgba(255,255,255,.65)
+            !important;
+
+        overflow: visible !important;
+    }
+
+
+    /* REMOVE LOGO ON DESKTOP ONLY */
+
+    html body #gate.silver-auth-v2 .silver-dumbbell {
+
+        display: none !important;
+    }
+
+
+    /* ACTIVE FORMS */
+
+    html body #gate.silver-auth-v2
+    .auth-card form:not([hidden]) {
+
+        display: flex !important;
+        flex-direction: column !important;
+
+        width: 100% !important;
+        max-width: 100% !important;
+
+        height: auto !important;
+        min-height: 0 !important;
+
+        margin: 0 !important;
+        padding: 0 !important;
+
+        gap: 24px !important;
+
+        background: transparent !important;
+        border: none !important;
+        box-shadow: none !important;
+    }
+
+
+    /* =====================================
+       LOGIN / REGISTER HEADING
+    ===================================== */
+
+    html body #gate.silver-auth-v2 .silver-hero {
+
+        position: static !important;
+
+        display: flex !important;
+        flex-direction: column !important;
+
+        align-items: center !important;
+        justify-content: center !important;
+
+        height: auto !important;
+        min-height: 0 !important;
+
+        padding: 0 !important;
+        margin: 0 !important;
+
+        gap: 8px !important;
+    }
+
+    html body #gate.silver-auth-v2 .silver-hero h1 {
+
+        position: static !important;
+        transform: none !important;
+
+        font-size: clamp(28px, 3vw, 42px)
+            !important;
+
+        font-weight: 850 !important;
+
+        color: #080808 !important;
+
+        letter-spacing: -1.5px !important;
+        line-height: 1.15 !important;
+
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+
+    html body #gate.silver-auth-v2 .auth-description {
+
+        font-size: 14px !important;
+
+        color: #454b55 !important;
+
+        line-height: 1.4 !important;
+
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+
+
+    /* =====================================
+       REMOVE EXTRA INNER CARD
+    ===================================== */
+
+    html body #gate.silver-auth-v2 .silver-form-box {
+
+        position: static !important;
+
+        display: flex !important;
+        flex-direction: column !important;
+
+        width: 100% !important;
+        height: auto !important;
+        min-height: 0 !important;
+
+        margin: 0 !important;
+        padding: 0 !important;
+
+        gap: 14px !important;
+
+        background: transparent !important;
+        border: none !important;
+        box-shadow: none !important;
+
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+    }
+
+
+    /* =====================================
+       SILVER INPUT FIELDS
+    ===================================== */
+
+    html body #gate.silver-auth-v2 form label {
+
+        display: block !important;
+
+        margin: 0 !important;
+        padding: 0 !important;
+
+        min-width: 0 !important;
+    }
+
+    html body #gate.silver-auth-v2
+    form input:not([type="hidden"]) {
+
+        width: 100% !important;
+
+        height: 48px !important;
+        min-height: 48px !important;
+
+        padding: 0 18px !important;
+        margin: 0 !important;
+
+        box-sizing: border-box !important;
+
+        border-radius: 50px !important;
+
+        background: linear-gradient(
+            145deg,
+            rgba(255,255,255,.32),
+            rgba(255,255,255,.62)
+        ) !important;
+
+        border: 1.5px solid
+            rgba(255,255,255,.95) !important;
+
+        box-shadow:
+            0 5px 12px rgba(65,80,110,.07),
+            inset 0 1px 4px rgba(255,255,255,.5)
+            !important;
+
+        font-size: 14px !important;
+        color: #171717 !important;
+
+        outline: none !important;
+
+        transition: .2s ease;
+    }
+
+    html body #gate.silver-auth-v2 form input:focus {
+
+        background: rgba(255,255,255,.75)
+            !important;
+
+        border-color: #a7aeba !important;
+
+        box-shadow:
+            0 0 0 3px rgba(100,115,140,.12)
+            !important;
+    }
+
+    html body #gate.silver-auth-v2
+    form input::placeholder {
+
+        color: #656b76 !important;
+        font-size: 13px !important;
+    }
+
+
+    /* TWO COLUMN INPUTS */
+
+    html body #gate.silver-auth-v2 .auth-row {
+
+        display: grid !important;
+
+        grid-template-columns:
+            minmax(0,1fr)
+            minmax(0,1fr) !important;
+
+        gap: 10px !important;
+        margin: 0 !important;
+    }
+
+
+    /* =====================================
+       LOGIN / REGISTER BUTTON
+    ===================================== */
+
+    html body #gate.silver-auth-v2 .auth-submit {
+
+        width: 100% !important;
+
+        height: 48px !important;
+        min-height: 48px !important;
+
+        padding: 0 18px !important;
+
+        margin: 8px 0 0 !important;
+
+        border-radius: 50px !important;
+
+        background: linear-gradient(
+            160deg,
+            #292929,
+            #080808
+        ) !important;
+
+        color: #ffffff !important;
+
+        border: 1px solid
+            rgba(255,255,255,.65) !important;
+
+        font-size: 14px !important;
+        font-weight: 750 !important;
+
+        box-shadow:
+            0 8px 18px rgba(0,0,0,.15)
+            !important;
+
+        cursor: pointer;
+    }
+
+    html body #gate.silver-auth-v2
+    .auth-submit:not(:disabled):hover {
+
+        background: #252525 !important;
+    }
+
+
+    /* FORGOT PASSWORD */
+
+    html body #gate.silver-auth-v2 .auth-link {
+
+        align-self: flex-end !important;
+
+        margin: 0 !important;
+        padding: 0 !important;
+
+        font-size: 12px !important;
+        font-weight: 650 !important;
+
+        color: #222222 !important;
+
+        background: transparent !important;
+        border: none !important;
+    }
+
+
+    /* SECURITY TEXT */
+
+    html body #gate.silver-auth-v2 .silver-security {
+
+        font-size: 12px !important;
+
+        margin: 6px 0 !important;
+        padding: 0 !important;
+
+        color: #555b65 !important;
+    }
+
+
+    /* CREATE ACCOUNT / LOGIN LINK */
+
+    html body #gate.silver-auth-v2 .auth-bottom-text {
+
+        font-size: 13px !important;
+
+        color: #414650 !important;
+
+        text-align: center !important;
+
+        margin: 5px 0 0 !important;
+        padding: 0 !important;
+
+        line-height: 1.5 !important;
+    }
+
+    html body #gate.silver-auth-v2
+    .auth-bottom-text button {
+
+        background: transparent !important;
+        border: none !important;
+
+        color: #111111 !important;
+
+        font-size: 13px !important;
+        font-weight: 750 !important;
+
+        text-decoration: underline !important;
+
+        padding: 0 3px !important;
+    }
+
+
+    /* =====================================
+       RIGHT SIDE — BRANDING
+    ===================================== */
+
+    html body #gate.silver-auth-v2
+    .desktop-auth-brand {
+
+        display: flex !important;
+
+        align-items: center !important;
+        justify-content: center !important;
+
+        position: relative;
+
+        width: 100%;
+        min-width: 0;
+
+        padding: 30px 0 30px 24px;
+
+        box-sizing: border-box;
+
+        border-left: 1px solid
+            rgba(100,115,140,.20);
+    }
+
+    .desktop-brand-content {
+
+        width: 100%;
+        max-width: 480px;
+
+        text-align: center;
+    }
+
+
+    /* YOUR GYM. YOUR CONTROL. */
+
+    html body #gate.silver-auth-v2
+    .desktop-brand-content h2 {
+
+        display: flex !important;
+        flex-direction: column !important;
+
+        gap: 5px;
+
+        font-size: clamp(32px, 4vw, 60px)
+            !important;
+
+        line-height: 1.15 !important;
+
+        letter-spacing: -2px !important;
+
+        font-style: italic;
+        font-weight: 850 !important;
+
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+
+    .desktop-brand-content h2 span {
+
+        color: #454d5b;
+    }
+
+    .desktop-brand-content h2 strong {
+
+        color: #080808;
+        font-weight: 900;
+    }
+
+
+    /* TAGLINE UNDERLINE */
+
+    .brand-underline {
+
+        display: block;
+
+        width: 48%;
+        max-width: 210px;
+
+        height: 28px;
+
+        margin: 0 4% 0 auto;
+
+        color: #151515;
+    }
+
+
+    /* =====================================
+       THREE FEATURE ICONS
+    ===================================== */
+
+    .desktop-brand-features {
+
+        display: grid;
+
+        grid-template-columns:
+            repeat(3, minmax(0,1fr));
+
+        margin-top: 42px;
+
+        gap: 0;
+    }
+
+    .brand-feature {
+
+        display: flex;
+
+        flex-direction: column;
+
+        align-items: center;
+        justify-content: center;
+
+        gap: 10px;
+
+        padding: 0 10px;
+
+        position: relative;
+    }
+
+    .brand-feature:not(:last-child)::after {
+
+        content: "";
+
+        position: absolute;
+
+        right: 0;
+        top: 20%;
+
+        height: 65%;
+        width: 1px;
+
+        background: rgba(100,115,140,.25);
+    }
+
+    .brand-feature-icon {
+
+        width: 58px;
+        height: 58px;
+
+        display: grid;
+        place-items: center;
+
+        border-radius: 18px;
+
+        background: rgba(255,255,255,.40);
+
+        border: 1px solid
+            rgba(255,255,255,.75);
+
+        box-shadow:
+            0 5px 14px rgba(65,80,110,.06),
+            inset 0 1px 4px #ffffff80;
+
+        color: #252b35;
+    }
+
+    .brand-feature-icon svg {
+
+        width: 29px;
+        height: 29px;
+    }
+
+    .brand-feature span {
+
+        font-size: 14px;
+        font-weight: 600;
+
+        line-height: 1.45;
+
+        color: #252b35;
+
+        text-align: center;
+    }
+
+
+    /* HIDDEN FORMS AND ELEMENTS */
+
+    html body #gate.silver-auth-v2[hidden],
+    html body #gate.silver-auth-v2 [hidden] {
+
+        display: none !important;
+    }
+
+}
+
+
+/* =========================================
+   COMPACT LAPTOP HEIGHT
+========================================= */
+
+@media (min-width: 768px) and (max-height: 800px) {
+
+    html body #gate.login-screen.silver-auth-v2:not([hidden]) {
+
+        padding-top: 16px !important;
+        padding-bottom: 16px !important;
+    }
+
+    html body #gate.silver-auth-v2 .auth-card {
+
+        padding: 24px !important;
+
+        max-width: 440px !important;
+
+        border-radius: 28px !important;
+    }
+
+    html body #gate.silver-auth-v2
+    .auth-card form:not([hidden]) {
+
+        gap: 18px !important;
+    }
+
+    html body #gate.silver-auth-v2 .silver-form-box {
+
+        gap: 11px !important;
+    }
+
+    html body #gate.silver-auth-v2 .silver-hero h1 {
+
+        font-size: 32px !important;
+    }
+
+
+    /* COMPACT REGISTRATION FORM */
+
+    html body #gate.silver-auth-v2
+    #register:not([hidden]) {
+
+        gap: 12px !important;
+    }
+
+    html body #gate.silver-auth-v2
+    #register .silver-form-box {
+
+        gap: 8px !important;
+    }
+
+    html body #gate.silver-auth-v2
+    #register input {
+
+        height: 38px !important;
+        min-height: 38px !important;
+
+        font-size: 13px !important;
+    }
+
+    html body #gate.silver-auth-v2
+    #register .silver-hero h1 {
+
+        font-size: 27px !important;
+    }
+
+    html body #gate.silver-auth-v2
+    #register .auth-submit {
+
+        height: 42px !important;
+        min-height: 42px !important;
+
+        margin-top: 4px !important;
+    }
+
+    html body #gate.silver-auth-v2
+    #register .auth-bottom-text {
+
+        margin-top: 0 !important;
+
+        font-size: 12px !important;
+    }
+
+}
+
+
+/* SMALLER DESKTOP / TABLET LANDSCAPE */
+
+@media (min-width: 768px) and (max-width: 1050px) {
+
+    html body #gate.login-screen.silver-auth-v2:not([hidden]) {
+
+        padding-left: 24px !important;
+        padding-right: 24px !important;
+
+        gap: 24px !important;
+    }
+
+    .brand-feature span {
+
+        font-size: 12px;
+    }
+
+    .brand-feature-icon {
+
+        width: 48px;
+        height: 48px;
+    }
+
+    .brand-feature-icon svg {
+
+        width: 24px;
+        height: 24px;
+    }
+
+}
+/* =========================================
+   DESKTOP SPLIT AUTH — FINAL CORRECTION
+========================================= */
+
+@media (min-width: 768px) {
+
+    /* REMOVE BLACK BRANDING BACKGROUND */
+
+    html body #gate#gate .desktop-auth-brand {
+
+        background: transparent !important;
+        background-image: none !important;
+
+        box-shadow: none !important;
+        border: none !important;
+
+        border-left: 1px solid
+            rgba(100,115,140,.25) !important;
+
+        border-radius: 0 !important;
+
+        position: relative !important;
+        inset: auto !important;
+
+        width: 100% !important;
+        height: auto !important;
+        min-height: 0 !important;
+
+        padding: 30px 20px !important;
+        margin: 0 !important;
+
+        color: #111111 !important;
+    }
+
+    /* SINGLE OUTER GLASS CARD */
+
+    html body #gate#gate .auth-card {
+
+        padding: 32px !important;
+        max-width: 460px !important;
+        height: auto !important;
+        min-height: 0 !important;
+
+        overflow: visible !important;
+    }
+
+    /* REMOVE DOUBLE GLASS CARD */
+
+    html body #gate#gate .auth-card .silver-form-box {
+
+        background: transparent !important;
+        background-image: none !important;
+
+        border: none !important;
+        box-shadow: none !important;
+
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+
+        padding: 0 !important;
+        margin: 0 !important;
+
+        height: auto !important;
+        min-height: 0 !important;
+
+        transform: none !important;
+        gap: 14px !important;
+    }
+
+    /* REMOVE EXTRA DECORATION */
+
+    html body #gate#gate .silver-form-box::before,
+    html body #gate#gate .silver-form-box::after {
+
+        display: none !important;
+        content: none !important;
+    }
+
+    /* FIX HEADING POSITION */
+
+    html body #gate#gate .auth-card .silver-hero {
+
+        position: static !important;
+        inset: auto !important;
+
+        transform: none !important;
+
+        height: auto !important;
+        min-height: 0 !important;
+
+        padding: 0 !important;
+        margin: 0 !important;
+
+        gap: 8px !important;
+    }
+
+    html body #gate#gate .silver-hero h1 {
+
+        position: static !important;
+        inset: auto !important;
+
+        transform: none !important;
+
+        margin: 0 !important;
+        padding: 0 !important;
+
+        font-size: 36px !important;
+        line-height: 1.2 !important;
+    }
+
+    html body #gate#gate .auth-description {
+
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+
+    html body #gate#gate .auth-card form:not([hidden]) {
+
+        gap: 24px !important;
+        margin: 0 !important;
+        transform: none !important;
+    }
+
+    /* INPUT HEIGHT */
+
+    html body #gate#gate .auth-card form input {
+
+        height: 46px !important;
+        min-height: 46px !important;
+    }
+
+    html body #gate#gate .auth-submit {
+
+        height: 46px !important;
+        min-height: 46px !important;
+
+        margin-top: 5px !important;
+    }
+
+    /* RIGHT SIDE TEXT */
+
+    html body #gate#gate .desktop-brand-content h2 {
+
+        background: transparent !important;
+        font-size: clamp(32px, 4vw, 58px) !important;
+    }
+
+    html body #gate#gate .brand-feature span {
+
+        color: #252b35 !important;
+    }
+
+    /* REGISTRATION COMPACT FIT */
+
+    html body #gate#gate #register:not([hidden]) {
+
+        gap: 14px !important;
+    }
+
+    html body #gate#gate #register .silver-form-box {
+
+        gap: 8px !important;
+    }
+
+    html body #gate#gate #register input {
+
+        height: 38px !important;
+        min-height: 38px !important;
+    }
+
+    html body #gate#gate #register .silver-hero h1 {
+
+        font-size: 28px !important;
+    }
+
+    html body #gate#gate #register .auth-bottom-text {
+
+        margin: 0 !important;
+    }
+
+}
+/* DESKTOP AUTH HEADING ALIGNMENT FIX */
+
+@media (min-width: 768px) {
+
+    html body #gate#gate .auth-card .silver-hero {
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: center !important;
+        justify-content: center !important;
+
+        position: relative !important;
+        height: auto !important;
+        min-height: 0 !important;
+
+        gap: 10px !important;
+        padding: 0 !important;
+        margin: 0 !important;
+    }
+
+    html body #gate#gate .silver-hero h1 {
+        position: static !important;
+        transform: none !important;
+        translate: none !important;
+
+        margin: 0 !important;
+        padding: 0 !important;
+
+        line-height: 1.2 !important;
+    }
+
+    html body #gate#gate .silver-hero .auth-description {
+        position: static !important;
+        inset: auto !important;
+
+        transform: none !important;
+        translate: none !important;
+
+        margin: 0 !important;
+        padding: 0 !important;
+
+        font-size: 14px !important;
+        line-height: 1.5 !important;
+
+        text-align: center !important;
+    }
+
+    html body #gate#gate #login:not([hidden]) {
+        gap: 24px !important;
+    }
+
+}
+/* =========================================
+   GYM OS — DESKTOP APPEARANCE SYSTEM
+========================================= */
+
+#desktopAppearance {
+    display: none;
+}
+
+@media (min-width: 768px) {
+
+    /* =====================================
+       DEFAULT SILVER GLASS
+    ===================================== */
+
+    html[data-desktop-theme="silver"] {
+
+        --dt-bg: linear-gradient(
+            135deg,
+            #c5ccd8,
+            #e9edf4,
+            #c9d0dc
+        );
+
+        --dt-card: linear-gradient(
+            145deg,
+            rgba(255,255,255,.78),
+            rgba(235,239,246,.50)
+        );
+
+        --dt-sidebar: rgba(239,242,248,.72);
+
+        --dt-border: rgba(255,255,255,.95);
+
+        --dt-text: #17191d;
+        --dt-muted: #68717d;
+
+        --dt-active: #ffffffb0;
+        --dt-icon: #dce1e9;
+
+        --dt-button: #171717;
+        --dt-button-text: #ffffff;
+
+        --dt-shadow:
+            0 8px 24px rgba(60,70,95,.10),
+            inset 0 1px 3px #ffffff;
+
+    }
+
+
+    /* =====================================
+       CLASSIC WHITE
+    ===================================== */
+
+    html[data-desktop-theme="default"] {
+
+        --dt-bg: #ffffff;
+        --dt-card: #ffffff;
+        --dt-sidebar: #f6f6f6;
+        --dt-border: #e5e5e5;
+
+        --dt-text: #171717;
+        --dt-muted: #777777;
+
+        --dt-active: #e8e8e8;
+        --dt-icon: #f0f0f0;
+
+        --dt-button: #171717;
+        --dt-button-text: #ffffff;
+
+        --dt-shadow:
+            0 4px 15px rgba(0,0,0,.04);
+
+    }
+
+
+    /* =====================================
+       APPLE LIQUID GLASS
+    ===================================== */
+
+    html[data-desktop-theme="apple"] {
+
+        --dt-bg: linear-gradient(
+            135deg,
+            #d5e5fa 0%,
+            #eee2fa 48%,
+            #d8f0e8 100%
+        );
+
+        --dt-card: rgba(255,255,255,.62);
+
+        --dt-sidebar: rgba(255,255,255,.45);
+
+        --dt-border: rgba(255,255,255,.85);
+
+        --dt-text: #171717;
+        --dt-muted: #68717d;
+
+        --dt-active: rgba(255,255,255,.85);
+        --dt-icon: rgba(255,255,255,.65);
+
+        --dt-button: #171717;
+        --dt-button-text: #ffffff;
+
+        --dt-shadow:
+            0 8px 25px rgba(70,80,120,.08),
+            inset 0 1px 3px #ffffff;
+
+    }
+
+
+    /* =====================================
+       MAIN DASHBOARD BACKGROUND
+    ===================================== */
+
+    html[data-desktop-theme] body #workspace {
+
+        background: var(--dt-bg) !important;
+
+        color: var(--dt-text) !important;
+
+        min-height: 100dvh;
+
+    }
+
+    html[data-desktop-theme] #workspace main,
+    html[data-desktop-theme] #workspace #app {
+
+        background: transparent !important;
+
+        color: var(--dt-text) !important;
+
+    }
+
+
+    /* =====================================
+       DESKTOP SIDEBAR
+    ===================================== */
+
+    html[data-desktop-theme] #workspace aside,
+    html[data-desktop-theme] #workspace .sidebar {
+
+        background: var(--dt-sidebar) !important;
+
+        color: var(--dt-text) !important;
+
+        border-right: 1px solid
+            var(--dt-border) !important;
+
+        backdrop-filter: blur(24px);
+        -webkit-backdrop-filter: blur(24px);
+
+        box-shadow: var(--dt-shadow) !important;
+
+    }
+
+    html[data-desktop-theme] #workspace aside *,
+    html[data-desktop-theme] #workspace .sidebar * {
+
+        color: var(--dt-text) !important;
+
+    }
+
+    html[data-desktop-theme] #workspace aside button,
+    html[data-desktop-theme] #workspace .sidebar button {
+
+        background: transparent !important;
+
+        border-radius: 13px !important;
+
+        box-shadow: none !important;
+
+    }
+
+    html[data-desktop-theme] #workspace aside .active,
+    html[data-desktop-theme] #workspace .sidebar .active,
+    html[data-desktop-theme] #workspace aside [aria-current="page"] {
+
+        background: var(--dt-active) !important;
+
+        border: 1px solid
+            var(--dt-border) !important;
+
+        font-weight: 750 !important;
+
+    }
+
+
+    /* =====================================
+       TOP HEADER
+    ===================================== */
+
+    html[data-desktop-theme] #workspace header,
+    html[data-desktop-theme] #workspace .topbar {
+
+        background: var(--dt-sidebar) !important;
+
+        border-color: var(--dt-border) !important;
+
+        color: var(--dt-text) !important;
+
+        backdrop-filter: blur(20px);
+
+    }
+
+
+    /* =====================================
+       DASHBOARD CARDS AND PANELS
+    ===================================== */
+
+    html[data-desktop-theme] #workspace
+    :is(
+        .panel,
+        .card,
+        .stat,
+        .stat-card,
+        .metric,
+        .metric-card,
+        .overview-stat,
+        .settings-panel,
+        .member-card,
+        .payment-card,
+        .report-card,
+        .notification-card
+    ) {
+
+        background: var(--dt-card) !important;
+
+        border: 1px solid
+            var(--dt-border) !important;
+
+        box-shadow: var(--dt-shadow) !important;
+
+        color: var(--dt-text) !important;
+
+        border-radius: 22px !important;
+
+    }
+
+
+    /* HERO SECTIONS */
+
+    html[data-desktop-theme] #workspace
+    :is(
+        .hero,
+        .overview-hero,
+        .members-hero,
+        .payments-hero,
+        .reports-hero,
+        .notifications-hero
+    ) {
+
+        background: var(--dt-card) !important;
+
+        border-color: var(--dt-border) !important;
+
+        color: var(--dt-text) !important;
+
+    }
+
+
+    /* =====================================
+       TEXT AND HEADINGS
+    ===================================== */
+
+    html[data-desktop-theme] #workspace
+    :is(h1,h2,h3,h4) {
+
+        color: var(--dt-text) !important;
+
+    }
+
+    html[data-desktop-theme] #workspace
+    :is(.muted,.subtitle,.description) {
+
+        color: var(--dt-muted) !important;
+
+    }
+
+
+    /* =====================================
+       INPUTS AND SELECT BOXES
+    ===================================== */
+
+    html[data-desktop-theme] #workspace
+    :is(input,select,textarea):not([type="checkbox"]):not([type="radio"]):not([type="file"]) {
+
+        background: var(--dt-card) !important;
+
+        border: 1px solid
+            var(--dt-border) !important;
+
+        color: var(--dt-text) !important;
+
+        border-radius: 12px !important;
+
+    }
+
+
+    /* PRIMARY BUTTONS */
+
+    html[data-desktop-theme] #workspace
+    .primary:not(.danger) {
+
+        background: var(--dt-button) !important;
+
+        color: var(--dt-button-text) !important;
+
+        border-radius: 12px !important;
+
+    }
+
+
+    /* TABLES */
+
+    html[data-desktop-theme] #workspace table {
+
+        background: transparent !important;
+
+        color: var(--dt-text) !important;
+
+    }
+
+    html[data-desktop-theme] #workspace th {
+
+        background: var(--dt-icon) !important;
+
+        color: var(--dt-text) !important;
+
+    }
+
+    html[data-desktop-theme] #workspace td {
+
+        border-color: var(--dt-border) !important;
+
+    }
+
+
+    /* =====================================
+       APPEARANCE SETTINGS
+    ===================================== */
+
+    #desktopAppearance {
+
+        display: block !important;
+
+        margin-bottom: 22px;
+
+        padding: 25px !important;
+
+    }
+
+    .desktop-appearance-heading h2 {
+
+        margin: 0 0 6px !important;
+
+        font-size: 22px !important;
+
+    }
+
+    .desktop-appearance-heading p {
+
+        color: var(--dt-muted);
+
+        font-size: 13px;
+
+        margin: 0 0 22px;
+
+    }
+
+    .desktop-theme-grid {
+
+        display: grid;
+
+        grid-template-columns:
+            repeat(3,minmax(0,1fr));
+
+        gap: 18px;
+
+    }
+
+    .desktop-theme-option {
+
+        display: flex;
+
+        flex-direction: column;
+
+        width: 100%;
+
+        padding: 10px;
+
+        gap: 14px;
+
+        text-align: left;
+
+        background: var(--dt-card) !important;
+
+        border: 1px solid
+            var(--dt-border) !important;
+
+        border-radius: 18px;
+
+        cursor: pointer;
+
+        transition: .2s ease;
+
+    }
+
+    .desktop-theme-option:hover {
+
+        transform: translateY(-3px);
+
+    }
+
+    .desktop-theme-option.selected {
+
+        outline: 2px solid #444444;
+
+        outline-offset: 2px;
+
+    }
+
+
+    /* =====================================
+       MINI DASHBOARD PREVIEWS
+    ===================================== */
+
+    .desktop-theme-preview {
+
+        display: flex;
+
+        gap: 8px;
+
+        height: 135px;
+
+        padding: 10px;
+
+        border-radius: 12px;
+
+        overflow: hidden;
+
+        box-sizing: border-box;
+
+    }
+
+    .desktop-preview-default {
+
+        background: #f5f5f5;
+
+    }
+
+    .desktop-preview-silver {
+
+        background: linear-gradient(
+            135deg,
+            #aeb7c5,
+            #f1f4f9,
+            #c0c8d4
+        );
+
+    }
+
+    .desktop-preview-apple {
+
+        background: linear-gradient(
+            135deg,
+            #d3e3fa,
+            #eee0f9,
+            #d3f0e5
+        );
+
+    }
+
+    .dt-preview-sidebar {
+
+        width: 25%;
+
+        background: #ffffff65;
+
+        border: 1px solid #ffffff90;
+
+        border-radius: 7px;
+
+        padding: 7px;
+
+        display: flex;
+
+        flex-direction: column;
+
+        gap: 7px;
+
+    }
+
+    .dt-preview-sidebar i {
+
+        display: block;
+
+        height: 7px;
+
+        background: #88888835;
+
+        border-radius: 3px;
+
+    }
+
+    .dt-preview-content {
+
+        flex: 1;
+
+        min-width: 0;
+
+        display: flex;
+
+        flex-direction: column;
+
+        gap: 7px;
+
+    }
+
+    .dt-preview-header {
+
+        height: 12px;
+
+        background: #ffffff80;
+
+        border-radius: 4px;
+
+    }
+
+    .dt-preview-cards {
+
+        display: grid;
+
+        grid-template-columns: repeat(3,1fr);
+
+        gap: 5px;
+
+        flex: 1;
+
+    }
+
+    .dt-preview-cards i,
+    .dt-preview-chart {
+
+        background: #ffffffa0;
+
+        border: 1px solid #ffffff;
+
+        border-radius: 5px;
+
+    }
+
+    .dt-preview-chart {
+
+        height: 22px;
+
+    }
+
+
+    /* THEME NAME AND SELECTION */
+
+    .desktop-theme-info {
+
+        display: flex;
+
+        justify-content: space-between;
+
+        align-items: center;
+
+        gap: 8px;
+
+        padding: 3px 4px 8px;
+
+    }
+
+    .desktop-theme-info strong {
+
+        display: block;
+
+        font-size: 14px;
+
+        color: var(--dt-text);
+
+    }
+
+    .desktop-theme-info small {
+
+        display: block;
+
+        margin-top: 5px;
+
+        font-size: 11px;
+
+        color: var(--dt-muted);
+
+    }
+
+    .desktop-theme-check {
+
+        width: 19px;
+
+        height: 19px;
+
+        flex-shrink: 0;
+
+        border: 1px solid #999999;
+
+        border-radius: 50%;
+
+    }
+
+    .desktop-theme-option.selected
+    .desktop-theme-check {
+
+        background: #171717;
+
+        border-color: #171717;
+
+        box-shadow: inset 0 0 0 4px #ffffff;
+
+    }
+
+}
+/* =========================================
+   GYM OS — COMPLETE DESKTOP THEME CORRECTION
+========================================= */
+
+@media (min-width: 768px) {
+
+    /* CLASSIC WHITE PALETTE */
+
+    html[data-desktop-theme="default"] {
+
+        --dt-accent: #292929;
+        --dt-accent-soft: #eeeeee;
+        --dt-chart: #777777;
+        --dt-chart-light: #d9d9d9;
+
+        --dt-hero: linear-gradient(
+            135deg,
+            #ffffff,
+            #f1f1f1
+        );
+
+    }
+
+
+    /* SILVER GLASS PALETTE */
+
+    html[data-desktop-theme="silver"] {
+
+        --dt-accent: #414b59;
+        --dt-accent-soft: #dce2eb;
+        --dt-chart: #8995a8;
+        --dt-chart-light: #d0d7e2;
+
+        --dt-hero: linear-gradient(
+            135deg,
+            #f4f6fa,
+            #c5cedd
+        );
+
+    }
+
+
+    /* APPLE LIQUID GLASS PALETTE */
+
+    html[data-desktop-theme="apple"] {
+
+        --dt-accent: #526181;
+        --dt-accent-soft: #e4e5f7;
+        --dt-chart: #929bc6;
+        --dt-chart-light: #dcdff5;
+
+        --dt-hero: linear-gradient(
+            135deg,
+            #e4edff,
+            #eee3fa,
+            #e0f2ee
+        );
+
+    }
+
+
+    /* REMOVE OLD GREEN PAGE BACKGROUNDS */
+
+    html[data-desktop-theme] #workspace #app {
+
+        background: transparent !important;
+        background-image: none !important;
+
+        color: var(--dt-text) !important;
+
+    }
+
+
+    /* ALL PAGE HERO SECTIONS */
+
+    html[data-desktop-theme] #workspace #app
+    :is(
+        .hero,
+        .overview-hero,
+        .member-hero,
+        .members-hero,
+        .payment-hero,
+        .payments-hero,
+        .pay-hero,
+        .reports-hero,
+        .notification-hero,
+        .notifications-hero,
+        .report-revenue
+    ) {
+
+        background: var(--dt-hero) !important;
+
+        border: 1px solid
+            var(--dt-border) !important;
+
+        color: var(--dt-text) !important;
+
+        box-shadow: var(--dt-shadow) !important;
+
+    }
+
+
+    /* FIX WHITE TEXT ON LIGHT HERO CARDS */
+
+    html[data-desktop-theme] #workspace #app
+    :is(
+        .report-revenue,
+        .payment-hero,
+        .payments-hero,
+        .pay-hero,
+        .notification-hero,
+        .notifications-hero
+    )
+    :is(h1,h2,h3,h4,strong,.value) {
+
+        color: var(--dt-text) !important;
+
+    }
+
+    html[data-desktop-theme] #workspace #app
+    :is(
+        .report-revenue,
+        .payment-hero,
+        .payments-hero,
+        .pay-hero,
+        .notification-hero,
+        .notifications-hero
+    )
+    :is(p,small,.muted,.label) {
+
+        color: var(--dt-muted) !important;
+
+    }
+
+
+    /* ALL STATISTICS CARDS */
+
+    html[data-desktop-theme] #workspace #app
+    :is(
+        .stat,
+        .stat-card,
+        .overview-stat,
+        .overview-stat-card,
+        .member-stat-card,
+        .payment-stat-card,
+        .pay-stat-card,
+        .report-stat-card,
+        .notification-stat-card
+    ):not(.report-revenue) {
+
+        background: var(--dt-card) !important;
+
+        border-color: var(--dt-border) !important;
+
+        color: var(--dt-text) !important;
+
+        box-shadow: var(--dt-shadow) !important;
+
+    }
+
+
+    /* REMOVE GREEN ICON BACKGROUNDS */
+
+    html[data-desktop-theme] #workspace #app
+    :is(
+        .stat-icon,
+        .overview-stat-icon,
+        .overview-icon,
+        .member-stat-icon,
+        .members-stat-icon,
+        .payment-stat-icon,
+        .pay-stat-icon,
+        .report-stat-icon,
+        .notification-stat-icon,
+        .notification-icon,
+        .pay-info-icon,
+        .hero-icon,
+        .panel-icon,
+        .settings-icon
+    ) {
+
+        background: var(--dt-accent-soft) !important;
+        background-image: none !important;
+
+        color: var(--dt-accent) !important;
+
+        border-color: var(--dt-border) !important;
+
+    }
+
+
+    /* SVG ICON COLOURS */
+
+    html[data-desktop-theme] #workspace #app
+    :is(
+        .stat-icon,
+        .overview-stat-icon,
+        .member-stat-icon,
+        .payment-stat-icon,
+        .pay-stat-icon,
+        .report-stat-icon,
+        .notification-stat-icon,
+        .pay-info-icon,
+        .hero-icon
+    ) svg {
+
+        color: var(--dt-accent) !important;
+
+    }
+
+
+    /* TOTAL REVENUE DECORATIVE GRAPH */
+
+    html[data-desktop-theme] #workspace #app
+    .report-revenue-graphic {
+
+        opacity: .85 !important;
+
+    }
+
+    html[data-desktop-theme] #workspace #app
+    .report-revenue-graphic svg stop {
+
+        stop-color: var(--dt-chart-light) !important;
+
+    }
+
+    html[data-desktop-theme] #workspace #app
+    .report-revenue-graphic svg
+    [stroke]:not([stroke="none"]) {
+
+        stroke: var(--dt-chart) !important;
+
+    }
+
+
+    /* PROFILE AVATAR */
+
+    html[data-desktop-theme] #workspace
+    :is(
+        .avatar,
+        .owner-avatar,
+        .profile-avatar,
+        .user-avatar,
+        #ownerAvatar
+    ) {
+
+        background: var(--dt-accent-soft) !important;
+
+        color: var(--dt-accent) !important;
+
+        border-color: var(--dt-border) !important;
+
+    }
+
+
+    /* PRIMARY ACTION BUTTONS */
+
+    html[data-desktop-theme] #workspace #app
+    :is(
+        .primary,
+        .add-member,
+        .add-member-btn,
+        .add-btn
+    ):not(.danger) {
+
+        background: #171717 !important;
+        background-image: none !important;
+
+        color: #ffffff !important;
+
+        border-color: #171717 !important;
+
+    }
+
+
+    /* FILTER BUTTONS AND TABS */
+
+    html[data-desktop-theme] #workspace #app
+    :is(
+        .filters,
+        .filter-tabs,
+        .tabs,
+        .payment-filters,
+        .member-filters
+    ) button {
+
+        background: var(--dt-card) !important;
+
+        color: var(--dt-text) !important;
+
+        border-color: var(--dt-border) !important;
+
+    }
+
+    html[data-desktop-theme] #workspace #app
+    :is(
+        .filters,
+        .filter-tabs,
+        .tabs,
+        .payment-filters,
+        .member-filters
+    ) button.active {
+
+        background: var(--dt-accent) !important;
+
+        color: #ffffff !important;
+
+    }
+
+
+    /* INPUT FOCUS COLOURS */
+
+    html[data-desktop-theme] #workspace #app
+    :is(input,select,textarea):focus {
+
+        border-color: var(--dt-chart) !important;
+
+        box-shadow: 0 0 0 3px
+            var(--dt-accent-soft) !important;
+
+    }
+
+
+    /* TABLE ROW HOVER */
+
+    html[data-desktop-theme] #workspace #app
+    tbody tr:hover {
+
+        background: var(--dt-accent-soft) !important;
+
+    }
+
+
+    /* CHART BARS */
+
+    html[data-desktop-theme] #workspace #app
+    :is(
+        .bar,
+        .chart-bar,
+        .revenue-bar,
+        .report-bar
+    ) {
+
+        background: linear-gradient(
+            180deg,
+            var(--dt-chart-light),
+            var(--dt-chart)
+        ) !important;
+
+    }
+
+
+    /* SECONDARY BUTTONS */
+
+    html[data-desktop-theme] #workspace #app
+    .ghost:not(.danger) {
+
+        background: var(--dt-card) !important;
+
+        color: var(--dt-text) !important;
+
+        border-color: var(--dt-border) !important;
+
+    }
+
+}
+/* DESKTOP DECORATIVE COLOUR CORRECTION */
+
+@media (min-width: 768px) {
+
+    html[data-desktop-theme] #workspace #app
+    :is(
+        .report-revenue-graphic,
+        .overview-hero-graphic,
+        .overview-hero-art,
+        .hero-decoration,
+        .payment-hero-graphic,
+        .report-chart,
+        .revenue-chart
+    ) {
+
+        filter: grayscale(1) !important;
+
+    }
+
+}
+/* ==========================================
+   GYM OS — COMPLETE DESKTOP THEME CORRECTION
+   ALL PAGES | DESKTOP ONLY
+========================================== */
+
+@media (min-width: 768px) {
+
+    /* ALL DASHBOARD CARDS */
+
+    html[data-desktop-theme] #workspace #app
+    :is(
+        .ov-card,
+        .ov-panel,
+        .pm-card,
+        .pm-empty,
+        .ps-owner-card,
+        .renewal-member,
+        .renewal-card,
+        .stats > *,
+        .panel,
+        .report-stat-card
+    ) {
+        background: var(--dt-card) !important;
+        border: 1px solid var(--dt-border) !important;
+        box-shadow: var(--dt-shadow) !important;
+        color: var(--dt-text) !important;
+    }
+
+
+    /* OVERVIEW, PAYMENTS AND REPORTS HERO */
+
+    html[data-desktop-theme] #workspace #app
+    :is(
+        .ov-hero,
+        .report-revenue,
+        .ov-watchlist,
+        .pay-quick-info
+    ) {
+        background: var(--dt-hero) !important;
+        color: var(--dt-text) !important;
+        border-color: var(--dt-border) !important;
+    }
+
+    html[data-desktop-theme] #workspace #app
+    .ov-hero::before {
+        background: none !important;
+    }
+
+
+    /* ALL ICONS AND AVATARS */
+
+    html[data-desktop-theme] #workspace
+    :is(
+        #app .ov-icon,
+        #app .ov-mini-icon,
+        #app .pm-avatar,
+        #app .pay-stat-icon,
+        #app .pay-info-icon,
+        #app .report-stat-icon,
+        #app .nt-stat-icon,
+        #app .ps-avatar,
+        #app .ps-heading-icon,
+        #app .renewal-avatar,
+        #app .notification-avatar,
+        #app .excel-file-icon,
+        #app .pm-options summary,
+        #ownerAvatar,
+        .owner span,
+        .nav-count
+    ) {
+        background: var(--dt-accent-soft) !important;
+        background-image: none !important;
+        color: var(--dt-accent) !important;
+        border-color: var(--dt-border) !important;
+        box-shadow: none !important;
+    }
+
+
+    /* DECORATIVE ICONS AND TEXT */
+
+    html[data-desktop-theme] #workspace #app
+    :is(
+        .ov-hero-art,
+        .ov-empty-art,
+        .ov-panel h2 svg,
+        .pm-empty svg,
+        .pm-search svg,
+        .ov-caption,
+        .call-member,
+        .report-legend span
+    ) {
+        color: var(--dt-accent) !important;
+    }
+
+
+    /* PRIMARY BUTTONS */
+
+    html[data-desktop-theme] #workspace #app
+    :is(
+        .ov-add,
+        .pm-renew,
+        .pay-upi-btn,
+        .primary:not(.danger)
+    ) {
+        background: var(--dt-button) !important;
+        color: var(--dt-button-text) !important;
+        border-color: var(--dt-button) !important;
+        box-shadow: none !important;
+    }
+
+
+    /* SECONDARY BUTTONS AND SEARCH */
+
+    html[data-desktop-theme] #workspace #app
+    :is(
+        .ov-view-all,
+        .pm-edit,
+        .pay-cash-btn,
+        .ghost:not(.danger),
+        .qr-upload-trigger,
+        .pm-dropdown,
+        .pm-search,
+        .membership-info,
+        .pm-progress-track
+    ) {
+        background: var(--dt-card) !important;
+        color: var(--dt-text) !important;
+        border-color: var(--dt-border) !important;
+    }
+
+
+    /* HOVER EFFECTS */
+
+    html[data-desktop-theme] #workspace #app
+    :is(
+        .pm-dropdown button:hover,
+        tbody tr:hover,
+        .report-transaction-row:hover
+    ) {
+        background: var(--dt-accent-soft) !important;
+    }
+
+
+    /* REVENUE CHARTS AND PROGRESS BARS */
+
+    html[data-desktop-theme] #workspace #app
+    :is(
+        .ov-bar,
+        .bar,
+        .income-bar,
+        .pm-progress-fill:not(.Expiring):not(.Frozen):not(.Expired)
+    ) {
+        background: linear-gradient(
+            180deg,
+            var(--dt-chart-light),
+            var(--dt-chart)
+        ) !important;
+    }
+
+    html[data-desktop-theme] #workspace #app
+    .expense-bar {
+        background: var(--dt-accent) !important;
+    }
+
+
+    /* CHART BACKGROUNDS */
+
+    html[data-desktop-theme] #workspace #app
+    :is(
+        .ov-plot,
+        .finance-chart,
+        .bars
+    ) {
+        background: repeating-linear-gradient(
+            to top,
+            transparent 0,
+            transparent 49px,
+            var(--dt-border) 49px,
+            var(--dt-border) 50px
+        ) !important;
+    }
+
+
+    /* MAIN TEXT AND AMOUNTS */
+
+    html[data-desktop-theme] #workspace
+    :is(
+        #app .report-revenue .value,
+        #app .report-revenue strong,
+        #app .ov-value,
+        #app .pm-details strong,
+        #app .pm-person h3,
+        #ownerDisplayName
+    ) {
+        color: var(--dt-text) !important;
+    }
+
+
+    /* SECONDARY TEXT */
+
+    html[data-desktop-theme] #workspace #app
+    :is(
+        .report-revenue small,
+        .report-revenue p,
+        .report-revenue .muted,
+        .ov-hero p,
+        .ov-watchlist p,
+        .pm-person p,
+        .pm-count,
+        .pm-details span,
+        .ps-owner-info p,
+        .pay-info-content p,
+        .panel p,
+        td small,
+        .ov-column small
+    ) {
+        color: var(--dt-muted) !important;
+    }
+
+
+    /* BORDERS AND DIVIDERS */
+
+    html[data-desktop-theme] #workspace #app
+    :is(
+        .pm-details > div,
+        .renewal-fee,
+        .notification-row,
+        .line,
+        .finance-bars,
+        td,
+        th
+    ) {
+        border-color: var(--dt-border) !important;
+    }
+
+
+    /* MEMBER SEARCH INPUT */
+
+    html[data-desktop-theme] #workspace #app
+    .pm-search input {
+        background: transparent !important;
+        border: none !important;
+        box-shadow: none !important;
+    }
+
+
+    /* INPUT FOCUS */
+
+    html[data-desktop-theme] #workspace #app
+    :is(
+        input:focus,
+        select:focus,
+        textarea:focus
+    ) {
+        outline-color: var(--dt-chart) !important;
+        border-color: var(--dt-chart) !important;
+
+        box-shadow: 0 0 0 3px
+            var(--dt-accent-soft) !important;
+    }
+
+
+    /* FILE UPLOAD BUTTON */
+
+    html[data-desktop-theme] #workspace #app
+    input[type="file"]::file-selector-button {
+        background: var(--dt-accent-soft) !important;
+        color: var(--dt-text) !important;
+    }
+
+
+    /* REPORTS DECORATIVE GRAPH */
+
+    html[data-desktop-theme] #workspace #app
+    .report-revenue-graphic stop {
+        stop-color: var(--dt-chart) !important;
+    }
+
+    html[data-desktop-theme] #workspace #app
+    .report-revenue-graphic path[stroke] {
+        stroke: var(--dt-chart) !important;
+    }
+
+    html[data-desktop-theme] #workspace #app
+    .report-revenue-graphic {
+        filter: none !important;
+    }
+
+
+    /* ALL DESKTOP POPUPS */
+
+    html[data-desktop-theme]
+    :has(#workspace:not([hidden])) dialog {
+        background: var(--dt-card) !important;
+        color: var(--dt-text) !important;
+        border-color: var(--dt-border) !important;
+        box-shadow: var(--dt-shadow) !important;
+    }
+
+
+    /* POPUP FORM FIELDS */
+
+    html[data-desktop-theme]
+    :has(#workspace:not([hidden]))
+    :is(
+        dialog input:not([type="checkbox"]):not([type="radio"]),
+        dialog select,
+        dialog textarea,
+        dialog .membership-info
+    ) {
+        background: var(--dt-card) !important;
+        color: var(--dt-text) !important;
+        border-color: var(--dt-border) !important;
+    }
+
+
+    /* POPUP PRIMARY BUTTON */
+
+    html[data-desktop-theme]
+    :has(#workspace:not([hidden]))
+    dialog .primary {
+        background: var(--dt-button) !important;
+        color: var(--dt-button-text) !important;
+    }
+
+
+    /* POPUP SECONDARY BUTTON */
+
+    html[data-desktop-theme]
+    :has(#workspace:not([hidden]))
+    dialog .ghost:not(.danger) {
+        background: var(--dt-accent-soft) !important;
+        color: var(--dt-text) !important;
+    }
+
+
+    /* POPUP INPUT FOCUS */
+
+    html[data-desktop-theme]
+    :has(#workspace:not([hidden]))
+    :is(dialog input:focus, dialog select:focus) {
+        outline-color: var(--dt-chart) !important;
+    }
+
+
+    /* PAYMENT CONFIRMATION CHECKBOX */
+
+    html[data-desktop-theme]
+    :has(#workspace:not([hidden]))
+    dialog .payment-confirmation input {
+        accent-color: var(--dt-accent) !important;
+    }
+
+}

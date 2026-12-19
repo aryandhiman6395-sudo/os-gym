@@ -483,7 +483,7 @@ function setFormLoading(form, loading) {
    PERMANENT ACCOUNT SETUP
    ===================================================== */
 
-async function initializeNewAccount(user, name, gymName) {
+async function initializeNewAccount(user, name, gymName, details = {}) {
 
     const idToken = await user.getIdToken(true);
 
@@ -504,12 +504,10 @@ async function initializeNewAccount(user, name, gymName) {
             },
 
             body: JSON.stringify({
-
-                name,
-
-                gymName
-
-            })
+    name,
+    gymName,
+    ...details
+})
 
         }
     );
@@ -544,8 +542,14 @@ async function (event) {
 
     const form = event.target;
 
-    const name = form.ownerName.value.trim();
+    const firstName = form.firstName.value.trim();
+const lastName = form.lastName.value.trim();
 
+const name = `${firstName} ${lastName}`.trim();
+
+const state = form.state.value.trim();
+const city = form.city.value.trim();
+const contact = form.contact.value.trim();
     const gymName = form.gymName.value.trim();
 
     const email = form.email.value.trim().toLowerCase();
@@ -556,13 +560,13 @@ async function (event) {
 
     authMessage("");
 
-    if (!name || !gymName) {
+   if (!firstName || !lastName || !gymName || !state || !city) {
+    return authMessage("Please complete all profile details.");
+}
 
-        return authMessage(
-            "Enter your full name and gym name."
-        );
-
-    }
+if (!/^[6-9][0-9]{9}$/.test(contact)) {
+    return authMessage("Enter a valid 10-digit contact number.");
+}
 
     if (password.length < 8) {
 
@@ -600,13 +604,16 @@ async function (event) {
         // Permanently create the owner's cloud workspace.
 
 await initializeNewAccount(
-
     user,
-
     name,
-
-    gymName
-
+    gymName,
+    {
+        firstName,
+        lastName,
+        state,
+        city,
+        contact
+    }
 );
 
         await user.sendEmailVerification();

@@ -1,0 +1,2992 @@
+
+/* GYM OS — MOBILE APP V2 */
+
+(function () {
+
+    const mobileScreen =
+        window.matchMedia("(max-width: 767px)");
+
+    const icons = {
+        gym: '<path d="M3 9v6M7 5v14M17 5v14M21 9v6M7 12h10"/>',
+        home: '<path d="m3 10 9-7 9 7v10h-6v-7H9v7H3z"/>',
+        users: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M22 21v-2a4 4 0 0 0-3-4M16 3a4 4 0 0 1 0 8"/><circle cx="9" cy="7" r="4"/>',
+        wallet: '<rect x="3" y="6" width="18" height="15" rx="3"/><path d="m4 6 13-4 2 4M21 11h-6v5h6"/>',
+        chart: '<rect x="3" y="13" width="4" height="8" rx="1"/><rect x="10" y="3" width="4" height="18" rx="1"/><rect x="17" y="9" width="4" height="12" rx="1"/>',
+        bell: '<path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/>',
+        settings: '<circle cx="12" cy="12" r="4"/><path d="m9 3-1 3-3 1-2 3 2 2-1 3 2 3 3-1 2 4 3-1 1-3 3-1 2-3-2-2 1-3-2-3-3 1-2-3z"/>',
+        calendar: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 2v6M17 2v6M3 11h18"/>',
+        clock: '<circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 3"/>',
+        coins: '<ellipse cx="9" cy="6" rx="6" ry="3"/><path d="M3 6v10c0 4 12 4 12 0V6M3 11c0 4 12 4 12 0M17 8c5 0 5-6 0-6M17 13c5 0 5-5 5-5M17 18c5 0 5-5 5-5"/>',
+        addUser: '<circle cx="9" cy="7" r="4"/><path d="M2 21v-3a6 6 0 0 1 12 0v3M19 9v8M15 13h8"/>',
+        chevron: '<path d="m6 9 6 6 6-6"/>',
+        rupee: '<path d="M5 4h14M5 9h14M8 4c10 0 10 10 0 10H5l12 8"/>'
+    };
+
+    function icon(name) {
+        return `<svg class="gm-icon"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.9"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true">
+            ${icons[name] || icons.home}
+        </svg>`;
+    }
+
+    const navigation = [
+    ["Overview", "home"],
+    ["Members", "users"],
+    ["Payments", "wallet"],
+    ["Reports", "chart"]
+];
+
+    function createMobileShell() {
+
+        const root = document.getElementById("workspace");
+
+        if (!document.getElementById("gymMobileHeader")) {
+
+            const header = document.createElement("div");
+            header.id = "gymMobileHeader";
+            root.prepend(header);
+
+            const nav = document.createElement("nav");
+            nav.id = "gymMobileNav";
+            root.append(nav);
+        }
+    }
+
+    function updateMobileShell() {
+
+        createMobileShell();
+
+        const alerts = db.members.filter(m =>
+            ["Expiring", "Expired"].includes(status(m))
+        ).length;
+
+        const name = typeof ownerProfile !== "undefined"
+            ? ownerProfile.name || "Owner"
+            : "Owner";
+
+        const initials = name.trim()
+            .split(/\s+/)
+            .slice(0, 2)
+            .map(word => word[0] || "")
+            .join("")
+            .toUpperCase();
+
+        document.getElementById("gymMobileHeader").innerHTML = `
+            <div class="gm-logo gm-metal-logo">
+
+    <svg viewBox="0 0 64 64" aria-hidden="true">
+
+        <defs>
+
+            <linearGradient id="gmChrome"
+                x1="0" y1="0" x2="0" y2="1">
+
+                <stop offset="0%" stop-color="#ffffff"/>
+                <stop offset="25%" stop-color="#c8ced7"/>
+                <stop offset="48%" stop-color="#424954"/>
+                <stop offset="65%" stop-color="#aab2bf"/>
+                <stop offset="85%" stop-color="#ffffff"/>
+                <stop offset="100%" stop-color="#626b78"/>
+
+            </linearGradient>
+
+        </defs>
+
+        <g transform="rotate(-35 32 32)"
+            fill="url(#gmChrome)"
+            stroke="#7b8491"
+            stroke-width=".7">
+
+            <rect x="12" y="28"
+                width="40" height="8" rx="3"/>
+
+            <rect x="9" y="20"
+                width="8" height="24" rx="3"/>
+
+            <rect x="18" y="13"
+                width="9" height="38" rx="3"/>
+
+            <rect x="37" y="13"
+                width="9" height="38" rx="3"/>
+
+            <rect x="47" y="20"
+                width="8" height="24" rx="3"/>
+
+        </g>
+
+    </svg>
+
+    <span class="gm-logo-shine"></span>
+
+</div>
+
+           <div class="gm-brand">
+    <strong id="gmOwnerFirstName"></strong>
+</div>
+
+            <button class="gm-header-button"
+                aria-label="Notifications"
+                onclick="go('Notifications')">
+                ${icon("bell")}
+                ${alerts ? '<i class="gm-dot"></i>' : ""}
+            </button>
+
+            <button class="gm-header-button"
+                aria-label="Owner settings"
+                onclick="go('Settings')">
+                ${esc(initials)}
+            </button>
+        `;
+
+        document.getElementById("gymMobileNav").innerHTML =
+            navigation.map(([label, symbol]) => `
+                <button
+                    class="${page === label ? "active" : ""}"
+                    onclick="go('${label}')"
+                    ${page === label ? 'aria-current="page"' : ""}>
+                    ${icon(symbol)}
+                    <span>${label}</span>
+                    ${label === "Notifications" && alerts
+                        ? '<i class="gm-dot"></i>' : ""}
+                </button>
+            `).join("");
+    }
+
+    /* REPORTS */
+
+    let chartPeriod = 6;
+    let showAllActivity = false;
+
+    function monthKey(offset, base = month()) {
+
+        const d = new Date(base + "-01T12:00:00");
+
+        d.setMonth(d.getMonth() + offset);
+
+        return d.getFullYear() + "-" +
+            String(d.getMonth() + 1).padStart(2, "0");
+    }
+
+    function monthLabel(key) {
+
+        return new Date(key + "-01T12:00:00")
+            .toLocaleDateString("en-GB", {
+                month: "short",
+                year: "numeric"
+            });
+    }
+
+    function growth(current, previous) {
+
+        if (!previous) {
+            return {
+                text: current ? "No previous baseline" : "No change",
+                cls: ""
+            };
+        }
+
+        const value = Math.round(
+            (current - previous) / previous * 100
+        );
+
+        return {
+            text: value > 0
+                ? `↑ +${value}%`
+                : value < 0
+                    ? `↓ ${Math.abs(value)}%`
+                    : "No change",
+            cls: value > 0
+                ? "gm-positive"
+                : value < 0 ? "gm-negative" : ""
+        };
+    }
+
+    function statCard(symbol, label, value, note, cls = "") {
+
+        return `
+            <div class="gm-card">
+                <div class="gm-icon-box">
+                    ${icon(symbol)}
+                </div>
+                <div class="gm-card-info">
+                    <span>${label}</span>
+                    <strong>${value}</strong>
+                    <small class="${cls}">${note}</small>
+                </div>
+            </div>
+        `;
+    }
+
+    function renderMobileReports() {
+
+        const selected = reportMonth || month();
+        const previous = monthKey(-1, selected);
+
+        const paid = db.payments.filter(paymentPaid);
+
+        const revenueFor = key => sum(
+            paid.filter(p => p.date?.startsWith(key))
+        );
+
+        const revenue = revenueFor(selected);
+
+        // Earliest available membership cycle.
+        const firstJoin = m => [
+            m.start,
+            ...db.payments
+                .filter(p => p.memberId === m.id)
+                .map(p => p.cycleStart)
+        ].filter(Boolean).sort()[0] || "";
+
+        const joinedFor = key => db.members.filter(
+            m => firstJoin(m).startsWith(key)
+        ).length;
+
+        const newMembers = joinedFor(selected);
+
+        const expiring = db.members.filter(
+            m => status(m) === "Expiring"
+        ).length;
+
+        const revenueGrowth = growth(
+            revenue,
+            revenueFor(previous)
+        );
+
+        const memberGrowth = growth(
+            newMembers,
+            joinedFor(previous)
+        );
+
+        const months = Array.from(
+            { length: chartPeriod },
+            (_, i) => {
+
+                const key = monthKey(
+                    i - chartPeriod + 1,
+                    selected
+                );
+
+                return {
+                    label: monthLabel(key).split(" ")[0],
+                    value: revenueFor(key)
+                };
+            }
+        );
+
+        const highest = Math.max(
+            1, ...months.map(m => m.value)
+        );
+
+        const step = Math.pow(
+            10, Math.floor(Math.log10(highest))
+        );
+
+        const maximum = Math.ceil(highest / step) * step;
+
+        const axis = Array.from({ length: 5 }, (_, i) => {
+
+            const value = maximum * (4 - i) / 4;
+
+            return value >= 1000
+                ? Number((value / 1000).toFixed(1)) + "K"
+                : Number(value.toFixed(1));
+        });
+
+        /* Actual recent activity */
+
+        const activities = [
+
+            ...db.members.map(m => ({
+                title: "New Member Added",
+                symbol: "addUser",
+                description: m.name,
+                date: firstJoin(m),
+                tag: "+ Member"
+            })),
+
+            ...paid.map(p => ({
+                title: "Payment Received",
+                symbol: "rupee",
+                description:
+                    money(p.amount) + " • " +
+                    (member(p.memberId)?.name || "Member"),
+                date: p.paidAt || p.date,
+                tag: "+ " + money(p.amount)
+            }))
+
+        ].filter(a => a.date)
+         .sort((a, b) =>
+             String(b.date).localeCompare(String(a.date))
+         );
+
+        const visibleActivities = showAllActivity
+            ? activities
+            : activities.slice(0, 3);
+
+        const expenses = sum(
+            db.expenses.filter(e =>
+                e.date?.startsWith(selected)
+            )
+        );
+
+        const pending = db.payments
+            .filter(p => !paymentPaid(p))
+            .reduce((total, p) =>
+                total + Number(p.dueAmount || 0), 0);
+
+        document.getElementById("app").innerHTML = `
+
+            <div class="gym-mobile-only gm-reports">
+
+                <h1 class="gm-title">Reports</h1>
+
+                <p class="gm-subtitle">
+                    Detailed insights of your gym.
+                </p>
+
+                <div class="gm-month">
+
+                    ${icon("calendar")}
+
+                    <span>
+                        ${selected === month()
+                            ? "This Month (" + monthLabel(selected) + ")"
+                            : monthLabel(selected)}
+                    </span>
+
+                    ${icon("chevron")}
+
+                    <input type="month"
+                        id="gmReportMonth"
+                        aria-label="Select report month"
+                        value="${esc(selected)}">
+
+                </div>
+
+                <div class="gm-stats">
+
+                    ${statCard(
+                        "coins", "Total Revenue",
+                        money(revenue),
+                        revenueGrowth.text,
+                        revenueGrowth.cls
+                    )}
+
+                    ${statCard(
+                        "users", "Total Members",
+                        db.members.length,
+                        "+" + newMembers + " in selected month",
+                        newMembers ? "gm-positive" : ""
+                    )}
+
+                    ${statCard(
+                        "addUser", "New Members",
+                        newMembers,
+                        memberGrowth.text,
+                        memberGrowth.cls
+                    )}
+
+                    ${statCard(
+                        "clock", "Expiring Soon",
+                        expiring, "Within 2 days"
+                    )}
+
+                </div>
+
+                <div class="gm-chart-card">
+
+                    <div class="gm-section-head">
+
+                        <h2>Revenue Trend</h2>
+
+                        <select class="gm-period"
+                            id="gmChartPeriod"
+                            aria-label="Revenue chart period">
+
+                            <option value="6"
+                                ${chartPeriod === 6 ? "selected" : ""}>
+                                Last 6 Months
+                            </option>
+
+                            <option value="3"
+                                ${chartPeriod === 3 ? "selected" : ""}>
+                                Last 3 Months
+                            </option>
+
+                        </select>
+
+                    </div>
+
+                    <div class="gm-chart">
+
+                        <div class="gm-axis">
+                            ${axis.map(a =>
+                                `<span>${a}</span>`
+                            ).join("")}
+                        </div>
+
+                        <div class="gm-plot">
+
+                            ${months.map((m, i) => `
+                                <div class="gm-column">
+
+                                    <div class="gm-bar-area">
+
+                                        <div class="gm-bar"
+                                            title="${esc(money(m.value))}"
+                                            style="height:${
+                                                m.value / maximum * 100
+                                            }%">
+
+                                            ${i === months.length - 1
+                                                ? `<span class="gm-chart-value">
+                                                    ${money(m.value)}
+                                                   </span>`
+                                                : ""}
+
+                                        </div>
+
+                                    </div>
+
+                                    <small>${m.label}</small>
+
+                                </div>
+                            `).join("")}
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <section class="gm-activity">
+
+                    <div class="gm-section-head">
+
+                        <h2>Recent Activity</h2>
+
+                        <button class="gm-link"
+                            id="gmViewActivity">
+                            ${showAllActivity
+                                ? "Show Less"
+                                : "View All →"}
+                        </button>
+
+                    </div>
+
+                    ${visibleActivities.length
+                        ? visibleActivities.map(a => `
+                            <div class="gm-activity-row">
+
+                                <div class="gm-icon-box">
+                                    ${icon(a.symbol)}
+                                </div>
+
+                                <div class="gm-activity-info">
+
+                                    <strong>${a.title}</strong>
+
+                                    <small>
+                                        ${esc(a.description)}
+                                        • ${esc(String(a.date).slice(0, 10))}
+                                    </small>
+
+                                </div>
+
+                                <span class="gm-tag">
+                                    ${esc(a.tag)}
+                                </span>
+
+                            </div>
+                        `).join("")
+                        : '<div class="gm-empty">No recent activity.</div>'
+                    }
+
+                </section>
+
+                <section class="gm-activity">
+
+                    <div class="gm-section-head">
+                        <h2>Financial Summary</h2>
+                    </div>
+
+                    <div class="gm-stats">
+
+                        ${statCard(
+                            "wallet", "Expenses",
+                            money(expenses), "Selected month"
+                        )}
+
+                        ${statCard(
+                            "coins", "Net Cash Flow",
+                            money(revenue - expenses),
+                            "Revenue minus expenses"
+                        )}
+
+                        ${statCard(
+                            "clock", "Pending Fees",
+                            money(pending), "Outstanding"
+                        )}
+
+                        ${statCard(
+                            "wallet", "Cash Received",
+                            money(sum(paid.filter(p =>
+                                p.date?.startsWith(selected) &&
+                                p.method === "Cash"
+                            ))), "Selected month"
+                        )}
+
+                        ${statCard(
+                            "wallet", "UPI Received",
+                            money(sum(paid.filter(p =>
+                                p.date?.startsWith(selected) &&
+                                p.method === "UPI"
+                            ))), "Selected month"
+                        )}
+
+                    </div>
+
+                </section>
+
+            </div>
+        `;
+
+        document.getElementById("gmReportMonth")
+            .onchange = event => {
+
+                reportMonth = event.target.value || month();
+
+                renderMobileReports();
+            };
+
+        document.getElementById("gmChartPeriod")
+            .onchange = event => {
+
+                chartPeriod = Number(event.target.value);
+
+                renderMobileReports();
+            };
+
+        document.getElementById("gmViewActivity")
+            .onclick = () => {
+
+                showAllActivity = !showAllActivity;
+
+                renderMobileReports();
+            };
+    }
+
+    /* KEEP ORIGINAL DESKTOP RENDERER */
+
+    const originalRender = render;
+
+    render = function () {
+
+        originalRender();
+
+        if (!mobileScreen.matches) return;
+
+        updateMobileShell();
+
+        if (page === "Reports") {
+
+            renderMobileReports();
+
+        }
+    };
+
+    /* Re-render when switching screen sizes */
+
+    mobileScreen.addEventListener("change", () => {
+
+        if (!document.getElementById("workspace").hidden) {
+
+            render();
+
+        }
+    });
+
+    /* Scroll to top when navigating */
+
+    const originalGo = go;
+
+    go = function (nextPage) {
+
+        originalGo(nextPage);
+
+        if (mobileScreen.matches) {
+
+            window.scrollTo(0, 0);
+
+        }
+    };
+
+})();
+
+/* GYM OS MOBILE V2 — ADDITIONAL PAGES */
+
+(function () {
+
+    const screen = window.matchMedia("(max-width: 767px)");
+
+    const symbols = {
+        users: '<circle cx="9" cy="7" r="4"/><path d="M2 21v-3a7 7 0 0 1 14 0v3M17 4a4 4 0 0 1 0 8M22 21v-3a6 6 0 0 0-4-5"/>',
+        check: '<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>',
+        clock: '<circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 3"/>',
+        expired: '<circle cx="12" cy="12" r="9"/><path d="m9 9 6 6m0-6-6 6"/>',
+        wallet: '<rect x="3" y="6" width="18" height="15" rx="3"/><path d="m4 6 13-4 2 4M21 11h-6v5h6"/>',
+        chart: '<path d="M4 20V12h4v8M10 20V4h4v16M16 20V9h4v11"/>',
+        calendar: '<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 2v6M17 2v6M3 11h18"/>',
+        search: '<circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/>',
+        filter: '<path d="M3 4h18l-7 8v7l-4 2v-9z"/>',
+        arrow: '<path d="m9 5 7 7-7 7"/>',
+        phone: '<path d="M5 3h4l2 5-3 2c2 4 3 5 7 7l2-3 5 2v4c-9 4-23-10-17-17z"/>',
+        plus: '<path d="M12 4v16M4 12h16"/>'
+    };
+
+    function svg(name) {
+        return `<svg class="gm-icon"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.9"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true">
+            ${symbols[name] || symbols.users}
+        </svg>`;
+    }
+
+    function initials(name) {
+        return String(name || "Member")
+            .trim().split(/\s+/).slice(0, 2)
+            .map(n => n.charAt(0))
+            .join("").toUpperCase();
+    }
+
+    function formattedDate(value) {
+
+        if (!value) return "Not available";
+
+        const d = new Date(value);
+
+        return Number.isNaN(d.getTime())
+            ? "Not available"
+            : d.toLocaleDateString("en-GB", {
+                day: "numeric",
+                month: "short",
+                year: "numeric"
+            });
+    }
+
+    function metric(symbol, title, value, note, tone) {
+
+        return `
+            <div class="gm-card gm-v2-card">
+
+                <div class="gm-icon-box gm-tone-${tone}">
+                    ${svg(symbol)}
+                </div>
+
+                <div class="gm-card-info">
+                    <span>${title}</span>
+                    <strong>${value}</strong>
+                    <small>${note}</small>
+                </div>
+
+            </div>
+        `;
+    }
+
+    function firstJoin(m) {
+
+        return [
+            m.start,
+            ...db.payments
+                .filter(p => p.memberId === m.id)
+                .map(p => p.cycleStart)
+        ].filter(Boolean).sort()[0] || "";
+    }
+
+    function previousMonth() {
+
+        const d = new Date();
+
+        d.setDate(1);
+        d.setMonth(d.getMonth() - 1);
+
+        return d.getFullYear() + "-" +
+            String(d.getMonth() + 1).padStart(2, "0");
+    }
+
+    function growth(current, previous) {
+
+        if (!previous) return "No previous baseline";
+
+        const percent = Math.round(
+            (current - previous) / previous * 100
+        );
+
+        return `<span class="${
+            percent >= 0 ? "gm-positive" : "gm-negative"
+        }">${
+            percent >= 0 ? "↑ +" : "↓ "
+        }${Math.abs(percent)}%</span>`;
+    }
+
+    /* =====================================
+       OVERVIEW PAGE
+       ===================================== */
+
+    function mobileOverview() {
+
+        const hour = new Date().getHours();
+
+        const greeting = hour < 12
+            ? "Good Morning"
+            : hour < 17
+                ? "Good Afternoon"
+                : "Good Evening";
+
+        const name = (ownerProfile.name || "Owner")
+            .trim().split(/\s+/)[0];
+
+        const total = db.members.length;
+
+        const active = db.members.filter(m =>
+            ["Active", "Expiring"].includes(status(m))
+        ).length;
+
+        const expiring = db.members.filter(m =>
+            status(m) === "Expiring"
+        ).length;
+
+        const expired = db.members.filter(m =>
+            status(m) === "Expired"
+        ).length;
+
+        const joined = db.members.filter(m =>
+            firstJoin(m).startsWith(month())
+        ).length;
+
+        const paid = db.payments.filter(paymentPaid);
+
+        const revenue = sum(paid.filter(p =>
+            p.date?.startsWith(month())
+        ));
+
+        const expenses = sum(db.expenses.filter(e =>
+            e.date?.startsWith(month())
+        ));
+
+        const oldRevenue = sum(paid.filter(p =>
+            p.date?.startsWith(previousMonth())
+        ));
+
+        const oldExpenses = sum(db.expenses.filter(e =>
+            e.date?.startsWith(previousMonth())
+        ));
+
+        const percent = total
+            ? Math.round(active / total * 100)
+            : 0;
+
+        $("#app").innerHTML = `
+
+            <div class="gym-mobile-only gm-v2-page">
+
+                <h1 class="gm-greeting">
+                    ${greeting}, ${esc(name)} 👋
+                </h1>
+
+                <p class="gm-subtitle">
+                    Here's your gym overview for today.
+                </p>
+
+                <div class="gm-overview-banner">
+
+                    <div class="gm-banner-copy">
+
+                        <h2>Your Gym.<br>Your Control.</h2>
+
+                        <p>
+                            Members, Payments,<br>
+                            Reports & More.
+                        </p>
+
+                    </div>
+
+                    <div class="gm-dumbbells"
+                        aria-hidden="true">
+
+                        <div class="gm-weight gm-weight-one">
+                            <i></i><b></b><i></i>
+                        </div>
+
+                        <div class="gm-weight gm-weight-two">
+                            <i></i><b></b><i></i>
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <div class="gm-stats">
+
+                    ${metric(
+                        "users", "Total Members", total,
+                        `<span class="gm-positive">
+                            +${joined} this month
+                        </span>`, "purple"
+                    )}
+
+                    ${metric(
+                        "check", "Active Members", active,
+                        "Valid memberships", "green"
+                    )}
+
+                    ${metric(
+                        "clock", "Expiring Soon", expiring,
+                        "Within 2 days", "orange"
+                    )}
+
+                    ${metric(
+                        "expired", "Expired Members", expired,
+                        "Renew to reactivate", "red"
+                    )}
+
+                </div>
+
+                <section class="gm-insight-panel">
+
+                    <div class="gm-section-head">
+
+                        <h2>
+                            ${svg("wallet")}
+                            Payment Insights
+                        </h2>
+
+                        <button class="gm-period"
+                            onclick="go('Reports')">
+                            This Month
+                        </button>
+
+                    </div>
+
+                    <div class="gm-finance-grid">
+
+                        <div>
+                            <small>Revenue</small>
+                            <strong>${money(revenue)}</strong>
+                            <em>${growth(
+                                revenue, oldRevenue
+                            )}</em>
+                        </div>
+
+                        <div>
+                            <small>Expenses</small>
+                            <strong>${money(expenses)}</strong>
+                            <em>${growth(
+                                expenses, oldExpenses
+                            )}</em>
+                        </div>
+
+                        <div>
+                            <small>Net Cash Flow</small>
+                            <strong>${
+                                money(revenue - expenses)
+                            }</strong>
+                            <em>Revenue − expenses</em>
+                        </div>
+
+                    </div>
+
+                </section>
+
+                <section class="gm-insight-panel">
+
+                    <div class="gm-section-head">
+
+                        <h2>
+                            ${svg("chart")}
+                            Member Insights
+                        </h2>
+
+                        <button class="gm-link"
+                            onclick="go('Reports')">
+                            View Reports →
+                        </button>
+
+                    </div>
+
+                    <div class="gm-progress-row">
+
+                        <div class="gm-progress-track">
+                            <div style="width:${percent}%"></div>
+                        </div>
+
+                        <span>${percent}% Active</span>
+
+                    </div>
+
+                </section>
+
+            </div>
+        `;
+    }
+
+    /* =====================================
+       MEMBERS PAGE
+       ===================================== */
+
+    function mobileMembers() {
+
+        const filters = [
+            "All", "Active", "Expiring",
+            "Expired", "Frozen"
+        ];
+
+        $("#app").innerHTML = `
+
+            <div class="gym-mobile-only gm-v2-page">
+
+                <div class="gm-page-heading">
+
+                    <div>
+                        <h1 class="gm-title">Members</h1>
+                        <p class="gm-subtitle">
+                            Manage your gym members
+                        </p>
+                    </div>
+
+                    <button class="gm-black-button gm-member-fab"
+                        onclick="editMember()">
+                        + Add Member
+                    </button>
+
+                </div>
+
+                <div class="gm-search-row">
+
+                    <div class="gm-search-box">
+
+                        ${svg("search")}
+
+                        <input id="gmMemberSearch"
+                            placeholder="Search name, phone or ID"
+                            value="${esc(query)}"
+                            autocomplete="off">
+
+                    </div>
+
+                    <button class="gm-filter-button"
+                        id="gmMemberFilter"
+                        aria-label="Filter members">
+
+                        ${svg("filter")}
+
+                    </button>
+
+                </div>
+
+                <div class="gm-tabs">
+
+                    ${filters.map(f => {
+
+                        const count = f === "All"
+                            ? db.members.length
+                            : db.members.filter(m =>
+                                status(m) === f
+                            ).length;
+
+                        return `
+                            <button data-member-filter="${f}"
+                                class="${filter === f
+                                    ? "active" : ""}">
+                                ${f} (${count})
+                            </button>
+                        `;
+
+                    }).join("")}
+
+                </div>
+
+                <div id="gmMemberList"
+                    class="gm-record-list"></div>
+
+            </div>
+        `;
+
+        function updateList() {
+
+            const search = query.toLowerCase().trim();
+
+            const records = db.members.filter(m =>
+
+                `${m.name} ${m.phone} ${m.id}`
+                    .toLowerCase().includes(search)
+
+                && (filter === "All" ||
+                    status(m) === filter)
+
+            );
+
+            $("#gmMemberList").innerHTML = records.length
+                ? records.map(m => {
+
+                    const p = currentPayment(m);
+
+                    const state = status(m);
+
+                    const paymentLabel = !p
+                        ? "Not linked"
+                        : paymentPaid(p)
+                            ? "✓ Paid"
+                            : "Due " + money(p.dueAmount);
+
+                    const paymentTone = !p
+                        ? "neutral"
+                        : paymentPaid(p)
+                            ? "green" : "red";
+
+                    return `
+                        <button class="gm-record-card"
+                            data-member-id="${esc(m.id)}">
+
+                            <div class="gm-avatar
+                                gm-tone-purple">
+                                ${esc(initials(m.name))}
+                            </div>
+
+                            <div class="gm-record-info">
+
+                                <strong>${esc(m.name)}</strong>
+
+                                <small>
+                                    ${svg("phone")}
+                                    +91 ${esc(m.phone)}
+                                </small>
+
+                                <small>
+                                    ID: ${esc(
+                                        m.id.slice(-8).toUpperCase()
+                                    )}
+                                </small>
+
+                            </div>
+
+                            <div class="gm-record-right">
+
+                                <span class="gm-status
+                                    gm-status-${state.toLowerCase()}">
+                                    ● ${state}
+                                </span>
+
+                                <span class="gm-status
+                                    gm-tone-${paymentTone}">
+                                    ${esc(paymentLabel)}
+                                </span>
+
+                            </div>
+
+                            ${svg("arrow")}
+
+                        </button>
+                    `;
+
+                }).join("")
+                : '<div class="gm-empty">No members found.</div>';
+
+            $("#gmMemberList")
+                .querySelectorAll("[data-member-id]")
+                .forEach(button => {
+
+                    button.onclick = () => {
+                        openMemberDetails(
+                            button.dataset.memberId
+                        );
+                    };
+                });
+        }
+
+        $("#gmMemberSearch").oninput = event => {
+
+            query = event.target.value;
+
+            updateList();
+        };
+
+        document.querySelectorAll("[data-member-filter]")
+            .forEach(button => {
+
+                button.onclick = () => {
+
+                    filter = button.dataset.memberFilter;
+
+                    mobileMembers();
+                };
+            });
+
+        $("#gmMemberFilter").onclick = () => {
+
+            const index = filters.indexOf(filter);
+
+            filter = filters[(index + 1) % filters.length];
+
+            mobileMembers();
+        };
+
+        updateList();
+    }
+
+    function openMemberDetails(memberId) {
+
+        const m = member(memberId);
+
+        if (!m) return;
+
+        const p = currentPayment(m);
+
+        const dialog = $("#modal");
+
+        $("#modalTitle").textContent = m.name;
+
+        $("#fields").innerHTML = `
+
+            <div class="gm-detail-info">
+
+                <p>Phone: ${esc(m.phone)}</p>
+                <p>Joining: ${formattedDate(m.start)}</p>
+                <p>Expiry: ${formattedDate(m.end)}</p>
+                <p>Status: ${status(m)}</p>
+                <p>Fee: ${money(m.fee || 0)}</p>
+
+            </div>
+
+            <div class="gm-detail-actions">
+
+                <button type="button"
+                    data-action="edit">
+                    Edit Member
+                </button>
+
+                <button type="button"
+                    data-action="renew">
+                    Renew Membership
+                </button>
+
+                ${!p ? `
+                    <button type="button"
+                        data-action="setup">
+                        Set Up Payment
+                    </button>
+                ` : !paymentPaid(p) ? `
+                    <button type="button"
+                        data-action="cash">
+                        Confirm Cash Payment
+                    </button>
+
+                    <button type="button"
+                        data-action="upi">
+                        Pay via UPI
+                    </button>
+                ` : ""}
+
+                <button type="button"
+                    data-action="freeze">
+                    ${m.frozen ? "Unfreeze" : "Freeze"} Member
+                </button>
+
+                <button type="button"
+                    data-action="delete"
+                    class="gm-negative">
+                    Delete Member
+                </button>
+
+            </div>
+        `;
+
+        $("#form").onsubmit = event => {
+
+            event.preventDefault();
+
+            dialog.close();
+        };
+
+        $("#fields").querySelectorAll("[data-action]")
+            .forEach(button => {
+
+                button.onclick = () => {
+
+                    dialog.close();
+
+                    const actions = {
+                        edit: () => editMember(m.id),
+                        renew: () => renewMembership(m.id),
+                        setup: () => setupMemberPayment(m.id),
+                        cash: () => confirmCashPayment(p.id),
+                        upi: () => openUPIPayment(p.id),
+                        freeze: () => freeze(m.id),
+                        delete: () => removeRecord("members", m.id)
+                    };
+
+                    actions[button.dataset.action]?.();
+                };
+            });
+
+        dialog.showModal();
+    }
+
+    /* =====================================
+       PAYMENTS PAGE
+       ===================================== */
+
+    function mobilePayments() {
+
+        const paid = db.payments.filter(paymentPaid);
+
+        const unpaid = db.payments.filter(p =>
+            !paymentPaid(p)
+        );
+
+        const totalDue = unpaid.reduce((s, p) =>
+            s + Number(p.dueAmount || 0), 0
+        );
+
+        const paidMembers = new Set(
+            paid.map(p => p.memberId)
+        ).size;
+
+        const dueMembers = new Set(
+            unpaid.map(p => p.memberId)
+        ).size;
+
+        const monthly = sum(paid.filter(p =>
+            p.date?.startsWith(month())
+        ));
+
+        const previous = sum(paid.filter(p =>
+            p.date?.startsWith(previousMonth())
+        ));
+
+        /*
+           Preserve existing renewal and payment
+           setup sections from the original renderer.
+        */
+
+        const originalExtras = Array.from(
+            document.querySelectorAll(
+                "#app .renewal-panel"
+            )
+        );
+
+        $("#app").innerHTML = `
+
+            <div class="gym-mobile-only gm-v2-page">
+
+                <h1 class="gm-title">Payments</h1>
+
+                <p class="gm-subtitle">
+                    Track membership payments and due amounts.
+                </p>
+
+                <div class="gm-stats">
+
+                    ${metric(
+                        "wallet", "Total Revenue",
+                        money(sum(paid)),
+                        growth(monthly, previous),
+                        "green"
+                    )}
+
+                    ${metric(
+                        "wallet", "Total Due",
+                        money(totalDue),
+                        `<span class="gm-negative">
+                            ${dueMembers} members
+                        </span>`,
+                        "red"
+                    )}
+
+                    ${metric(
+                        "check", "Paid Members",
+                        paidMembers,
+                        "Recorded payments",
+                        "green"
+                    )}
+
+                    ${metric(
+                        "calendar", "This Month",
+                        money(monthly),
+                        "Collected",
+                        "purple"
+                    )}
+
+                </div>
+
+                <div class="gm-tabs gm-payment-tabs">
+
+                    ${[
+                        ["All", "All Payments"],
+                        ["Paid", "Paid"],
+                        ["Unpaid", "Due"]
+                    ].map(([value, label]) => `
+                        <button
+                            data-payment-filter="${value}"
+                            class="${
+                                paymentFilter === value
+                                    ? "active" : ""
+                            }">
+                            ${label}
+                        </button>
+                    `).join("")}
+
+                </div>
+
+                <div class="gm-search-row">
+
+                    <div class="gm-search-box">
+
+                        ${svg("search")}
+
+                        <input id="gmPaymentSearch"
+                            placeholder="Search member name or phone..."
+                            autocomplete="off">
+
+                    </div>
+
+                    <button class="gm-filter-button"
+                        id="gmPaymentFilter"
+                        aria-label="Filter payments">
+
+                        ${svg("filter")}
+
+                    </button>
+
+                </div>
+
+                <div id="gmPaymentList"
+                    class="gm-record-list"></div>
+
+                <div id="gmPaymentExtras"></div>
+
+                <button class="gm-fab"
+                    id="gmAddPayment"
+                    aria-label="Collect payment">
+
+                    ${svg("plus")}
+
+                </button>
+
+            </div>
+        `;
+
+        function updatePayments() {
+
+            const search = $("#gmPaymentSearch")
+                .value.toLowerCase().trim();
+
+            const records = db.payments.filter(p => {
+
+                const m = member(p.memberId);
+
+                const matchesSearch =
+                    `${m?.name || ""} ${m?.phone || ""}`
+                        .toLowerCase().includes(search);
+
+                return matchesSearch && (
+                    paymentFilter === "All" ||
+                    (paymentFilter === "Paid" &&
+                        paymentPaid(p)) ||
+                    (paymentFilter === "Unpaid" &&
+                        !paymentPaid(p))
+                );
+
+            }).slice().reverse();
+
+            $("#gmPaymentList").innerHTML = records.length
+                ? records.map((p, i) => {
+
+                    const m = member(p.memberId);
+
+                    const received = paymentPaid(p);
+
+                    const tones = [
+                        "purple", "green", "orange", "blue"
+                    ];
+
+                    return `
+
+                        <button class="gm-record-card"
+                            data-payment-id="${esc(p.id)}">
+
+                            <div class="gm-avatar
+                                gm-tone-${tones[i % 4]}">
+
+                                ${esc(initials(m?.name))}
+
+                            </div>
+
+                            <div class="gm-record-info">
+
+                                <strong>${
+                                    esc(m?.name || "Member")
+                                }</strong>
+
+                                <small>${
+                                    esc(m?.plan || "Monthly")
+                                } Plan</small>
+
+                                <small>
+                                    ${svg("calendar")}
+                                    ${formattedDate(
+                                        p.cycleEnd || p.date
+                                    )}
+                                </small>
+
+                            </div>
+
+                            <div class="gm-record-right">
+
+                                <strong class="gm-payment-amount">
+                                    ${money(received
+                                        ? p.amount
+                                        : p.dueAmount)}
+                                </strong>
+
+                                <span class="gm-status
+                                    gm-tone-${received
+                                        ? "green" : "red"}">
+
+                                    ${received
+                                        ? "✓ Paid" : "◷ Due"}
+
+                                </span>
+
+                            </div>
+
+                            ${svg("arrow")}
+
+                        </button>
+                    `;
+
+                }).join("")
+                : '<div class="gm-empty">No payments found.</div>';
+
+            $("#gmPaymentList")
+                .querySelectorAll("[data-payment-id]")
+                .forEach(button => {
+
+                    button.onclick = () =>
+                        openPaymentDetails(
+                            button.dataset.paymentId
+                        );
+                });
+        }
+
+        $("#gmPaymentSearch").oninput = updatePayments;
+
+        function applyFilter(value) {
+
+            paymentFilter = value;
+
+            document.querySelectorAll(
+                "[data-payment-filter]"
+            ).forEach(button => {
+
+                button.classList.toggle(
+                    "active",
+                    button.dataset.paymentFilter === value
+                );
+            });
+
+            updatePayments();
+        }
+
+        document.querySelectorAll("[data-payment-filter]")
+            .forEach(button => {
+
+                button.onclick = () =>
+                    applyFilter(button.dataset.paymentFilter);
+            });
+
+        $("#gmPaymentFilter").onclick = () => {
+
+            const filters = ["All", "Paid", "Unpaid"];
+
+            applyFilter(filters[
+                (filters.indexOf(paymentFilter) + 1) % 3
+            ]);
+        };
+
+        $("#gmAddPayment").onclick = () => {
+
+            applyFilter("Unpaid");
+
+            $("#gmPaymentSearch").value = "";
+
+            updatePayments();
+
+            $("#gmPaymentList").scrollIntoView({
+                behavior: "smooth",
+                block: "start"
+            });
+        };
+
+        originalExtras.forEach(element => {
+
+            $("#gmPaymentExtras").append(element);
+        });
+
+        const unlinked = db.members.filter(m =>
+            !currentPayment(m)
+        );
+
+        if (unlinked.length) {
+
+            const section = document.createElement("section");
+
+            section.className = "gm-insight-panel";
+
+            section.innerHTML = `
+
+                <h2>Payment Setup</h2>
+
+                ${unlinked.map(m => `
+                    <div class="gm-activity-row">
+
+                        <div class="gm-activity-info">
+                            <strong>${esc(m.name)}</strong>
+                            <small>${esc(m.phone)}</small>
+                        </div>
+
+                        <button class="gm-black-button"
+                            data-setup="${esc(m.id)}">
+                            Set Up
+                        </button>
+
+                    </div>
+                `).join("")}
+            `;
+
+            $("#gmPaymentExtras").append(section);
+
+            section.querySelectorAll("[data-setup]")
+                .forEach(button => {
+
+                    button.onclick = () =>
+                        setupMemberPayment(button.dataset.setup);
+                });
+        }
+
+        updatePayments();
+    }
+
+    function openPaymentDetails(paymentId) {
+
+        const p = db.payments.find(x =>
+            x.id === paymentId
+        );
+
+        if (!p) return;
+
+        const m = member(p.memberId);
+
+        const received = paymentPaid(p);
+
+        const dialog = $("#modal");
+
+        $("#modalTitle").textContent = "Payment Details";
+
+        $("#fields").innerHTML = `
+
+            <div class="gm-payment-detail">
+
+                <div class="gm-avatar gm-tone-purple">
+                    ${esc(initials(m?.name))}
+                </div>
+
+                <h2>${esc(m?.name || "Member")}</h2>
+
+                <strong class="gm-detail-amount">
+                    ${money(received
+                        ? p.amount : p.dueAmount)}
+                </strong>
+
+                <span class="gm-status gm-tone-${
+                    received ? "green" : "red"
+                }">
+                    ${received ? "Paid" : "Payment Due"}
+                </span>
+
+                <p>Method: ${esc(p.method || "Pending")}</p>
+
+                <p>Membership expiry:
+                    ${formattedDate(p.cycleEnd || m?.end)}
+                </p>
+
+            </div>
+
+            ${!received ? `
+                <div class="gm-detail-actions">
+
+                    <button type="button" id="gmCashPay">
+                        Confirm Cash Payment
+                    </button>
+
+                    <button type="button" id="gmUPIPay">
+                        Pay via UPI
+                    </button>
+
+                </div>
+            ` : ""}
+        `;
+
+        $("#form").onsubmit = event => {
+
+            event.preventDefault();
+
+            dialog.close();
+        };
+
+        if (!received) {
+
+            $("#gmCashPay").onclick = () => {
+
+                dialog.close();
+
+                confirmCashPayment(p.id);
+            };
+
+            $("#gmUPIPay").onclick = () => {
+
+                dialog.close();
+
+                openUPIPayment(p.id);
+            };
+        }
+
+        dialog.showModal();
+    }
+
+    /* MOBILE PAGE CONTROLLER */
+
+    const previousRender = render;
+
+    render = function () {
+
+        previousRender();
+
+        if (!screen.matches) return;
+
+        if (page === "Overview") mobileOverview();
+
+        if (page === "Members") mobileMembers();
+
+        if (page === "Payments") mobilePayments();
+    };
+
+})();
+
+/* =========================================
+   GYM OS — MOBILE NOTIFICATIONS & SETTINGS
+   ========================================= */
+
+(function () {
+
+    const screen = window.matchMedia(
+        "(max-width: 767px)"
+    );
+
+    const icons = {
+
+        bell: '<path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/>',
+
+        clock: '<circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 3"/>',
+
+        expired: '<circle cx="12" cy="12" r="9"/><path d="m9 9 6 6m0-6-6 6"/>',
+
+        check: '<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>',
+
+        user: '<circle cx="12" cy="7" r="4"/><path d="M4 21v-3a8 8 0 0 1 16 0v3"/>',
+
+        qr: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h4v4h-7v-4"/>',
+
+        database: '<ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 4 18 4 18 0V5M3 12c0 4 18 4 18 0"/>',
+
+        shield: '<path d="m12 3 8 3v6c0 5-8 9-8 9s-8-4-8-9V6z"/><path d="m8 12 3 3 5-6"/>',
+
+        arrow: '<path d="m9 5 7 7-7 7"/>',
+
+        logout: '<path d="M10 3H4v18h6M10 12h11m-5-5 5 5-5 5"/>',
+
+        phone: '<path d="M5 3h4l2 5-3 2c2 4 3 5 7 7l2-3 5 2v4c-9 4-23-10-17-17z"/>',
+
+        message: '<path d="M21 11a9 9 0 0 1-9 9 10 10 0 0 1-4-.9L3 21l1.9-5A9 9 0 1 1 21 11z"/>',
+
+        calendar: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 2v6M17 2v6M3 11h18"/>'
+
+    };
+
+    function svg(name) {
+
+        return `<svg class="gm-icon"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.9"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true">
+
+            ${icons[name] || icons.bell}
+
+        </svg>`;
+    }
+
+    function formatDate(value) {
+
+        const d = new Date(value);
+
+        return Number.isNaN(d.getTime())
+            ? "Not available"
+            : d.toLocaleDateString("en-GB", {
+                day: "numeric",
+                month: "short",
+                year: "numeric"
+            });
+    }
+
+    /* =====================================
+       NOTIFICATIONS PAGE
+       ===================================== */
+
+    let notificationFilter = "All";
+
+    function notificationCard(
+        symbol, title, value, description, tone
+    ) {
+
+        return `
+            <div class="gm-card gm-v2-card">
+
+                <div class="gm-icon-box gm-tone-${tone}">
+                    ${svg(symbol)}
+                </div>
+
+                <div class="gm-card-info">
+                    <span>${title}</span>
+                    <strong>${value}</strong>
+                    <small>${description}</small>
+                </div>
+
+            </div>
+        `;
+    }
+
+    function mobileNotifications() {
+
+        const expiring = db.members.filter(m =>
+            status(m) === "Expiring"
+        );
+
+        const expired = db.members.filter(m =>
+            status(m) === "Expired"
+        );
+
+        const allAlerts = [...expired, ...expiring];
+
+        $("#app").innerHTML = `
+
+            <div class="gym-mobile-only gm-v2-page">
+
+                <h1 class="gm-title">
+                    Notifications
+                </h1>
+
+                <p class="gm-subtitle">
+                    Stay updated with your gym.
+                </p>
+
+                <div class="gm-stats">
+
+                    ${notificationCard(
+                        "clock",
+                        "Expiring Soon",
+                        expiring.length,
+                        "Within 2 days",
+                        "orange"
+                    )}
+
+                    ${notificationCard(
+                        "expired",
+                        "Expired Members",
+                        expired.length,
+                        "Needs renewal",
+                        "red"
+                    )}
+
+                </div>
+
+                <div class="gm-tabs gm-alert-tabs">
+
+                    ${[
+                        ["All", "All Alerts", allAlerts.length],
+                        ["Expiring", "Expiring", expiring.length],
+                        ["Expired", "Expired", expired.length]
+                    ].map(([value, label, count]) => `
+
+                        <button
+                            data-alert-filter="${value}"
+                            class="${
+                                notificationFilter === value
+                                    ? "active" : ""
+                            }">
+
+                            ${label} (${count})
+
+                        </button>
+
+                    `).join("")}
+
+                </div>
+
+                <div class="gm-section-head gm-alert-heading">
+
+                    <h2>Membership Alerts</h2>
+
+                    <span class="gm-live-label">
+                        <i></i> Live
+                    </span>
+
+                </div>
+
+                <div id="gmAlertList"></div>
+
+            </div>
+        `;
+
+        function updateAlerts() {
+
+            const records = allAlerts.filter(m =>
+                notificationFilter === "All" ||
+                status(m) === notificationFilter
+            );
+
+            $("#gmAlertList").innerHTML = records.length
+                ? records.map(m => {
+
+                    const isExpired =
+                        status(m) === "Expired";
+
+                    const remaining = days(m);
+
+                    const message = isExpired
+                        ? remaining === 0
+                            ? "Membership expired today"
+                            : "Expired " +
+                              Math.abs(remaining) +
+                              (Math.abs(remaining) === 1
+                                  ? " day ago" : " days ago")
+                        : remaining === 1
+                            ? "Membership expires tomorrow"
+                            : "Expires in " +
+                              remaining + " days";
+
+                    const phone = String(m.phone || "")
+                        .replace(/\D/g, "");
+
+                    const number = phone.length === 10
+                        ? "91" + phone
+                        : phone;
+
+                    const reminder = isExpired
+                        ? `Hello ${m.name}, your gym membership has expired. Please renew your membership.`
+                        : `Hello ${m.name}, your gym membership expires on ${formatDate(m.end)}. Please renew before expiry.`;
+
+                    const whatsapp =
+                        "https://wa.me/" +
+                        number +
+                        "?text=" +
+                        encodeURIComponent(reminder);
+
+                    return `
+
+                        <article class="gm-alert-card">
+
+                            <div class="gm-alert-main">
+
+                                <div class="gm-icon-box
+                                    gm-tone-${
+                                        isExpired
+                                            ? "red" : "orange"
+                                    }">
+
+                                    ${svg(isExpired
+                                        ? "expired" : "clock")}
+
+                                </div>
+
+                                <div class="gm-alert-info">
+
+                                    <strong>
+                                        ${esc(m.name)}
+                                    </strong>
+
+                                    <span class="${
+                                        isExpired
+                                            ? "gm-negative"
+                                            : "gm-orange-text"
+                                    }">
+                                        ${esc(message)}
+                                    </span>
+
+                                    <small>
+                                        ${svg("phone")}
+                                        ${esc(m.phone || "")}
+                                    </small>
+
+                                </div>
+
+                                <span class="gm-status
+                                    gm-tone-${
+                                        isExpired
+                                            ? "red" : "orange"
+                                    }">
+
+                                    ${isExpired
+                                        ? "Expired" : "Expiring"}
+
+                                </span>
+
+                            </div>
+
+                            <div class="gm-alert-date">
+
+                                ${svg("calendar")}
+
+                                Expiry: ${formatDate(m.end)}
+
+                            </div>
+
+                            <div class="gm-alert-actions">
+
+                                ${number.length >= 10 &&
+                                  number.length <= 15 ? `
+
+                                    <a class="gm-reminder-button"
+                                        href="${esc(whatsapp)}"
+                                        target="_blank"
+                                        rel="noopener noreferrer">
+
+                                        ${svg("message")}
+                                        Send Reminder
+
+                                    </a>
+
+                                ` : ""}
+
+                                <button
+                                    class="gm-alert-view"
+                                    data-view-member="${esc(m.id)}">
+
+                                    View Member
+                                    ${svg("arrow")}
+
+                                </button>
+
+                            </div>
+
+                        </article>
+
+                    `;
+
+                }).join("")
+
+                : `
+
+                    <div class="gm-alert-empty">
+
+                        <div class="gm-empty-icon">
+                            ${svg("check")}
+                        </div>
+
+                        <h2>You're all caught up!</h2>
+
+                        <p>
+                            No ${
+                                notificationFilter === "All"
+                                    ? "membership"
+                                    : notificationFilter.toLowerCase()
+                            } alerts right now.
+                        </p>
+
+                    </div>
+
+                `;
+
+            document.querySelectorAll("[data-view-member]")
+                .forEach(button => {
+
+                    button.onclick = () => {
+
+                        const m = member(
+                            button.dataset.viewMember
+                        );
+
+                        if (!m) return;
+
+                        go("Members");
+
+                        filter = "All";
+                        query = m.name;
+
+                        render();
+                    };
+                });
+        }
+
+        document.querySelectorAll("[data-alert-filter]")
+            .forEach(button => {
+
+                button.onclick = () => {
+
+                    notificationFilter =
+                        button.dataset.alertFilter;
+
+                    document.querySelectorAll(
+                        "[data-alert-filter]"
+                    ).forEach(item => {
+
+                        item.classList.toggle(
+                            "active",
+                            item.dataset.alertFilter ===
+                            notificationFilter
+                        );
+                    });
+
+                    updateAlerts();
+                };
+            });
+
+        updateAlerts();
+    }
+
+    /* =====================================
+       SETTINGS PAGE
+       Preserve original secure controls
+       ===================================== */
+
+    function mobileSettings() {
+
+        const app = $("#app");
+
+        /*
+           Collect existing panels without cloning.
+           This preserves their secure event handlers.
+        */
+
+        const profilePanel = app
+            .querySelector("#profileForm")
+            ?.closest(".panel");
+
+        const paymentPanel = app
+            .querySelector("#qrFile")
+            ?.closest(".panel");
+
+        const backupPanel = app
+            .querySelector("#restore")
+            ?.closest(".panel");
+
+        const accountPanel = app
+            .querySelector("#signout")
+            ?.closest(".panel");
+
+        if (
+            !profilePanel ||
+            !paymentPanel ||
+            !backupPanel ||
+            !accountPanel
+        ) {
+
+            console.warn(
+                "Mobile Settings: original controls not found."
+            );
+
+            return;
+        }
+
+        const panels = [
+            profilePanel,
+            paymentPanel,
+            backupPanel,
+            accountPanel
+        ];
+
+        const name = ownerProfile.name || "Owner";
+
+        const gym = ownerProfile.gymName || "Gym Owner";
+
+        const initials = name.trim()
+            .split(/\s+/)
+            .slice(0, 2)
+            .map(word => word.charAt(0))
+            .join("")
+            .toUpperCase();
+
+        const verified = Boolean(
+            firebaseAuth?.currentUser?.emailVerified
+        );
+
+        /*
+           Detach original panels before
+           replacing the page layout.
+        */
+
+        panels.forEach(panel => panel.remove());
+
+        app.innerHTML = `
+
+            <div class="gym-mobile-only gm-v2-page
+                gm-settings-page">
+
+                <h1 class="gm-title">
+                    Settings
+                </h1>
+
+                <p class="gm-subtitle">
+                    Manage your gym and account.
+                </p>
+
+                <div class="gm-owner-card">
+
+                    <div class="gm-owner-avatar">
+                        ${esc(initials)}
+                    </div>
+
+                    <div class="gm-owner-details">
+
+                        <h2>${esc(name)}</h2>
+
+                        <p>${esc(gym)}</p>
+
+                        <small>
+                            ${esc(ownerAccountEmail || "")}
+                        </small>
+
+                        ${verified ? `
+
+                            <span class="gm-verified">
+                                ${svg("shield")}
+                                Verified account
+                            </span>
+
+                        ` : ""}
+
+                    </div>
+
+                </div>
+
+                <div class="gm-settings-label">
+                    Preferences
+                </div>
+
+                <div id="gmSettingsOptions"></div>
+
+                <div class="gm-settings-footer">
+
+                    <div class="gm-settings-footer-logo">
+                        ${svg("shield")}
+                    </div>
+
+                    <strong>GYM OS</strong>
+
+                    <p>Gym Management System</p>
+
+                    <small>
+                        Your gym. Your workspace.
+                    </small>
+
+                </div>
+
+            </div>
+        `;
+
+        const settings = [
+
+            {
+                title: "Owner Profile",
+                description: "Personal and gym details",
+                icon: "user",
+                panel: profilePanel
+            },
+
+            {
+                title: "Payment Settings",
+                description: "Manage your UPI QR code",
+                icon: "qr",
+                panel: paymentPanel
+            },
+
+            {
+                title: "Download Reports",
+description: "Export your gym records to Excel",
+                icon: "database",
+                panel: backupPanel
+            },
+
+            {
+                title: "Account",
+                description: "Manage your account session",
+                icon: "shield",
+                panel: accountPanel
+            }
+
+        ];
+
+        settings.forEach(item => {
+
+            const details =
+                document.createElement("details");
+
+            details.className = "gm-setting-item";
+
+            const summary =
+                document.createElement("summary");
+
+            summary.innerHTML = `
+
+                <div class="gm-setting-icon">
+                    ${svg(item.icon)}
+                </div>
+
+                <div class="gm-setting-text">
+
+                    <strong>${item.title}</strong>
+
+                    <small>${item.description}</small>
+
+                </div>
+
+                <span class="gm-setting-arrow">
+                    ${svg("arrow")}
+                </span>
+
+            `;
+
+            const content =
+                document.createElement("div");
+
+            content.className = "gm-setting-content";
+
+            /*
+               Keep the actual original form,
+               upload inputs and buttons.
+            */
+
+            item.panel.classList.add(
+                "gm-preserved-panel"
+            );
+
+            content.append(item.panel);
+
+            details.append(summary, content);
+
+            $("#gmSettingsOptions").append(details);
+        });
+
+        /*
+           Restore remains disabled until
+           account ownership validation is ready.
+        */
+
+        const restore = $("#restore");
+
+        if (restore) {
+
+            restore.disabled = true;
+
+            const note = document.createElement("p");
+
+            note.className = "gm-restore-note";
+
+            note.textContent =
+                "Backup restore is temporarily unavailable.";
+
+            restore.after(note);
+        }
+
+        /* Separate sign-out button */
+
+        const signout = $("#signout");
+
+        if (signout) {
+
+            const signoutRow =
+                document.createElement("div");
+
+            signoutRow.className = "gm-signout-row";
+
+            signout.innerHTML = `
+                ${svg("logout")}
+                Sign Out
+            `;
+
+            signoutRow.append(signout);
+
+            $(".gm-settings-footer")
+                .before(signoutRow);
+
+            accountPanel.append(
+                document.createTextNode(
+                    "Use Sign Out below to end your session."
+                )
+            );
+        }
+    }
+
+    /* =====================================
+       CONNECT MOBILE PAGES
+       ===================================== */
+
+    const previousRender = render;
+
+    render = function () {
+
+        previousRender();
+
+        if (!screen.matches) return;
+
+        if (page === "Notifications") {
+
+            mobileNotifications();
+
+        }
+
+        if (page === "Settings") {
+
+            mobileSettings();
+
+        }
+
+    };
+
+})();
+
+/* =========================================
+   GYM OS — LIVE MOBILE THEME SWITCHER
+   ========================================= */
+
+(function () {
+
+    const mobileScreen = window.matchMedia(
+        "(max-width: 767px)"
+    );
+
+    const themes = [
+    {
+        id: "default",
+        name: "Classic White",
+        description: "Original minimal design"
+    },
+    {
+        id: "apple",
+        name: "Apple Liquid Glass",
+        description: "Soft translucent glass"
+    },
+    {
+        id: "silver",
+        name: "Silver Glass",
+        description: "Premium metallic glass"
+    },
+    {
+        id: "black",
+        name: "Black Mode",
+        description: "Premium dark appearance"
+    }
+];
+
+    function storageKey() {
+
+        const uid = typeof firebaseAuth !== "undefined"
+            ? firebaseAuth?.currentUser?.uid
+            : null;
+
+        return uid
+            ? "gymos_mobile_theme_" + uid
+            : "gymos_mobile_theme";
+    }
+
+    function getTheme() {
+
+    try {
+
+        const saved = localStorage.getItem(
+            storageKey()
+        );
+
+        return themes.some(t => t.id === saved)
+            ? saved
+            : "silver";
+
+    } catch {
+
+        return "silver";
+
+    }
+
+}
+
+    function applyTheme(theme) {
+
+    if (!themes.some(t => t.id === theme)) {
+
+        theme = "silver";
+
+    }
+
+    document.documentElement.dataset.gymTheme =
+        theme;
+
+}
+
+    function selectTheme(theme) {
+
+        applyTheme(theme);
+
+        try {
+
+            localStorage.setItem(
+                storageKey(),
+                theme
+            );
+
+        } catch (error) {
+
+            console.warn(
+                "Theme preference could not be saved.",
+                error
+            );
+        }
+
+        document.querySelectorAll("[data-theme-choice]")
+            .forEach(button => {
+
+                const active =
+                    button.dataset.themeChoice === theme;
+
+                button.classList.toggle(
+                    "selected",
+                    active
+                );
+
+                button.setAttribute(
+                    "aria-pressed",
+                    String(active)
+                );
+            });
+    }
+
+    function addThemeSettings() {
+
+        const container = document.getElementById(
+            "gmSettingsOptions"
+        );
+
+        if (!container) return;
+
+        if (document.getElementById("gmThemeSettings")) {
+            return;
+        }
+
+        const details = document.createElement("details");
+
+        details.id = "gmThemeSettings";
+
+        details.className = "gm-setting-item";
+
+        details.innerHTML = `
+
+            <summary>
+
+                <div class="gm-setting-icon">
+
+                    <svg class="gm-icon"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.8">
+
+                        <circle cx="12" cy="12" r="9"/>
+                        <path d="M12 3v18"/>
+                        <path d="M12 3a9 9 0 0 1 0 18"
+                            fill="currentColor"/>
+
+                    </svg>
+
+                </div>
+
+                <div class="gm-setting-text">
+
+                    <strong>Appearance</strong>
+
+                    <small>Choose your mobile theme</small>
+
+                </div>
+
+                <span class="gm-setting-arrow">›</span>
+
+            </summary>
+
+            <div class="gm-theme-options">
+
+                ${themes.map(t => `
+
+                    <button type="button"
+                        class="gm-theme-option
+                        ${getTheme() === t.id
+                            ? "selected" : ""}"
+                        data-theme-choice="${t.id}"
+                        aria-pressed="${getTheme() === t.id}">
+
+                        <div class="gm-theme-preview
+                            gm-preview-${t.id}">
+
+                            <div></div>
+                            <div></div>
+                            <div></div>
+
+                        </div>
+
+                        <div class="gm-theme-info">
+
+                            <strong>${t.name}</strong>
+
+                            <small>${t.description}</small>
+
+                        </div>
+
+                        <span class="gm-theme-check"></span>
+
+                    </button>
+
+                `).join("")}
+
+            </div>
+
+        `;
+
+        container.prepend(details);
+
+        details.querySelectorAll("[data-theme-choice]")
+            .forEach(button => {
+
+                button.onclick = () => {
+
+                    selectTheme(
+                        button.dataset.themeChoice
+                    );
+
+                };
+
+            });
+    }
+
+    const previousThemeRender = render;
+
+    render = function () {
+
+        previousThemeRender();
+
+        applyTheme(getTheme());
+
+        if (
+            mobileScreen.matches &&
+            page === "Settings"
+        ) {
+
+            addThemeSettings();
+
+        }
+    };
+
+    applyTheme(getTheme());
+
+})();
+/* =====================================
+   DYNAMIC MOBILE OWNER NAME
+===================================== */
+
+function updateMobileOwnerName() {
+
+    const element = document.getElementById(
+        "gmOwnerFirstName"
+    );
+
+    if (!element) return;
+
+    if (typeof ownerProfile === "undefined") return;
+
+    const firstName =
+        ownerProfile.firstName?.trim() ||
+        ownerProfile.name?.trim().split(/\s+/)[0] ||
+        "Owner";
+
+    if (element.textContent !== firstName) {
+    element.textContent = firstName;
+}
+}
+
+const mobileOwnerObserver = new MutationObserver(() => {
+    updateMobileOwnerName();
+});
+
+mobileOwnerObserver.observe(
+    document.getElementById("workspace"),
+    {
+        childList: true,
+        subtree: true,
+        attributes: true,
+        attributeFilter: ["hidden"]
+    }
+);
+
+updateMobileOwnerName();
+/* =====================================
+   OWNER PROFILE EDIT MODE
+===================================== */
+
+function setupOwnerProfileEditMode() {
+
+    const form = document.getElementById("profileForm");
+    const editBtn = document.getElementById("ownerEditBtn");
+    const saveBtn = document.getElementById("ownerSaveBtn");
+
+    if (!form || !editBtn || !saveBtn) return;
+
+    if (form.dataset.editModeReady === "true") return;
+
+    form.dataset.editModeReady = "true";
+
+    const fields = form.querySelectorAll("input[name]");
+
+    function setEditMode(enabled) {
+
+        fields.forEach(input => {
+            input.readOnly = !enabled;
+        });
+
+        form.classList.toggle("profile-editing", enabled);
+
+        editBtn.disabled = enabled;
+        saveBtn.disabled = !enabled;
+
+    }
+
+    setEditMode(false);
+
+    editBtn.onclick = () => {
+
+        setEditMode(true);
+
+        form.querySelector('[name="firstName"]')?.focus();
+
+    };
+
+}
+
+const ownerEditObserver = new MutationObserver(() => {
+    setupOwnerProfileEditMode();
+});
+
+ownerEditObserver.observe(
+    document.getElementById("workspace"),
+    {
+        childList: true,
+        subtree: true
+    }
+);
+
+setupOwnerProfileEditMode();
+/* =====================================
+   KEEP SETTINGS SECTIONS OPEN AFTER SAVE
+===================================== */
+
+(function () {
+
+    const previousSettingsRender = render;
+
+    render = function (...args) {
+
+        const keepSettingsOpen = page === "Settings";
+
+        const openedSections = new Set();
+
+        const scrollPositions = [];
+
+        if (keepSettingsOpen) {
+
+            document.querySelectorAll(
+                "#gmSettingsOptions details[open]"
+            ).forEach(section => {
+
+                const title = section
+                    .querySelector("summary strong")
+                    ?.textContent.trim();
+
+                if (title) openedSections.add(title);
+
+            });
+
+            document.querySelectorAll("#workspace, #app, main")
+                .forEach(element => {
+
+                    scrollPositions.push({
+                        element,
+                        top: element.scrollTop
+                    });
+
+                });
+
+        }
+
+        const scrollY = window.scrollY;
+
+        const result = previousSettingsRender.apply(this, args);
+
+        if (keepSettingsOpen && page === "Settings") {
+
+            document.querySelectorAll(
+                "#gmSettingsOptions details"
+            ).forEach(section => {
+
+                const title = section
+                    .querySelector("summary strong")
+                    ?.textContent.trim();
+
+                if (openedSections.has(title)) {
+                    section.open = true;
+                }
+
+            });
+
+            requestAnimationFrame(() => {
+
+                if (page !== "Settings") return;
+
+                scrollPositions.forEach(({ element, top }) => {
+
+                    if (element.isConnected) {
+                        element.scrollTop = top;
+                    }
+
+                });
+
+                window.scrollTo(0, scrollY);
+
+            });
+
+        }
+
+        return result;
+
+    };
+
+})();
+/* =====================================
+   QR CODE UPLOAD & LIVE PREVIEW
+===================================== */
+
+function setupQRUploadPreview() {
+
+    const fileInput = document.getElementById("qrFile");
+    const saveBtn = document.getElementById("qrSave");
+    const removeBtn = document.getElementById("qrRemove");
+
+    if (!fileInput || !saveBtn || !removeBtn) return;
+
+    if (fileInput.dataset.previewReady === "true") return;
+
+    fileInput.dataset.previewReady = "true";
+
+    const hasSavedQR = Boolean(ownerProfile.qrImage);
+
+    const uploadBox = document.createElement("div");
+
+    uploadBox.className = "qr-upload-box";
+
+    uploadBox.innerHTML = `
+        <button type="button" class="qr-upload-trigger">
+            <span class="qr-upload-plus">+</span>
+            <strong>Upload QR Code</strong>
+            <small>PNG, JPG or WEBP</small>
+        </button>
+
+        <div class="qr-live-preview" hidden>
+            <img alt="QR Code Preview">
+            <strong>QR Code Preview</strong>
+        </div>
+
+        <button type="button"
+            class="qr-cancel-preview"
+            hidden>
+            Cancel
+        </button>
+    `;
+
+    fileInput.before(uploadBox);
+
+    fileInput.hidden = true;
+
+    const trigger = uploadBox.querySelector(".qr-upload-trigger");
+    const preview = uploadBox.querySelector(".qr-live-preview");
+    const previewImage = preview.querySelector("img");
+    const cancelBtn = uploadBox.querySelector(".qr-cancel-preview");
+
+    uploadBox.hidden = hasSavedQR;
+    saveBtn.hidden = true;
+    removeBtn.hidden = !hasSavedQR;
+
+    trigger.onclick = () => fileInput.click();
+
+    fileInput.addEventListener("change", () => {
+
+        const file = fileInput.files[0];
+
+        if (!file) return;
+
+        const allowedTypes = [
+            "image/png",
+            "image/jpeg",
+            "image/webp"
+        ];
+
+        if (
+            !allowedTypes.includes(file.type) ||
+            file.size > 5 * 1024 * 1024
+        ) {
+            fileInput.value = "";
+            return alert("Choose a PNG, JPG or WEBP under 5 MB.");
+        }
+
+        const reader = new FileReader();
+
+        reader.onload = () => {
+
+            if (!fileInput.isConnected) return;
+            if (fileInput.files[0] !== file) return;
+
+            previewImage.src = reader.result;
+
+            preview.hidden = false;
+            trigger.hidden = true;
+            cancelBtn.hidden = false;
+
+            saveBtn.hidden = false;
+
+        };
+
+        reader.onerror = () => {
+            alert("Unable to preview this image.");
+        };
+
+        reader.readAsDataURL(file);
+
+    });
+
+    cancelBtn.onclick = () => {
+
+        fileInput.value = "";
+
+        previewImage.removeAttribute("src");
+
+        preview.hidden = true;
+        cancelBtn.hidden = true;
+        trigger.hidden = false;
+        saveBtn.hidden = true;
+
+    };
+
+}
+
+const qrPreviewObserver = new MutationObserver(() => {
+
+    setupQRUploadPreview();
+
+});
+
+qrPreviewObserver.observe(
+    document.getElementById("workspace"),
+    {
+        childList: true,
+        subtree: true
+    }
+);
+
+setupQRUploadPreview();
+/* =====================================
+   DOWNLOAD REPORTS INTERFACE
+===================================== */
+
+function setupDownloadReports() {
+
+    const restore = document.getElementById("restore");
+
+    if (!restore) return;
+
+    const panel = restore.closest(".panel");
+
+    if (!panel) return;
+
+    panel.innerHTML = `
+
+        <div class="gym-excel-report">
+
+            <div class="excel-file-icon">XLSX</div>
+
+            <h3>All Members Report</h3>
+
+            <p>Complete membership information</p>
+
+            <small>Excel Workbook (.xlsx)</small>
+
+            <button type="button"
+                class="primary"
+                id="downloadMembersExcelBtn">
+
+                Download Excel
+
+            </button>
+
+        </div>
+
+    `;
+
+    document.getElementById(
+        "downloadMembersExcelBtn"
+    ).onclick = downloadMembersExcel;
+
+}
+
+const downloadReportsObserver = new MutationObserver(() => {
+
+    setupDownloadReports();
+
+});
+
+downloadReportsObserver.observe(
+    document.getElementById("workspace"),
+    {
+        childList: true,
+        subtree: true
+    }
+);
+
+setupDownloadReports();

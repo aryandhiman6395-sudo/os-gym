@@ -1,0 +1,3386 @@
+
+/* GYM OS — MOBILE APP V2 */
+
+#gymMobileHeader,
+#gymMobileNav,
+.gym-mobile-only {
+    display: none;
+}
+
+@media (max-width: 767px) {
+
+    body:has(#workspace:not([hidden])) {
+        background: #fff !important;
+    }
+
+    #workspace {
+        background: #fff !important;
+        color: #111 !important;
+        font-family: -apple-system, BlinkMacSystemFont,
+            "Segoe UI", Arial, sans-serif !important;
+    }
+
+    #workspace #sidebar,
+    #workspace main > header {
+        display: none !important;
+    }
+
+    #workspace main {
+        margin: 0 !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        padding: 84px 0 100px !important;
+        background: #fff !important;
+    }
+
+    #workspace #app {
+        width: 100% !important;
+        max-width: 100% !important;
+        padding: 12px 16px !important;
+        margin: 0 !important;
+    }
+
+    /* HEADER */
+
+    #gymMobileHeader {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        position: fixed;
+        inset: 0 0 auto;
+        height: 76px;
+        padding: 12px 17px;
+        background: #fff;
+        z-index: 990;
+        color: #111;
+    }
+
+    .gm-logo {
+        width: 43px;
+        height: 43px;
+        border-radius: 14px;
+        background: #080808;
+        color: #fff;
+        display: grid;
+        place-items: center;
+        flex-shrink: 0;
+    }
+
+    .gm-brand {
+        flex: 1;
+    }
+
+    .gm-brand strong {
+        display: block;
+        font-size: 21px;
+        font-weight: 800;
+        letter-spacing: -.7px;
+    }
+
+    .gm-brand small {
+        display: block;
+        font-size: 12px;
+        margin-top: 2px;
+        color: #333;
+    }
+
+    .gm-header-button {
+        position: relative;
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        border: none;
+        background: #f5f5f5;
+        color: #111;
+        display: grid;
+        place-items: center;
+        font-size: 13px;
+        font-weight: 750;
+        padding: 0;
+    }
+
+    .gm-dot {
+        position: absolute;
+        right: 6px;
+        top: 5px;
+        width: 8px;
+        height: 8px;
+        background: #ed2024;
+        border-radius: 50%;
+        border: 1px solid white;
+    }
+
+    .gm-icon {
+        width: 23px;
+        height: 23px;
+        flex-shrink: 0;
+    }
+
+    /* BOTTOM NAVIGATION */
+
+    #gymMobileNav {
+        display: grid;
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+        position: fixed;
+        inset: auto 0 0;
+        padding: 7px 4px
+            calc(10px + env(safe-area-inset-bottom, 0px));
+        background: #fff;
+        border-top: 1px solid #ededed;
+        z-index: 990;
+        gap: 1px;
+    }
+
+    #gymMobileNav button {
+        position: relative;
+        border: 0;
+        background: transparent;
+        color: #111;
+        padding: 9px 0;
+        border-radius: 16px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        min-width: 0;
+    }
+
+    #gymMobileNav button.active {
+        background: #f0f0f0;
+        font-weight: 700;
+    }
+
+    #gymMobileNav button span {
+        font-size: 9px;
+        letter-spacing: -.25px;
+        white-space: nowrap;
+    }
+
+    #gymMobileNav .gm-icon {
+        width: 23px;
+        height: 23px;
+    }
+
+    /* PAGE TYPOGRAPHY */
+
+    #workspace #app .gm-title {
+        font-size: 29px !important;
+        font-weight: 800 !important;
+        letter-spacing: -1.1px;
+        line-height: 1.2;
+        color: #111 !important;
+        margin: 0 0 4px !important;
+    }
+
+    #workspace #app .gm-subtitle {
+        font-size: 15px !important;
+        color: #666 !important;
+        margin: 0 0 16px !important;
+        line-height: 1.4;
+    }
+
+    /* REPORTS */
+
+    .gym-mobile-only {
+        display: block;
+    }
+
+    .gm-reports {
+        color: #111;
+    }
+
+    .gm-month {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        position: relative;
+        border: 1px solid #ededed;
+        border-radius: 25px;
+        padding: 12px 14px;
+        margin-bottom: 12px;
+        background: #fff;
+    }
+
+    .gm-month span {
+        flex: 1;
+        font-size: 14px;
+        font-weight: 650;
+    }
+
+    .gm-month input {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        opacity: 0;
+        cursor: pointer;
+        margin: 0 !important;
+    }
+
+    .gm-month input::-webkit-calendar-picker-indicator {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        cursor: pointer;
+    }
+
+    .gm-stats {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+    }
+
+    .gm-card {
+        background: #fff;
+        border: 1px solid #eee;
+        border-radius: 16px;
+        padding: 12px 10px;
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        min-width: 0;
+        box-shadow: 0 2px 5px #00000006;
+    }
+
+    .gm-icon-box {
+        width: 37px;
+        height: 37px;
+        display: grid;
+        place-items: center;
+        background: #f4f4f4;
+        border-radius: 11px;
+        flex-shrink: 0;
+    }
+
+    .gm-card-info {
+        min-width: 0;
+        flex: 1;
+    }
+
+    .gm-card-info span {
+        display: block;
+        font-size: 12px;
+        font-weight: 650;
+        color: #111;
+        line-height: 1.4;
+    }
+
+    .gm-card-info strong {
+        display: block;
+        font-size: 23px;
+        font-weight: 800;
+        letter-spacing: -.9px;
+        margin: 4px 0;
+        overflow-wrap: anywhere;
+    }
+
+    .gm-card-info small {
+        display: block;
+        font-size: 11px;
+        line-height: 1.4;
+        color: #666;
+    }
+
+    .gm-positive {
+        color: #168329 !important;
+    }
+
+    .gm-negative {
+        color: #bd2424 !important;
+    }
+
+    /* REVENUE CHART */
+
+    .gm-chart-card {
+        margin-top: 12px;
+        padding: 15px 13px;
+        border: 1px solid #ededed;
+        border-radius: 17px;
+        background: #fff;
+        box-shadow: 0 2px 5px #00000006;
+    }
+
+    .gm-section-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        margin-bottom: 12px;
+    }
+
+    #workspace #app .gm-section-head h2 {
+        font-size: 19px !important;
+        font-weight: 800 !important;
+        letter-spacing: -.6px;
+        color: #111 !important;
+        margin: 0 !important;
+    }
+
+    .gm-period {
+        border: 1px solid #ededed;
+        border-radius: 20px;
+        background: #fff;
+        color: #111;
+        padding: 7px 9px;
+        font-size: 11px;
+        font-weight: 650;
+        width: auto !important;
+    }
+
+    .gm-chart {
+        display: flex;
+        gap: 8px;
+        height: 170px;
+        margin-top: 25px;
+    }
+
+    .gm-axis {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        text-align: right;
+        font-size: 10px;
+        padding-bottom: 22px;
+        color: #111;
+    }
+
+    .gm-plot {
+        display: flex;
+        flex: 1;
+        min-width: 0;
+        gap: 10px;
+        background: repeating-linear-gradient(
+            to top,
+            transparent 0,
+            transparent calc(25% - 1px),
+            #eee calc(25% - 1px),
+            #eee 25%
+        );
+    }
+
+    .gm-column {
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 6px;
+    }
+
+    .gm-bar-area {
+        height: 100%;
+        width: 100%;
+        display: flex;
+        align-items: flex-end;
+        justify-content: center;
+        position: relative;
+    }
+
+    .gm-bar {
+        width: 85%;
+        max-width: 35px;
+        background: #111;
+        border-radius: 6px 6px 0 0;
+        position: relative;
+    }
+
+    .gm-column small {
+        font-size: 10px;
+        font-weight: 600;
+        background: #fff;
+        width: 100%;
+        text-align: center;
+    }
+
+    .gm-chart-value {
+        position: absolute;
+        bottom: calc(100% + 5px);
+        right: 0;
+        font-size: 10px;
+        font-weight: 700;
+        padding: 4px 6px;
+        border: 1px solid #111;
+        border-radius: 6px;
+        background: white;
+        white-space: nowrap;
+    }
+
+    /* RECENT ACTIVITY */
+
+    .gm-activity {
+        margin-top: 20px;
+    }
+
+    .gm-link {
+        border: none;
+        background: transparent;
+        font-size: 12px;
+        font-weight: 650;
+        color: #111;
+        padding: 6px 0;
+    }
+
+    .gm-activity-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 11px 0;
+        border-bottom: 1px solid #eee;
+    }
+
+    .gm-activity-info {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .gm-activity-info strong {
+        display: block;
+        font-size: 13px;
+        color: #111;
+    }
+
+    .gm-activity-info small {
+        display: block;
+        font-size: 11px;
+        color: #666;
+        margin-top: 4px;
+        overflow-wrap: anywhere;
+    }
+
+    .gm-tag {
+        background: #eaf5e9;
+        color: #175b20;
+        border-radius: 20px;
+        padding: 6px 8px;
+        font-size: 10px;
+        font-weight: 650;
+        white-space: nowrap;
+    }
+
+    .gm-empty {
+        padding: 20px 0;
+        text-align: center;
+        color: #777;
+        font-size: 13px;
+    }
+
+    /* EXISTING PAGES — COMMON WHITE THEME */
+
+    #workspace #app .panel,
+    #workspace #app .card {
+        background: #fff !important;
+        border-color: #ededed !important;
+        border-radius: 17px !important;
+        box-shadow: 0 2px 6px #00000006 !important;
+    }
+
+    #workspace #app .primary {
+        background: #111 !important;
+        color: #fff !important;
+    }
+
+    #workspace #app .ghost {
+        background: #f4f4f4 !important;
+        color: #111 !important;
+    }
+}
+
+/* =========================================
+   GYM OS — OVERVIEW, MEMBERS AND PAYMENTS
+   ========================================= */
+
+@media (max-width: 767px) {
+
+    .gm-v2-page {
+        width: 100%;
+        color: #111;
+    }
+
+    /* PASTEL ICON COLOURS */
+
+    .gm-tone-purple {
+        background: #f0ecfa !important;
+        color: #38216c !important;
+    }
+
+    .gm-tone-green {
+        background: #e6f7e8 !important;
+        color: #176326 !important;
+    }
+
+    .gm-tone-red {
+        background: #fcebec !important;
+        color: #a91824 !important;
+    }
+
+    .gm-tone-orange {
+        background: #fff1e4 !important;
+        color: #9a541d !important;
+    }
+
+    .gm-tone-blue {
+        background: #e8f2fc !important;
+        color: #215f91 !important;
+    }
+
+    .gm-tone-neutral {
+        background: #f3f3f3 !important;
+        color: #666 !important;
+    }
+
+    /* COMMON TYPOGRAPHY */
+
+    #workspace #app .gm-greeting {
+        font-size: 24px !important;
+        font-weight: 800 !important;
+        line-height: 1.25;
+        letter-spacing: -.9px;
+        color: #111 !important;
+        margin: 0 0 5px !important;
+    }
+
+    .gm-v2-card {
+        min-height: 94px;
+        padding: 12px 10px;
+        align-items: flex-start;
+    }
+
+    .gm-v2-card .gm-icon-box {
+        width: 40px;
+        height: 40px;
+        border-radius: 12px;
+    }
+
+    .gm-v2-card .gm-card-info strong {
+        font-size: 23px;
+        line-height: 1.2;
+        font-weight: 800;
+    }
+
+    /* OVERVIEW BANNER */
+
+    .gm-overview-banner {
+        display: flex;
+        align-items: center;
+        position: relative;
+        overflow: hidden;
+        min-height: 128px;
+        padding: 18px;
+        margin: 18px 0 13px;
+        border-radius: 17px;
+        background: linear-gradient(
+            125deg,
+            #f5f6f6 0%,
+            #f5f6f6 60%,
+            #e9e9ed 60%,
+            #efeff2 100%
+        );
+    }
+
+    .gm-banner-copy {
+        position: relative;
+        z-index: 2;
+        width: 65%;
+    }
+
+    #workspace #app .gm-banner-copy h2 {
+        font-size: 21px !important;
+        font-weight: 800 !important;
+        line-height: 1.2;
+        letter-spacing: -.7px;
+        color: #111 !important;
+        margin: 0 !important;
+    }
+
+    #workspace #app .gm-banner-copy p {
+        color: #666 !important;
+        font-size: 13px !important;
+        line-height: 1.5;
+        margin: 8px 0 0 !important;
+    }
+
+    /* CSS DUMBBELL ILLUSTRATION */
+
+    .gm-dumbbells {
+        position: absolute;
+        width: 115px;
+        height: 110px;
+        right: 7px;
+        bottom: 6px;
+    }
+
+    .gm-weight {
+        display: flex;
+        align-items: center;
+        position: absolute;
+        width: 100px;
+        height: 44px;
+        filter: drop-shadow(2px 7px 4px #0003);
+    }
+
+    .gm-weight i {
+        display: block;
+        width: 26px;
+        height: 44px;
+        border-radius: 8px;
+        background: linear-gradient(
+            90deg, #111, #555, #171717
+        );
+        border: 2px solid #333;
+        box-shadow: 4px 0 0 #222;
+        flex-shrink: 0;
+    }
+
+    .gm-weight b {
+        flex: 1;
+        height: 10px;
+        background: linear-gradient(
+            #555, #aaa, #333
+        );
+    }
+
+    .gm-weight-one {
+        bottom: 12px;
+        right: 0;
+        transform: rotate(12deg);
+    }
+
+    .gm-weight-two {
+        bottom: 45px;
+        right: 8px;
+        transform: rotate(-48deg);
+    }
+
+    /* INSIGHT PANELS */
+
+    .gm-insight-panel {
+        padding: 15px 12px;
+        margin-top: 13px;
+        background: white;
+        border: 1px solid #ededed;
+        border-radius: 17px;
+        box-shadow: 0 2px 5px #00000006;
+    }
+
+    .gm-insight-panel .gm-section-head h2 {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 17px !important;
+    }
+
+    .gm-finance-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        margin-top: 15px;
+    }
+
+    .gm-finance-grid > div {
+        padding: 0 9px;
+        border-right: 1px solid #e9e9e9;
+        min-width: 0;
+    }
+
+    .gm-finance-grid > div:first-child {
+        padding-left: 0;
+    }
+
+    .gm-finance-grid > div:last-child {
+        border: 0;
+        padding-right: 0;
+    }
+
+    .gm-finance-grid small {
+        display: block;
+        font-size: 11px;
+        color: #666;
+    }
+
+    .gm-finance-grid strong {
+        display: block;
+        font-size: clamp(15px, 4.5vw, 22px);
+        font-weight: 800;
+        letter-spacing: -.6px;
+        margin: 5px 0;
+        overflow-wrap: anywhere;
+    }
+
+    .gm-finance-grid em {
+        display: block;
+        font-size: 10px;
+        font-style: normal;
+        line-height: 1.4;
+        color: #777;
+    }
+
+    .gm-progress-row {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-top: 18px;
+    }
+
+    .gm-progress-track {
+        flex: 1;
+        height: 9px;
+        border-radius: 20px;
+        background: #e9e9e9;
+        overflow: hidden;
+    }
+
+    .gm-progress-track > div {
+        height: 100%;
+        background: #080808;
+        border-radius: 20px;
+    }
+
+    .gm-progress-row span {
+        font-size: 12px;
+        color: #555;
+        white-space: nowrap;
+    }
+
+    /* MEMBERS HEADER */
+
+    .gm-page-heading {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        margin-bottom: 15px;
+    }
+
+    .gm-page-heading .gm-subtitle {
+        margin-bottom: 0 !important;
+        font-size: 13px !important;
+    }
+
+    .gm-black-button {
+        border: 0;
+        border-radius: 11px;
+        background: #080808;
+        color: #fff;
+        font-size: 12px;
+        font-weight: 700;
+        padding: 12px 13px;
+        white-space: nowrap;
+    }
+
+    /* SEARCH */
+
+    .gm-search-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin: 15px 0;
+    }
+
+    .gm-search-box {
+        display: flex;
+        align-items: center;
+        flex: 1;
+        min-width: 0;
+        padding: 0 12px;
+        gap: 10px;
+        height: 46px;
+        border-radius: 30px;
+        background: #f6f6f6;
+        border: 1px solid #f0f0f0;
+    }
+
+    #workspace #app .gm-search-box input {
+        flex: 1;
+        width: 100%;
+        min-width: 0;
+        padding: 0 !important;
+        margin: 0 !important;
+        height: 100%;
+        border: 0 !important;
+        outline: none !important;
+        background: transparent !important;
+        box-shadow: none !important;
+        font-size: 13px !important;
+        color: #111 !important;
+    }
+
+    .gm-search-box .gm-icon {
+        width: 20px;
+        height: 20px;
+    }
+
+    .gm-filter-button {
+        width: 46px;
+        height: 46px;
+        flex-shrink: 0;
+        display: grid;
+        place-items: center;
+        border: 1px solid #eee;
+        border-radius: 15px;
+        background: #fff;
+        color: #111;
+        box-shadow: 0 2px 5px #00000006;
+    }
+
+    /* FILTER TABS */
+
+    .gm-tabs {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        overflow-x: auto;
+        scrollbar-width: none;
+        margin: 14px 0;
+        padding-bottom: 3px;
+    }
+
+    .gm-tabs::-webkit-scrollbar {
+        display: none;
+    }
+
+    .gm-tabs button {
+        flex-shrink: 0;
+        border: 1px solid #efefef;
+        border-radius: 30px;
+        background: #f5f5f5;
+        color: #333;
+        font-size: 11px;
+        font-weight: 650;
+        padding: 10px 12px;
+        white-space: nowrap;
+    }
+
+    .gm-tabs button.active {
+        background: #080808;
+        border-color: #080808;
+        color: white;
+    }
+
+    .gm-payment-tabs {
+        margin-top: 22px;
+    }
+
+    .gm-payment-tabs button {
+        flex: 1;
+    }
+
+    /* MEMBER AND PAYMENT CARDS */
+
+    .gm-record-list {
+        display: grid;
+        gap: 9px;
+        scroll-margin-top: 90px;
+    }
+
+    .gm-record-card {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        width: 100%;
+        min-width: 0;
+        padding: 13px 10px;
+        background: #fff;
+        border: 1px solid #ededed;
+        border-radius: 17px;
+        color: #111;
+        text-align: left;
+        box-shadow: 0 2px 5px #00000006;
+    }
+
+    .gm-avatar {
+        width: 43px;
+        height: 43px;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        font-size: 14px;
+        font-weight: 750;
+        flex-shrink: 0;
+    }
+
+    .gm-record-info {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .gm-record-info strong {
+        display: block;
+        font-size: 14px;
+        font-weight: 800;
+        letter-spacing: -.25px;
+        overflow-wrap: anywhere;
+    }
+
+    .gm-record-info small {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        font-size: 11px;
+        font-weight: 400;
+        color: #666;
+        margin-top: 5px;
+        overflow-wrap: anywhere;
+    }
+
+    .gm-record-info small .gm-icon {
+        width: 12px;
+        height: 12px;
+    }
+
+    .gm-record-right {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 6px;
+        flex-shrink: 0;
+        max-width: 35%;
+    }
+
+    .gm-record-card > .gm-icon {
+        width: 15px;
+        height: 15px;
+    }
+
+    .gm-status {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 5px 8px;
+        border-radius: 20px;
+        font-size: 10px;
+        font-weight: 700;
+        line-height: 1.3;
+        white-space: nowrap;
+    }
+
+    .gm-status-active {
+        background: #e3f6e5;
+        color: #176326;
+    }
+
+    .gm-status-expiring {
+        background: #fff4dc;
+        color: #a1640b;
+    }
+
+    .gm-status-expired {
+        background: #fce7e9;
+        color: #b21b29;
+    }
+
+    .gm-status-frozen {
+        background: #e5f1fd;
+        color: #236ca4;
+    }
+
+    .gm-payment-amount {
+        font-size: 16px;
+        font-weight: 800;
+        letter-spacing: -.5px;
+        overflow-wrap: anywhere;
+    }
+
+    /* FLOATING ADD BUTTON */
+
+    .gm-fab {
+        position: fixed;
+        right: 17px;
+        bottom: calc(
+            88px + env(safe-area-inset-bottom, 0px)
+        );
+        width: 49px;
+        height: 49px;
+        border: 0;
+        border-radius: 50%;
+        background: #080808;
+        color: white;
+        display: grid;
+        place-items: center;
+        box-shadow: 0 5px 15px #0003;
+        z-index: 980;
+    }
+
+    .gm-fab .gm-icon {
+        width: 27px;
+        height: 27px;
+    }
+
+    /* DETAIL POPUPS */
+
+    .gm-detail-info {
+        padding: 10px;
+        background: #f7f7f7;
+        border-radius: 12px;
+        margin-bottom: 14px;
+    }
+
+    .gm-detail-info p {
+        font-size: 14px;
+        color: #333;
+        margin: 9px 0;
+    }
+
+    .gm-detail-actions {
+        display: grid;
+        gap: 8px;
+        margin-bottom: 15px;
+    }
+
+    .gm-detail-actions button {
+        width: 100%;
+        padding: 12px;
+        background: #f5f5f5;
+        border: 1px solid #eee;
+        border-radius: 11px;
+        color: #111;
+        font-size: 13px;
+        font-weight: 650;
+    }
+
+    .gm-payment-detail {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 9px;
+        text-align: center;
+        padding: 12px 0 20px;
+    }
+
+    .gm-detail-amount {
+        font-size: 32px;
+        font-weight: 800;
+        color: #111;
+    }
+
+    #workspace #modal:has(.gm-detail-info)
+        #form > button.primary,
+    #workspace #modal:has(.gm-payment-detail)
+        #form > button.primary {
+        display: none;
+    }
+
+    /* SMALL MOBILE SCREENS */
+
+    @media (max-width: 360px) {
+
+        .gm-v2-card {
+            gap: 6px;
+            padding: 10px 7px;
+        }
+
+        .gm-v2-card .gm-icon-box {
+            width: 32px;
+            height: 32px;
+        }
+
+        .gm-v2-card .gm-card-info strong {
+            font-size: 20px;
+        }
+
+        .gm-record-card {
+            gap: 6px;
+            padding: 11px 7px;
+        }
+
+        .gm-avatar {
+            width: 34px;
+            height: 34px;
+            font-size: 12px;
+        }
+
+        .gm-status {
+            font-size: 9px;
+            padding: 4px 6px;
+        }
+
+        .gm-record-info strong {
+            font-size: 13px;
+        }
+    }
+}
+/* MOBILE — FOUR ITEM BOTTOM NAVIGATION */
+
+@media (max-width: 767px) {
+
+    #gymMobileNav {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        padding: 8px 12px
+            calc(10px + env(safe-area-inset-bottom, 0px));
+        gap: 8px;
+        background: #ffffff;
+        border-top: 1px solid #eeeeee;
+    }
+
+    #gymMobileNav button {
+        padding: 11px 6px;
+        gap: 7px;
+        border-radius: 17px;
+    }
+
+    #gymMobileNav button span {
+        font-size: 12px;
+        font-weight: 500;
+        letter-spacing: -.2px;
+    }
+
+    #gymMobileNav .gm-icon {
+        width: 26px;
+        height: 26px;
+    }
+
+    #gymMobileNav button.active {
+        background: #f0f0f0;
+        color: #000000;
+    }
+
+    #gymMobileNav button.active span {
+        font-weight: 700;
+    }
+}
+
+/* =========================================
+   GYM OS — MOBILE GLASS THEME SYSTEM
+   ========================================= */
+
+@media (max-width: 767px) {
+
+    /* APPLE LIQUID GLASS */
+
+    html[data-gym-theme="apple"] {
+
+        --glass-bg:
+            radial-gradient(
+                ellipse at 5% 10%,
+                #cdddf4 0%, transparent 48%
+            ),
+            radial-gradient(
+                ellipse at 95% 40%,
+                #e3d8f6 0%, transparent 48%
+            ),
+            radial-gradient(
+                ellipse at 20% 95%,
+                #d1ebe5 0%, transparent 45%
+            ),
+            #f0f3f8;
+
+        --glass-card: rgba(255,255,255,.48);
+
+        --glass-border: rgba(255,255,255,.95);
+
+        --glass-shadow:
+            0 5px 20px rgba(50,65,100,.07),
+            inset 0 1px 1px rgba(255,255,255,.9);
+
+        --glass-nav: rgba(255,255,255,.64);
+
+        --glass-active: rgba(255,255,255,.88);
+
+        --glass-muted: #626675;
+
+        --glass-button: rgba(255,255,255,.6);
+    }
+
+    /* SILVER GLASS */
+
+    html[data-gym-theme="silver"] {
+
+        --glass-bg:
+            radial-gradient(
+                ellipse at 5% 5%,
+                #ffffff 0%, transparent 45%
+            ),
+            radial-gradient(
+                ellipse at 95% 55%,
+                #aeb4c0 0%, transparent 55%
+            ),
+            linear-gradient(
+                135deg,
+                #d1d5dc,
+                #f5f6f8 40%,
+                #c5cad3 75%,
+                #e8eaee
+            );
+
+        --glass-card: linear-gradient(
+            145deg,
+            rgba(255,255,255,.72),
+            rgba(214,218,225,.40)
+        );
+
+        --glass-border: rgba(255,255,255,.9);
+
+        --glass-shadow:
+            0 6px 18px rgba(40,45,60,.09),
+            inset 0 1px 1px #ffffff,
+            inset 0 -1px 1px #00000008;
+
+        --glass-nav: rgba(225,229,235,.72);
+
+        --glass-active: linear-gradient(
+            145deg,#ffffff,#d3d7df
+        );
+
+        --glass-muted: #535862;
+
+        --glass-button: rgba(255,255,255,.55);
+    }
+
+    /* SHARED GLASS BACKGROUND */
+
+    html:is(
+        [data-gym-theme="apple"],
+        [data-gym-theme="silver"]
+    ) body:has(#workspace:not([hidden])) {
+
+        background: var(--glass-bg) !important;
+
+        background-attachment: fixed !important;
+
+        background-size: cover !important;
+    }
+
+    html:is(
+        [data-gym-theme="apple"],
+        [data-gym-theme="silver"]
+    ) :is(
+        #workspace,
+        #workspace main,
+        #workspace #app
+    ) {
+
+        background: transparent !important;
+    }
+
+    /* GLASS CARDS — ALL MOBILE PAGES */
+
+    html:is(
+        [data-gym-theme="apple"],
+        [data-gym-theme="silver"]
+    ) #workspace #app :is(
+        .gm-card,
+        .gm-insight-panel,
+        .gm-record-card,
+        .gm-alert-card,
+        .gm-owner-card,
+        .gm-setting-item,
+        .gm-alert-empty,
+        .gm-overview-banner,
+        .gm-chart-panel,
+        .gm-report-panel
+    ) {
+
+        background: var(--glass-card) !important;
+
+        border: 1px solid
+            var(--glass-border) !important;
+
+        border-radius: 22px !important;
+
+        box-shadow: var(--glass-shadow) !important;
+
+        backdrop-filter: blur(18px) saturate(140%);
+
+        -webkit-backdrop-filter:
+            blur(18px) saturate(140%);
+
+        color: #111217 !important;
+
+        transition:
+            background .25s ease,
+            box-shadow .25s ease,
+            transform .2s ease;
+    }
+
+    /* TRANSLUCENT HEADER */
+
+    html:is(
+        [data-gym-theme="apple"],
+        [data-gym-theme="silver"]
+    ) #workspace header {
+
+        background: var(--glass-nav) !important;
+
+        backdrop-filter: blur(28px) saturate(150%);
+
+        -webkit-backdrop-filter:
+            blur(28px) saturate(150%);
+
+        border-bottom: 1px solid
+            var(--glass-border) !important;
+
+        box-shadow: 0 3px 16px #00000006;
+    }
+
+    /* FLOATING LIQUID GLASS NAVIGATION */
+
+    html:is(
+        [data-gym-theme="apple"],
+        [data-gym-theme="silver"]
+    ) #gymMobileNav {
+
+        position: fixed !important;
+
+        left: 12px !important;
+        right: 12px !important;
+
+        bottom: calc(
+            10px + env(safe-area-inset-bottom,0px)
+        ) !important;
+
+        width: auto !important;
+
+        padding: 7px !important;
+
+        display: grid !important;
+
+        grid-template-columns:
+            repeat(4,minmax(0,1fr));
+
+        gap: 5px !important;
+
+        border-radius: 27px !important;
+
+        background: var(--glass-nav) !important;
+
+        border: 1px solid
+            var(--glass-border) !important;
+
+        backdrop-filter: blur(30px) saturate(160%);
+
+        -webkit-backdrop-filter:
+            blur(30px) saturate(160%);
+
+        box-shadow:
+            0 8px 30px #00000015,
+            inset 0 1px 1px #ffffffcc;
+
+        z-index: 990;
+    }
+
+    html:is(
+        [data-gym-theme="apple"],
+        [data-gym-theme="silver"]
+    ) #gymMobileNav button {
+
+        background: transparent !important;
+
+        border: 1px solid transparent !important;
+
+        color: #51545d !important;
+
+        border-radius: 20px !important;
+
+        padding: 11px 4px !important;
+
+        transition: all .25s ease;
+    }
+
+    html:is(
+        [data-gym-theme="apple"],
+        [data-gym-theme="silver"]
+    ) #gymMobileNav button.active {
+
+        background: var(--glass-active) !important;
+
+        border-color: #ffffff !important;
+
+        color: #111111 !important;
+
+        box-shadow:
+            0 3px 10px #00000009,
+            inset 0 1px 1px #ffffff;
+    }
+
+    html:is(
+        [data-gym-theme="apple"],
+        [data-gym-theme="silver"]
+    ) #gymMobileNav button span {
+
+        font-size: 11px !important;
+    }
+
+    /* GLASS SEARCH, FILTERS AND BUTTONS */
+
+    html:is(
+        [data-gym-theme="apple"],
+        [data-gym-theme="silver"]
+    ) #workspace :is(
+        .gm-search-box,
+        .gm-filter-button,
+        .gm-tabs button,
+        .gm-period,
+        .gm-setting-icon,
+        .gm-alert-view
+    ) {
+
+        background: var(--glass-button) !important;
+
+        border: 1px solid
+            var(--glass-border) !important;
+
+        box-shadow: inset 0 1px 1px #ffffffaa;
+
+        backdrop-filter: blur(12px);
+
+        -webkit-backdrop-filter: blur(12px);
+
+        color: #111111 !important;
+    }
+
+    html:is(
+        [data-gym-theme="apple"],
+        [data-gym-theme="silver"]
+    ) #workspace .gm-tabs button.active {
+
+        background: #16171b !important;
+
+        border-color: #16171b !important;
+
+        color: #ffffff !important;
+    }
+
+    /* GLASS ICONS */
+
+    html:is(
+        [data-gym-theme="apple"],
+        [data-gym-theme="silver"]
+    ) #workspace :is(
+        .gm-icon-box,
+        .gm-avatar,
+        .gm-setting-icon
+    ) {
+
+        border: 1px solid #ffffffa8;
+
+        box-shadow:
+            inset 0 1px 2px #ffffffaa,
+            0 2px 6px #00000005;
+    }
+
+    /* SILVER MONOCHROME ICON FINISH */
+
+    html[data-gym-theme="silver"]
+    #workspace .gm-icon-box {
+
+        background: linear-gradient(
+            145deg,#ffffffb8,#bec4ce77
+        ) !important;
+
+        color: #252830 !important;
+    }
+
+    /* SETTINGS GLASS PANELS */
+
+    html:is(
+        [data-gym-theme="apple"],
+        [data-gym-theme="silver"]
+    ) #workspace #app .gm-preserved-panel {
+
+        background: transparent !important;
+    }
+
+    html:is(
+        [data-gym-theme="apple"],
+        [data-gym-theme="silver"]
+    ) #workspace #app .gm-preserved-panel input {
+
+        background: rgba(255,255,255,.55) !important;
+
+        border: 1px solid #ffffff !important;
+    }
+
+    /* TEXT CONTRAST */
+
+    html:is(
+        [data-gym-theme="apple"],
+        [data-gym-theme="silver"]
+    ) #workspace :is(
+        .gm-subtitle,
+        .gm-record-info small,
+        .gm-setting-text small
+    ) {
+
+        color: var(--glass-muted) !important;
+    }
+
+    /* BOTTOM SPACING */
+
+    html:is(
+        [data-gym-theme="apple"],
+        [data-gym-theme="silver"]
+    ) #workspace #app {
+
+        padding-bottom: 115px !important;
+    }
+
+    html:is(
+        [data-gym-theme="apple"],
+        [data-gym-theme="silver"]
+    ) .gm-fab {
+
+        bottom: calc(
+            105px + env(safe-area-inset-bottom,0px)
+        ) !important;
+    }
+
+    /* =====================================
+       THEME SELECTION IN SETTINGS
+       ===================================== */
+
+    .gm-theme-options {
+
+        display: grid;
+
+        gap: 10px;
+
+        padding: 5px 12px 15px;
+    }
+
+    .gm-theme-option {
+
+        display: flex;
+
+        align-items: center;
+
+        gap: 11px;
+
+        width: 100%;
+
+        padding: 11px;
+
+        text-align: left;
+
+        border: 1px solid #dddddd;
+
+        border-radius: 16px;
+
+        background: rgba(255,255,255,.55);
+
+        color: #111111;
+
+        transition:
+            background .2s ease,
+            border-color .2s ease,
+            transform .2s ease;
+    }
+
+    .gm-theme-option.selected {
+
+        border-color: #222222;
+
+        background: rgba(255,255,255,.85);
+    }
+
+    .gm-theme-option:active {
+
+        transform: scale(.97);
+    }
+
+    .gm-theme-preview {
+
+        display: grid;
+
+        grid-template-columns: 1fr 1fr;
+
+        gap: 4px;
+
+        padding: 7px;
+
+        width: 65px;
+
+        height: 53px;
+
+        border-radius: 11px;
+
+        flex-shrink: 0;
+
+        border: 1px solid #dddddd;
+    }
+
+    .gm-theme-preview div {
+
+        background: #ffffff99;
+
+        border: 1px solid #ffffff;
+
+        border-radius: 4px;
+
+        box-shadow: 0 1px 3px #00000010;
+    }
+
+    .gm-theme-preview div:last-child {
+
+        grid-column: 1 / -1;
+    }
+
+    .gm-preview-default {
+
+        background: #f5f5f5;
+    }
+
+    .gm-preview-apple {
+
+        background: linear-gradient(
+            135deg,#cdddf4,#e3d8f6,#d1ebe5
+        );
+    }
+
+    .gm-preview-silver {
+
+        background: linear-gradient(
+            135deg,#aeb4c0,#ffffff,#bcc2cc
+        );
+    }
+
+    .gm-theme-info {
+
+        flex: 1;
+
+        min-width: 0;
+    }
+
+    .gm-theme-info strong {
+
+        display: block;
+
+        font-size: 13px;
+
+        font-weight: 700;
+    }
+
+    .gm-theme-info small {
+
+        display: block;
+
+        font-size: 11px;
+
+        color: #666666;
+
+        margin-top: 5px;
+
+        line-height: 1.4;
+    }
+
+    .gm-theme-check {
+
+        width: 19px;
+
+        height: 19px;
+
+        flex-shrink: 0;
+
+        border: 1.5px solid #b5b5b5;
+
+        border-radius: 50%;
+    }
+
+    .gm-theme-option.selected .gm-theme-check {
+
+        background: #111111;
+
+        border-color: #111111;
+
+        position: relative;
+    }
+
+    .gm-theme-option.selected
+    .gm-theme-check::after {
+
+        content: "✓";
+
+        color: #ffffff;
+
+        position: absolute;
+
+        inset: 0;
+
+        display: grid;
+
+        place-items: center;
+
+        font-size: 12px;
+    }
+
+    /* FALLBACK FOR OLDER MOBILE BROWSERS */
+
+    @supports not (backdrop-filter: blur(10px)) {
+
+        html:is(
+            [data-gym-theme="apple"],
+            [data-gym-theme="silver"]
+        ) {
+
+            --glass-card: rgba(255,255,255,.85);
+
+            --glass-nav: rgba(245,246,249,.96);
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+
+        .gm-theme-option,
+        #gymMobileNav button {
+
+            transition: none !important;
+        }
+    }
+}
+
+/* =========================================
+   GYM OS — FLOATING GLASS TOP NAVIGATION
+   ========================================= */
+
+@media (max-width: 767px) {
+
+    html:is(
+        [data-gym-theme="apple"],
+        [data-gym-theme="silver"]
+    ) #workspace header {
+
+        position: fixed !important;
+
+        top: calc(
+            10px + env(safe-area-inset-top, 0px)
+        ) !important;
+
+        left: 12px !important;
+        right: 12px !important;
+
+        width: auto !important;
+        height: 68px !important;
+
+        padding: 10px 12px !important;
+
+        border-radius: 25px !important;
+
+        background: var(--glass-nav) !important;
+
+        border: 1px solid
+            var(--glass-border) !important;
+
+        backdrop-filter: blur(30px) saturate(160%);
+
+        -webkit-backdrop-filter:
+            blur(30px) saturate(160%);
+
+        box-shadow:
+            0 8px 30px #00000012,
+            inset 0 1px 1px #ffffffcc !important;
+
+        z-index: 995 !important;
+
+        transition:
+            background .25s ease,
+            box-shadow .25s ease;
+    }
+
+    /* TRANSPARENT HEADER BUTTONS */
+
+    html:is(
+        [data-gym-theme="apple"],
+        [data-gym-theme="silver"]
+    ) #workspace header button {
+
+        background: var(--glass-button) !important;
+
+        border: 1px solid
+            var(--glass-border) !important;
+
+        border-radius: 50% !important;
+
+        box-shadow:
+            0 3px 8px #00000008,
+            inset 0 1px 1px #ffffffcc;
+
+        color: #111111 !important;
+
+        transition: transform .2s ease;
+    }
+
+    /* BUTTON TAP EFFECT */
+
+    html:is(
+        [data-gym-theme="apple"],
+        [data-gym-theme="silver"]
+    ) #workspace header button:active {
+
+        transform: scale(.92);
+    }
+
+    /* KEEP CONTENT BELOW FLOATING HEADER */
+
+    html:is(
+        [data-gym-theme="apple"],
+        [data-gym-theme="silver"]
+    ) #workspace main {
+
+        padding-top: calc(
+            92px + env(safe-area-inset-top, 0px)
+        ) !important;
+    }
+
+    /* SMALL MOBILE SCREENS */
+
+    @media (max-width: 360px) {
+
+        html:is(
+            [data-gym-theme="apple"],
+            [data-gym-theme="silver"]
+        ) #workspace header {
+
+            left: 8px !important;
+            right: 8px !important;
+
+            padding: 8px 10px !important;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+
+        #workspace header,
+        #workspace header button {
+
+            transition: none !important;
+        }
+    }
+}
+
+/* =========================================
+   GYM OS — GLASS MOBILE HEADER FIX
+   ========================================= */
+
+@media (max-width: 767px) {
+
+    html:is(
+        [data-gym-theme="apple"],
+        [data-gym-theme="silver"]
+    ) #gymMobileHeader {
+
+        position: fixed !important;
+
+        top: calc(
+            10px + env(safe-area-inset-top, 0px)
+        ) !important;
+
+        left: 12px !important;
+        right: 12px !important;
+
+        width: auto !important;
+        height: 68px !important;
+
+        box-sizing: border-box !important;
+
+        display: flex !important;
+        align-items: center !important;
+
+        padding: 10px 12px !important;
+
+        border-radius: 25px !important;
+
+        background: var(--glass-nav) !important;
+
+        border: 1px solid
+            var(--glass-border) !important;
+
+        backdrop-filter:
+            blur(30px) saturate(160%) !important;
+
+        -webkit-backdrop-filter:
+            blur(30px) saturate(160%) !important;
+
+        box-shadow:
+            0 8px 30px #00000015,
+            inset 0 1px 1px #ffffffcc !important;
+
+        z-index: 995 !important;
+    }
+
+    /* GLASS NOTIFICATION AND PROFILE BUTTONS */
+
+    html:is(
+        [data-gym-theme="apple"],
+        [data-gym-theme="silver"]
+    ) #gymMobileHeader button {
+
+        background: var(--glass-button) !important;
+
+        border: 1px solid
+            var(--glass-border) !important;
+
+        border-radius: 50% !important;
+
+        color: #111111 !important;
+
+        box-shadow:
+            0 3px 8px #00000008,
+            inset 0 1px 1px #ffffffcc !important;
+
+        transition: transform .2s ease;
+    }
+
+    /* SMOOTH TAP EFFECT */
+
+    #gymMobileHeader button:active {
+        transform: scale(.92);
+    }
+
+    /* BRAND TEXT */
+
+    html:is(
+        [data-gym-theme="apple"],
+        [data-gym-theme="silver"]
+    ) #gymMobileHeader .gm-brand {
+
+        background: transparent !important;
+        color: #111111 !important;
+    }
+
+    /* HEADER SPACING */
+
+    html:is(
+        [data-gym-theme="apple"],
+        [data-gym-theme="silver"]
+    ) #workspace main {
+
+        padding-top: calc(
+            92px + env(safe-area-inset-top, 0px)
+        ) !important;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+
+        #gymMobileHeader button {
+            transition: none !important;
+        }
+    }
+}
+/* =========================================
+   GYM OS — CLEAN OVERVIEW BANNER
+   ========================================= */
+
+@media (max-width: 767px) {
+
+    /* Remove greeting and paragraph */
+
+    #workspace #app .gm-greeting,
+    #workspace #app .gm-greeting + .gm-subtitle {
+        display: none !important;
+    }
+
+    /* Premium overview banner */
+
+    #workspace #app .gm-overview-banner {
+
+        position: relative !important;
+        overflow: hidden !important;
+
+        min-height: 145px !important;
+
+        margin-top: 0 !important;
+        margin-bottom: 14px !important;
+
+        padding: 20px 16px !important;
+
+        border-radius: 22px !important;
+
+        display: flex !important;
+        align-items: center !important;
+
+        box-sizing: border-box !important;
+    }
+
+    /* Banner heading */
+
+    #workspace #app .gm-overview-banner :is(h1,h2,h3) {
+
+        font-size: 22px !important;
+        font-weight: 750 !important;
+
+        line-height: 1.2 !important;
+        letter-spacing: -0.7px !important;
+
+        max-width: 65%;
+
+        margin: 0 0 8px !important;
+
+        color: #111111 !important;
+    }
+
+    /* Banner description */
+
+    #workspace #app .gm-overview-banner p {
+
+        font-size: 12px !important;
+        line-height: 1.5 !important;
+
+        max-width: 60%;
+
+        margin: 0 !important;
+
+        color: #555555 !important;
+    }
+
+    /* Dumbbell positioning */
+
+    #workspace #app .gm-dumbbells {
+
+        position: absolute !important;
+
+        right: 8px !important;
+        top: 50% !important;
+
+        transform: translateY(-50%) !important;
+
+        width: 38% !important;
+        max-height: 130px !important;
+
+        object-fit: contain !important;
+
+        pointer-events: none;
+
+        filter: drop-shadow(
+            0 6px 8px rgba(0,0,0,.12)
+        );
+    }
+}
+@media (max-width: 767px) {
+
+    /* Remove banner description */
+    #workspace #app .gm-overview-banner p {
+        display: none !important;
+    }
+
+    /* Align banner heading */
+    #workspace #app .gm-overview-banner :is(h1,h2,h3) {
+        margin: 0 !important;
+        line-height: 1.25 !important;
+    }
+
+    /* Compact banner height */
+    #workspace #app .gm-overview-banner {
+        min-height: 125px !important;
+        align-items: center !important;
+    }
+}
+/* =========================================
+   GYM OS — REMOVE MOBILE PAGE HEADINGS
+   ========================================= */
+
+@media (max-width: 767px) {
+
+    /* Hide page titles and descriptions */
+
+    #workspace #app .gm-title,
+    #workspace #app .gm-subtitle,
+    #workspace #app .gm-greeting {
+        display: none !important;
+    }
+
+    /* Remove empty heading containers */
+
+    #workspace #app :is(
+        .gm-page-head,
+        .gm-page-heading,
+        .gm-page-title
+    ):not(:has(button, a, input, select)) {
+        display: none !important;
+    }
+
+    /* Remove extra spacing */
+
+    #workspace #app :is(
+        .gm-page-head,
+        .gm-page-heading,
+        .gm-page-title
+    ) {
+        margin: 0 !important;
+        padding: 0 !important;
+        min-height: 0 !important;
+    }
+
+    /* Preserve Add Member button */
+
+    #workspace #app :is(
+        .gm-page-head,
+        .gm-page-heading
+    ):has(button) {
+        justify-content: flex-end !important;
+        margin-bottom: 12px !important;
+    }
+
+    /* Fix spacing below glass navigation */
+
+    html:is(
+        [data-gym-theme="apple"],
+        [data-gym-theme="silver"]
+    ) #workspace main {
+        padding-top: calc(
+            90px + env(safe-area-inset-top, 0px)
+        ) !important;
+    }
+
+    /* Remove extra top spacing */
+
+    #workspace #app {
+        padding-top: 0 !important;
+    }
+}
+/* Remove floating payment add button */
+
+@media (max-width: 767px) {
+
+    #workspace #app .gm-fab {
+        display: none !important;
+    }
+
+}
+/* =========================================
+   GYM OS — FLOATING ADD MEMBER BUTTON
+   ========================================= */
+
+@media (max-width: 767px) {
+
+    #workspace #app .gm-member-fab {
+
+        position: fixed !important;
+
+        right: 16px !important;
+
+        bottom: calc(
+            105px + env(safe-area-inset-bottom, 0px)
+        ) !important;
+
+        width: 54px !important;
+        height: 54px !important;
+
+        min-width: 54px !important;
+
+        padding: 0 !important;
+        margin: 0 !important;
+
+        border-radius: 50% !important;
+        border: 1px solid #ffffff55 !important;
+
+        background: #111111 !important;
+
+        color: #ffffff !important;
+
+        display: grid !important;
+        place-items: center !important;
+
+        font-size: 0 !important;
+
+        box-shadow: 0 5px 18px #00000030;
+
+        z-index: 980 !important;
+
+        transition: transform .2s ease;
+    }
+
+    /* Hide existing button text and icon */
+
+    #workspace #app .gm-member-fab > * {
+        display: none !important;
+    }
+
+    /* New plus icon */
+
+    #workspace #app .gm-member-fab::after {
+
+        content: "+";
+
+        font-size: 34px;
+        font-weight: 300;
+        line-height: 1;
+
+        color: #ffffff;
+    }
+
+    /* Tap animation */
+
+    #workspace #app .gm-member-fab:active {
+        transform: scale(.92);
+    }
+
+    /* Remove empty heading area */
+
+    #workspace #app :is(
+        .gm-page-head,
+        .gm-page-heading,
+        .gm-page-title
+    ):has(.gm-member-fab) {
+
+        height: 0 !important;
+        min-height: 0 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        overflow: visible !important;
+    }
+}
+/* FIX FLOATING ADD MEMBER BUTTON */
+
+@media (max-width: 767px) {
+
+    #workspace #app .gm-member-fab {
+
+        width: 54px !important;
+        height: 54px !important;
+
+        right: 16px !important;
+        bottom: calc(
+            116px + env(safe-area-inset-bottom, 0px)
+        ) !important;
+
+        padding: 0 !important;
+        margin: 0 !important;
+
+        border-radius: 50% !important;
+
+        background: #111111 !important;
+
+        font-size: 0 !important;
+        line-height: 0 !important;
+
+        display: block !important;
+
+        box-shadow: 0 5px 16px #00000025;
+    }
+
+    /* Perfectly centred plus icon */
+
+    #workspace #app .gm-member-fab::before,
+    #workspace #app .gm-member-fab::after {
+
+        content: "" !important;
+
+        position: absolute !important;
+
+        top: 50% !important;
+        left: 50% !important;
+
+        transform: translate(-50%, -50%) !important;
+
+        background: #ffffff !important;
+        border-radius: 3px !important;
+
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+
+    #workspace #app .gm-member-fab::before {
+        width: 22px !important;
+        height: 2.5px !important;
+    }
+
+    #workspace #app .gm-member-fab::after {
+        width: 2.5px !important;
+        height: 22px !important;
+    }
+}
+/* =========================================
+   GYM OS — PURE WHITE APPEARANCE FIX
+   ========================================= */
+
+@media (max-width: 767px) {
+
+    html[data-gym-theme="default"],
+    html[data-gym-theme="default"] body,
+    html[data-gym-theme="default"] #workspace,
+    html[data-gym-theme="default"] #workspace main,
+    html[data-gym-theme="default"] #app {
+
+        background: #ffffff !important;
+        background-image: none !important;
+
+    }
+
+    /* Remove old green background effects */
+
+    html[data-gym-theme="default"] body::before,
+    html[data-gym-theme="default"] body::after,
+    html[data-gym-theme="default"] #workspace::before,
+    html[data-gym-theme="default"] #workspace::after,
+    html[data-gym-theme="default"] main::before,
+    html[data-gym-theme="default"] main::after {
+
+        background: none !important;
+        background-image: none !important;
+
+    }
+
+    /* White top navigation */
+
+    html[data-gym-theme="default"] #gymMobileHeader {
+
+        background: #ffffff !important;
+        border-bottom: 1px solid #eeeeee !important;
+
+    }
+
+}
+/* GYM OS — BLACK MODE */
+
+@media (max-width: 767px) {
+
+    html[data-gym-theme="black"] {
+        --black-bg: #080808;
+        --black-card: #171717;
+        --black-border: #303030;
+        --black-text: #f5f5f5;
+        --black-muted: #a1a1a1;
+    }
+
+    /* Background */
+
+    html[data-gym-theme="black"] body:has(#workspace:not([hidden])),
+    html[data-gym-theme="black"] #workspace,
+    html[data-gym-theme="black"] #workspace main,
+    html[data-gym-theme="black"] #workspace #app {
+        background: var(--black-bg) !important;
+        color: var(--black-text) !important;
+        color-scheme: dark;
+    }
+
+    html[data-gym-theme="black"] :is(
+        body, #workspace, main
+    )::before,
+    html[data-gym-theme="black"] :is(
+        body, #workspace, main
+    )::after {
+        background: none !important;
+    }
+
+    /* Dark cards */
+
+    html[data-gym-theme="black"] #workspace #app :is(
+        .gm-card,
+        .gm-record-card,
+        .gm-insight-panel,
+        .gm-chart-card,
+        .gm-chart-panel,
+        .gm-report-panel,
+        .gm-owner-card,
+        .gm-setting-item,
+        .gm-alert-card,
+        .gm-alert-empty,
+        .gm-theme-option,
+        .gm-month,
+        .panel,
+        .card
+    ) {
+        background: linear-gradient(
+            145deg, #202020, #141414
+        ) !important;
+
+        color: var(--black-text) !important;
+        border: 1px solid var(--black-border) !important;
+
+        box-shadow:
+            inset 0 1px 1px #ffffff09,
+            0 5px 15px #00000020 !important;
+    }
+
+    /* Text colours */
+
+    html[data-gym-theme="black"] #workspace #app :is(
+        h1, h2, h3, h4,
+        strong, label,
+        .gm-card-info span,
+        .gm-v2-page,
+        .gm-reports
+    ) {
+        color: var(--black-text) !important;
+    }
+
+    html[data-gym-theme="black"] #workspace #app :is(
+        p, small, em,
+        .gm-subtitle,
+        .gm-empty,
+        .gm-axis
+    ) {
+        color: var(--black-muted) !important;
+    }
+
+    /* Header and bottom navigation */
+
+    html[data-gym-theme="black"] :is(
+        #gymMobileHeader,
+        #gymMobileNav
+    ) {
+        background: rgba(20,20,20,.94) !important;
+        color: #ffffff !important;
+        border-color: #292929 !important;
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+    }
+
+    html[data-gym-theme="black"] .gm-brand strong {
+        color: #ffffff !important;
+    }
+
+    html[data-gym-theme="black"] .gm-brand small {
+        color: #a1a1a1 !important;
+    }
+
+    html[data-gym-theme="black"] :is(
+        .gm-logo,
+        .gm-header-button
+    ) {
+        background: #292929 !important;
+        color: #ffffff !important;
+    }
+
+    html[data-gym-theme="black"] #gymMobileNav button {
+        background: transparent !important;
+        color: #a1a1a1 !important;
+    }
+
+    html[data-gym-theme="black"] #gymMobileNav button.active {
+        background: #303030 !important;
+        color: #ffffff !important;
+    }
+
+    /* Icons */
+
+    html[data-gym-theme="black"] #workspace :is(
+        .gm-icon-box,
+        .gm-avatar,
+        .gm-setting-icon
+    ) {
+        background: #292929 !important;
+        color: #eeeeee !important;
+    }
+
+    /* Search and filters */
+
+    html[data-gym-theme="black"] #workspace :is(
+        .gm-search-box,
+        .gm-filter-button,
+        .gm-tabs button,
+        .gm-period,
+        .gm-alert-view,
+        .ghost
+    ) {
+        background: #1c1c1c !important;
+        color: #dddddd !important;
+        border: 1px solid #303030 !important;
+    }
+
+    html[data-gym-theme="black"] #workspace #app
+    .gm-search-box input {
+        background: transparent !important;
+        color: #ffffff !important;
+    }
+
+    html[data-gym-theme="black"] #workspace
+    input::placeholder {
+        color: #888888 !important;
+    }
+
+    /* Active buttons */
+
+    html[data-gym-theme="black"] #workspace #app :is(
+        .gm-tabs button.active,
+        .gm-black-button,
+        .primary,
+        .gm-member-fab
+    ) {
+        background: #eeeeee !important;
+        color: #111111 !important;
+        border-color: #eeeeee !important;
+    }
+
+    /* Members plus icon */
+
+    html[data-gym-theme="black"] #workspace #app
+    .gm-member-fab::before,
+    html[data-gym-theme="black"] #workspace #app
+    .gm-member-fab::after {
+        background: #111111 !important;
+    }
+
+    /* Overview banner */
+
+    html[data-gym-theme="black"] #workspace #app
+    .gm-overview-banner {
+        background: linear-gradient(
+            135deg, #292929, #141414
+        ) !important;
+
+        border: 1px solid #353535 !important;
+    }
+
+    /* Charts */
+
+    html[data-gym-theme="black"] #workspace :is(
+        .gm-bar,
+        .gm-progress-track > div
+    ) {
+        background: #dddddd !important;
+    }
+
+    html[data-gym-theme="black"] .gm-progress-track {
+        background: #303030 !important;
+    }
+
+    html[data-gym-theme="black"] .gm-plot {
+        background: repeating-linear-gradient(
+            to top,
+            transparent 0,
+            transparent calc(25% - 1px),
+            #292929 calc(25% - 1px),
+            #292929 25%
+        ) !important;
+    }
+
+    html[data-gym-theme="black"] .gm-column small {
+        background: transparent !important;
+    }
+
+    html[data-gym-theme="black"] .gm-chart-value {
+        background: #252525 !important;
+        color: #ffffff !important;
+        border-color: #444444 !important;
+    }
+
+    /* Popup forms */
+
+    html[data-gym-theme="black"] #workspace dialog {
+        background: #181818 !important;
+        color: #ffffff !important;
+        border: 1px solid #333333 !important;
+    }
+
+    html[data-gym-theme="black"] #workspace :is(
+        dialog input,
+        dialog select,
+        dialog textarea,
+        .gm-preserved-panel input
+    ) {
+        background: #242424 !important;
+        color: #ffffff !important;
+        border: 1px solid #383838 !important;
+    }
+
+    /* Status colours */
+
+    html[data-gym-theme="black"] #workspace #app
+    .gm-positive {
+        color: #78df98 !important;
+    }
+
+    html[data-gym-theme="black"] #workspace #app
+    .gm-negative {
+        color: #ff8585 !important;
+    }
+
+    /* Appearance preview */
+
+    .gm-preview-black {
+        background: #080808 !important;
+    }
+
+    .gm-preview-black div {
+        background: #292929 !important;
+        border: 1px solid #444444 !important;
+    }
+
+    html[data-gym-theme="black"] #workspace #app
+    .gm-theme-option.selected {
+        border-color: #eeeeee !important;
+    }
+}
+/* BLACK MODE — VIEW LINKS FIX */
+
+@media (max-width: 767px) {
+
+    html[data-gym-theme="black"] #workspace #app :is(
+        .gm-view-all,
+        .gm-view-reports,
+        .gm-view-link,
+        .gm-text-link,
+        .gm-insight-panel a,
+        .gm-insight-panel button,
+        a[onclick*="Reports"],
+        button[onclick*="Reports"]
+    ) {
+        color: #ffffff !important;
+    }
+
+    html[data-gym-theme="black"] #workspace #app :is(
+        .gm-view-all,
+        .gm-view-reports,
+        .gm-view-link,
+        .gm-text-link
+    ) svg {
+        color: #ffffff !important;
+        stroke: currentColor !important;
+    }
+}
+/* BLACK MODE — REPORTS VIEW ALL FIX */
+
+@media (max-width: 767px) {
+
+    html[data-gym-theme="black"] #workspace #app #gmViewActivity,
+    html[data-gym-theme="black"] #workspace #app #gmViewActivity * {
+        color: #ffffff !important;
+    }
+
+    html[data-gym-theme="black"] #workspace #app #gmViewActivity svg {
+        stroke: #ffffff !important;
+    }
+}
+/* MOBILE — REMOVE VIEW ALL BUTTON */
+
+@media (max-width: 767px) {
+    #gmViewActivity {
+        display: none !important;
+    }
+}
+/* =========================================
+   GYM OS — PREMIUM SILVER GLASS AUTH
+   MOBILE + DESKTOP
+   ========================================= */
+
+#gate.silver-auth-v2:not([hidden]) {
+    display: flex !important;
+    position: relative !important;
+    inset: auto !important;
+
+    width: 100% !important;
+    height: auto !important;
+    min-height: 100dvh !important;
+    max-height: none !important;
+
+    align-items: center !important;
+    justify-content: center !important;
+
+    padding: 24px 16px !important;
+    overflow: visible !important;
+
+    background:
+        #dce1eb
+        url("./silver-bg.png")
+        center / cover no-repeat !important;
+
+    color: #111 !important;
+    font-family: Arial, sans-serif !important;
+}
+
+
+/* REMOVE OLD AUTH CARD */
+
+#gate.silver-auth-v2 .auth-card {
+    width: 100% !important;
+    max-width: 460px !important;
+
+    padding: 0 !important;
+    margin: auto !important;
+
+    background: transparent !important;
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+
+    backdrop-filter: none !important;
+    overflow: visible !important;
+}
+
+
+/* REMOVE OLD FORM DESIGN */
+
+#gate.silver-auth-v2 .auth-card form:not([hidden]) {
+    display: block !important;
+
+    width: 100% !important;
+    max-width: none !important;
+
+    padding: 0 !important;
+    margin: 0 !important;
+
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+}
+
+
+/* HIDE OLD LOGIN SIGNUP TABS */
+
+#gate.silver-auth-v2 .auth-tabs,
+#gate.silver-auth-v2 .auth-security {
+    display: none !important;
+}
+
+
+/* TOP HEADING */
+
+#gate.silver-auth-v2 .silver-hero {
+    text-align: center;
+    margin: 0 0 22px;
+}
+
+#gate.silver-auth-v2 .silver-hero h1 {
+    font-size: clamp(27px, 7vw, 38px) !important;
+    font-weight: 800 !important;
+
+    letter-spacing: -1.2px !important;
+    line-height: 1.15 !important;
+
+    color: #080808 !important;
+    margin: 12px 0 8px !important;
+}
+
+#gate.silver-auth-v2 .silver-hero p {
+    font-size: 15px !important;
+    font-weight: 500 !important;
+
+    color: #303743 !important;
+    margin: 0 !important;
+}
+
+
+/* PREMIUM DUMBBELL */
+
+#gate .silver-dumbbell {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 110px;
+    height: 65px;
+
+    margin: 0 auto 14px;
+
+    transform: rotate(-25deg);
+
+    filter: drop-shadow(
+        5px 10px 6px rgba(0, 0, 0, .22)
+    );
+}
+
+#gate .silver-dumbbell i {
+    display: block;
+
+    width: 29px;
+    height: 60px;
+
+    border-radius: 10px;
+
+    background: linear-gradient(
+        90deg,
+        #101010,
+        #4b4d50,
+        #222326,
+        #080808
+    );
+
+    border: 1px solid #454545;
+
+    box-shadow:
+        4px 0 0 #181818,
+        inset 2px 0 3px #ffffff20;
+
+    flex-shrink: 0;
+}
+
+#gate .silver-dumbbell b {
+    display: block;
+    width: 52px;
+    height: 15px;
+
+    background: linear-gradient(
+        #555,
+        #222,
+        #080808
+    );
+}
+
+
+/* MAIN SILVER GLASS BOX */
+
+#gate.silver-auth-v2 .silver-form-box {
+    display: grid !important;
+    gap: 13px !important;
+
+    width: 100% !important;
+
+    padding: 26px 22px !important;
+
+    background: linear-gradient(
+        145deg,
+        rgba(255, 255, 255, .32),
+        rgba(222, 230, 242, .48)
+    ) !important;
+
+    border: 2px solid rgba(
+        255, 255, 255, .85
+    ) !important;
+
+    border-radius: 30px !important;
+
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+
+    box-shadow:
+        0 22px 40px rgba(52, 70, 95, .22),
+        inset 0 0 14px rgba(255, 255, 255, .5);
+}
+
+
+/* TWO COLUMN INPUT ROW */
+
+#gate.silver-auth-v2 .auth-row {
+    display: grid !important;
+
+    grid-template-columns:
+        repeat(2, minmax(0, 1fr)) !important;
+
+    gap: 10px !important;
+    margin: 0 !important;
+}
+
+
+/* INPUT FIELD WRAPPER */
+
+#gate.silver-auth-v2 .silver-field {
+    position: relative !important;
+
+    display: block !important;
+    width: 100% !important;
+    min-width: 0 !important;
+
+    margin: 0 !important;
+    padding: 0 !important;
+}
+
+
+/* SILVER GLASS INPUTS */
+
+#gate.silver-auth-v2 .silver-field input {
+    width: 100% !important;
+    height: 48px !important;
+
+    margin: 0 !important;
+    padding: 0 17px !important;
+
+    font-size: 15px !important;
+    font-weight: 500 !important;
+
+    color: #16191e !important;
+
+    background: linear-gradient(
+        145deg,
+        rgba(255, 255, 255, .18),
+        rgba(255, 255, 255, .58)
+    ) !important;
+
+    border: 1.5px solid rgba(
+        255, 255, 255, .95
+    ) !important;
+
+    border-radius: 50px !important;
+
+    box-shadow:
+        0 5px 12px rgba(82, 99, 124, .09),
+        inset 0 1px 6px rgba(255, 255, 255, .6)
+        !important;
+
+    outline: none !important;
+}
+
+#gate.silver-auth-v2 .silver-field input::placeholder {
+    color: #505863 !important;
+    font-size: 14px !important;
+    opacity: 1 !important;
+}
+
+#gate.silver-auth-v2 .silver-field input:focus {
+    outline: 2px solid #75869e !important;
+    outline-offset: 1px;
+}
+
+
+/* BLACK PREMIUM BUTTON */
+
+#gate.silver-auth-v2 .auth-submit {
+    width: 100% !important;
+    min-height: 50px !important;
+
+    margin: 15px 0 0 !important;
+    padding: 12px !important;
+
+    border-radius: 50px !important;
+    border: 1px solid #ffffff80 !important;
+
+    background: linear-gradient(
+        180deg,
+        #303030,
+        #080808
+    ) !important;
+
+    color: #fff !important;
+
+    font-size: 16px !important;
+    font-weight: 700 !important;
+
+    box-shadow:
+        0 8px 16px rgba(0, 0, 0, .15),
+        inset 0 1px 2px #ffffff30 !important;
+}
+
+#gate.silver-auth-v2 .auth-submit:active {
+    transform: scale(.98);
+}
+
+
+/* FORGOT PASSWORD */
+
+#gate.silver-auth-v2 .auth-link {
+    justify-self: end !important;
+
+    width: auto !important;
+
+    margin: 0 !important;
+    padding: 2px 0 !important;
+
+    border: none !important;
+    background: transparent !important;
+
+    color: #222 !important;
+    font-size: 13px !important;
+
+    box-shadow: none !important;
+}
+
+
+/* BOTTOM LOGIN / SIGNUP LINK */
+
+#gate.silver-auth-v2 .auth-bottom-text {
+    text-align: center !important;
+
+    font-size: 13px !important;
+    line-height: 1.6 !important;
+
+    color: #414750 !important;
+
+    margin: 8px 0 0 !important;
+}
+
+#gate.silver-auth-v2 .auth-bottom-text button {
+    background: transparent !important;
+    border: none !important;
+
+    padding: 0 !important;
+    margin: 0 0 0 3px !important;
+
+    font-size: inherit !important;
+    font-weight: 750 !important;
+
+    color: #080808 !important;
+    text-decoration: underline !important;
+
+    box-shadow: none !important;
+}
+
+
+/* SECURITY TEXT */
+
+#gate.silver-auth-v2 .silver-security {
+    text-align: center !important;
+
+    font-size: 13px !important;
+    color: #303743 !important;
+
+    margin: 12px 0 4px !important;
+}
+
+
+/* ERROR AND SUCCESS */
+
+#gate #loginError,
+#gate #authSuccess {
+    text-align: center;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+#gate #loginError:empty,
+#gate #authSuccess:empty {
+    display: none !important;
+}
+
+#gate.silver-auth-v2 [hidden] {
+    display: none !important;
+}
+
+
+/* =========================================
+   MOBILE COMPACT FIT
+   ========================================= */
+
+@media (max-width: 767px) {
+
+    #gate.silver-auth-v2:not([hidden]) {
+        padding: 18px 14px !important;
+    }
+
+    #gate.silver-auth-v2 .auth-card {
+        max-width: 420px !important;
+    }
+
+    #gate.silver-auth-v2 .silver-hero {
+        margin-bottom: 18px !important;
+    }
+
+    #gate .silver-dumbbell {
+        transform: rotate(-25deg) scale(.85);
+        margin-bottom: 5px !important;
+    }
+
+    #gate.silver-auth-v2 .silver-hero h1 {
+        font-size: 29px !important;
+        margin-top: 4px !important;
+    }
+
+    #gate.silver-auth-v2 .silver-hero p {
+        font-size: 14px !important;
+    }
+
+    #gate.silver-auth-v2 .silver-form-box {
+        padding: 22px 16px !important;
+        gap: 11px !important;
+        border-radius: 28px !important;
+    }
+
+    #gate.silver-auth-v2 .silver-field input {
+        height: 46px !important;
+        font-size: 16px !important;
+        padding: 0 14px !important;
+    }
+
+    #gate.silver-auth-v2 .silver-field input::placeholder {
+        font-size: 13px !important;
+    }
+
+    #gate.silver-auth-v2 .auth-submit {
+        min-height: 48px !important;
+        margin-top: 10px !important;
+    }
+
+    #gate.silver-auth-v2 .auth-bottom-text {
+        font-size: 12px !important;
+    }
+
+}
+/* ======================================
+   LOGIN — PREMIUM SILVER BORDER POLISH
+   ====================================== */
+
+#gate.silver-auth-v2 #login .silver-form-box {
+    padding: 30px 22px !important;
+    gap: 16px !important;
+
+    border: 2px solid rgba(255,255,255,.95) !important;
+    border-radius: 32px !important;
+
+    background: linear-gradient(
+        145deg,
+        rgba(255,255,255,.35),
+        rgba(193,204,222,.25),
+        rgba(255,255,255,.45)
+    ) !important;
+
+    backdrop-filter: blur(22px) !important;
+    -webkit-backdrop-filter: blur(22px) !important;
+
+    box-shadow:
+        0 20px 40px rgba(65,80,105,.22),
+        0 0 5px rgba(255,255,255,.9),
+        inset 0 0 12px rgba(255,255,255,.65)
+        !important;
+}
+
+
+/* TRANSPARENT INPUT BORDER */
+
+#gate.silver-auth-v2 #login .silver-field input {
+    height: 52px !important;
+
+    background: linear-gradient(
+        145deg,
+        rgba(255,255,255,.15),
+        rgba(255,255,255,.38)
+    ) !important;
+
+    border: 1.5px solid rgba(255,255,255,.95)
+        !important;
+
+    border-radius: 50px !important;
+
+    box-shadow:
+        inset 0 1px 5px rgba(255,255,255,.65),
+        0 7px 15px rgba(70,85,110,.10)
+        !important;
+
+    padding-left: 20px !important;
+}
+
+
+/* PREMIUM BLACK LOGIN BUTTON */
+
+#gate.silver-auth-v2 #login .auth-submit {
+    min-height: 54px !important;
+
+    border: 1.5px solid rgba(255,255,255,.9)
+        !important;
+
+    background: linear-gradient(
+        160deg,
+        #353535,
+        #161616,
+        #050505
+    ) !important;
+
+    box-shadow:
+        0 8px 18px rgba(0,0,0,.18),
+        0 0 4px rgba(255,255,255,.8),
+        inset 0 1px 3px rgba(255,255,255,.25)
+        !important;
+}
+
+
+/* SECURITY TEXT WITH SIDE BORDER LINES */
+
+#gate.silver-auth-v2 #login .silver-security {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+
+    gap: 12px !important;
+    margin: 14px 0 8px !important;
+
+    white-space: nowrap;
+}
+
+#gate.silver-auth-v2 #login .silver-security::before,
+#gate.silver-auth-v2 #login .silver-security::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+
+    background: rgba(80,95,115,.22);
+}
+
+
+/* MOBILE FIT */
+
+@media (max-width: 767px) {
+
+    #gate.silver-auth-v2 #login .silver-form-box {
+        padding: 28px 18px !important;
+        gap: 16px !important;
+        border-radius: 28px !important;
+    }
+
+    #gate.silver-auth-v2 #login .silver-hero h1 {
+        font-size: 36px !important;
+    }
+
+    #gate.silver-auth-v2 #login .silver-field input {
+        height: 50px !important;
+    }
+
+}
+/* LOGIN GLASS CARD — TOP BORDER FIX */
+
+@media (max-width: 767px) {
+
+    #gate.silver-auth-v2 #login .silver-form-box {
+        margin-top: -35px !important;
+        padding-top: 63px !important;
+    }
+
+}
+/* LOGIN HEADING POSITION FIX */
+
+#gate:has(#login:not([hidden])) h1,
+#gate:has(#login:not([hidden])) h1 + p {
+    position: relative !important;
+    top: -40px !important;
+    z-index: 5 !important;
+}
+/* LOGIN DUMBBELL LOGO POSITION FIX */
+
+#gate:has(#login:not([hidden])) img {
+    position: relative !important;
+    top: -40px !important;
+}
+/* LOGIN DUMBBELL LOGO FIX */
+
+@media (max-width: 767px) {
+
+    #gate #login .silver-dumbbell {
+        position: relative !important;
+        top: -50px !important;
+        transform: rotate(-25deg) scale(.85) !important;
+    }
+
+}
+/* =====================================
+   MOBILE OWNER NAME STYLING
+===================================== */
+
+@media (max-width: 767px) {
+
+    #gymMobileHeader .gm-brand {
+        display: flex !important;
+        flex-direction: column;
+        justify-content: center;
+        min-width: 0;
+    }
+
+    #gmOwnerFirstName {
+        font-size: 23px !important;
+        font-weight: 800 !important;
+        letter-spacing: -0.8px;
+        line-height: 1.2;
+        color: #111111 !important;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    html[data-gym-theme="black"] #gmOwnerFirstName {
+        color: #ffffff !important;
+    }
+
+}
+/* =====================================
+   PREMIUM 3D METALLIC GYM LOGO
+===================================== */
+
+@media (max-width: 767px) {
+
+    #gymMobileHeader .gm-metal-logo {
+
+        position: relative;
+        width: 48px !important;
+        height: 48px !important;
+        flex-shrink: 0;
+
+        display: grid;
+        place-items: center;
+
+        border-radius: 16px !important;
+        border: 1px solid #ffffff !important;
+
+        background: linear-gradient(
+            145deg,
+            #ffffff 0%,
+            #e7eaf0 25%,
+            #b6bdc8 55%,
+            #f8f9fc 78%,
+            #9ca5b3 100%
+        ) !important;
+
+        box-shadow:
+            0 5px 10px #424b6535,
+            0 0 14px #ffffff90,
+            inset 0 2px 3px #ffffff,
+            inset 0 -3px 5px #626b7835 !important;
+
+        overflow: hidden;
+        isolation: isolate;
+    }
+
+    #gymMobileHeader .gm-metal-logo svg {
+
+        width: 36px !important;
+        height: 36px !important;
+
+        filter:
+            drop-shadow(0 3px 2px #30384665)
+            drop-shadow(0 -1px 1px #ffffff);
+
+        position: relative;
+        z-index: 2;
+    }
+
+    .gm-metal-logo::before {
+
+        content: "";
+        position: absolute;
+        inset: 3px;
+
+        border-radius: 13px;
+        border-top: 2px solid #ffffffb0;
+        border-left: 1px solid #ffffff90;
+
+        pointer-events: none;
+    }
+
+    .gm-logo-shine {
+
+        position: absolute;
+        top: -50%;
+        left: -100%;
+
+        width: 35%;
+        height: 200%;
+
+        background: linear-gradient(
+            90deg,
+            transparent,
+            #ffffffb0,
+            transparent
+        );
+
+        transform: rotate(30deg);
+
+        animation: gmMetalShine 5s ease-in-out infinite;
+
+        pointer-events: none;
+        z-index: 3;
+    }
+
+    @keyframes gmMetalShine {
+
+        0%, 65% {
+            left: -100%;
+        }
+
+        90%, 100% {
+            left: 160%;
+        }
+
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+
+        .gm-logo-shine {
+            animation: none;
+            display: none;
+        }
+
+    }
+
+}
+/* MOBILE AUTH LOGO POSITION */
+
+@media (max-width: 767px) {
+
+    html body #gate.silver-auth-v2 .silver-dumbbell {
+        translate: 0 -19px !important;
+    }
+
+}
+/* HIDE MOBILE LOGIN & SIGNUP LOGO */
+
+@media (max-width: 767px) {
+
+    html body #gate.silver-auth-v2 .silver-dumbbell {
+        display: none !important;
+    }
+
+}
