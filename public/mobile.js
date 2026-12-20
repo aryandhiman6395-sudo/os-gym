@@ -228,7 +228,21 @@
         );
 
         const revenue = revenueFor(selected);
+        const selectedPayments = paid.filter(p =>
+    p.date?.startsWith(selected)
+);
 
+const cashReceived = sum(
+    selectedPayments.filter(p =>
+        String(p.method || "").trim().toLowerCase() === "cash"
+    )
+);
+
+const upiReceived = sum(
+    selectedPayments.filter(p =>
+        String(p.method || "").trim().toLowerCase() === "upi"
+    )
+);
         // Earliest available membership cycle.
         const firstJoin = m => [
             m.start,
@@ -363,35 +377,37 @@
 
                 </div>
 
-                <div class="gm-stats">
+               <div class="gm-stats">
 
-                    ${statCard(
-                        "coins", "Total Revenue",
-                        money(revenue),
-                        revenueGrowth.text,
-                        revenueGrowth.cls
-                    )}
+    ${statCard(
+        "coins", "Total Revenue",
+        money(revenue),
+        revenueGrowth.text,
+        revenueGrowth.cls
+    )}
 
-                    ${statCard(
-                        "users", "Total Members",
-                        db.members.length,
-                        "+" + newMembers + " in selected month",
-                        newMembers ? "gm-positive" : ""
-                    )}
+    ${statCard(
+        "wallet", "Cash Received",
+        money(cashReceived),
+        "Cash payments",
+        "gm-positive"
+    )}
 
-                    ${statCard(
-                        "addUser", "New Members",
-                        newMembers,
-                        memberGrowth.text,
-                        memberGrowth.cls
-                    )}
+    ${statCard(
+        "rupee", "UPI Received",
+        money(upiReceived),
+        "UPI payments",
+        "gm-positive"
+    )}
 
-                    ${statCard(
-                        "clock", "Expiring Soon",
-                        expiring, "Within 2 days"
-                    )}
+    ${statCard(
+        "clock", "Fees Pending",
+        money(pending),
+        "Total unpaid fees",
+        pending > 0 ? "gm-negative" : ""
+    )}
 
-                </div>
+</div>
 
                 <div class="gm-chart-card">
 
@@ -740,6 +756,48 @@
 
     function mobileOverview() {
 
+        // FINANCIAL OVERVIEW CALCULATIONS
+
+const financeMonth = date().slice(0, 7);
+
+const financePaid = db.payments.filter(p =>
+    paymentPaid(p) &&
+    String(p.date || p.paidAt || "")
+        .startsWith(financeMonth)
+);
+
+const financeSum = records =>
+    records.reduce((total, p) =>
+        total + Number(p.amount || 0), 0
+    );
+
+const financeRevenue = financeSum(financePaid);
+
+const financeCash = financeSum(
+    financePaid.filter(p =>
+        String(p.method || "").trim().toLowerCase() === "cash"
+    )
+);
+
+const financeUPI = financeSum(
+    financePaid.filter(p =>
+        String(p.method || "").trim().toLowerCase() === "upi"
+    )
+);
+
+const financeUnpaid = db.payments.filter(p =>
+    !paymentPaid(p)
+);
+
+const financePending = financeUnpaid.reduce(
+    (total, p) => total + Number(p.dueAmount || 0),
+    0
+);
+
+const financeUnpaidCount = new Set(
+    financeUnpaid.map(p => p.memberId)
+).size;
+
         const hour = new Date().getHours();
 
         const greeting = hour < 12
@@ -857,82 +915,257 @@
 
                 </div>
 
-                <section class="gm-insight-panel">
+               <!-- NEW FINANCIAL OVERVIEW -->
 
-                    <div class="gm-section-head">
+<section class="gm-finance-overview">
 
-                        <h2>
-                            ${svg("wallet")}
-                            Payment Insights
-                        </h2>
+    <div class="gm-finance-heading">
+        <h2>Financial Overview</h2>
+        <span>This Month</span>
+    </div>
 
-                        <button class="gm-period"
-                            onclick="go('Reports')">
-                            This Month
-                        </button>
+    <div class="gm-revenue-card">
 
-                    </div>
+        <div class="gm-revenue-top">
 
-                    <div class="gm-finance-grid">
+            <span>Total Revenue Collected</span>
 
-                        <div>
-                            <small>Revenue</small>
-                            <strong>${money(revenue)}</strong>
-                            <em>${growth(
-                                revenue, oldRevenue
-                            )}</em>
-                        </div>
+            ${svg("wallet")}
 
-                        <div>
-                            <small>Expenses</small>
-                            <strong>${money(expenses)}</strong>
-                            <em>${growth(
-                                expenses, oldExpenses
-                            )}</em>
-                        </div>
+        </div>
 
-                        <div>
-                            <small>Net Cash Flow</small>
-                            <strong>${
-                                money(revenue - expenses)
-                            }</strong>
-                            <em>Revenue − expenses</em>
-                        </div>
+        <strong class="gm-revenue-value">
+            ${money(financeRevenue)}
+        </strong>
 
-                    </div>
+        <div class="gm-revenue-success">
+            ${svg("check")}
+            ${financePaid.length} payments received
+        </div>
 
-                </section>
+        <div class="gm-revenue-breakdown">
 
-                <section class="gm-insight-panel">
+            <div>
+                <small>Cash Received</small>
+                <strong>${money(financeCash)}</strong>
+            </div>
 
-                    <div class="gm-section-head">
+            <div>
+                <small>UPI Received</small>
+                <strong>${money(financeUPI)}</strong>
+            </div>
 
-                        <h2>
-                            ${svg("chart")}
-                            Member Insights
-                        </h2>
+        </div>
 
-                        <button class="gm-link"
-                            onclick="go('Reports')">
-                            View Reports →
-                        </button>
+    </div>
 
-                    </div>
+    <button type="button"
+        class="gm-pending-card"
+        id="gmOpenPendingFees">
 
-                    <div class="gm-progress-row">
+        <div class="gm-pending-main">
 
-                        <div class="gm-progress-track">
-                            <div style="width:${percent}%"></div>
-                        </div>
+            <div class="gm-pending-icon">
+                ${svg("wallet")}
+            </div>
 
-                        <span>${percent}% Active</span>
+            <div class="gm-pending-info">
 
-                    </div>
+                <small>Pending Fees</small>
 
-                </section>
+                <strong>
+                    ${money(financePending)}
+                </strong>
+
+            </div>
+
+            ${svg("arrow")}
+
+        </div>
+
+        <div class="gm-pending-footer">
+
+            <span>
+                ${financeUnpaidCount} unpaid members
+            </span>
+
+            <b>View Members →</b>
+
+        </div>
+
+    </button>
+
+</section>
 
             </div>
         `;
+        // PENDING FEES POPUP
+
+$("#gmOpenPendingFees").onclick = () => {
+
+    const oldPopup = document.getElementById(
+        "gmPendingFeesPopup"
+    );
+
+    if (oldPopup) oldPopup.remove();
+
+    const popup = document.createElement("dialog");
+
+    popup.id = "gmPendingFeesPopup";
+    popup.className = "gm-finance-popup";
+
+    popup.innerHTML = `
+
+        <div class="gm-finance-popup-head">
+
+            <h2>Pending Payments</h2>
+
+            <button type="button"
+                id="gmClosePendingFees"
+                aria-label="Close pending payments">
+                ×
+            </button>
+
+        </div>
+
+        <div class="gm-outstanding-summary">
+
+            <small>Total Outstanding</small>
+
+            <strong>${money(financePending)}</strong>
+
+            <span>
+                ${financeUnpaidCount} unpaid members
+            </span>
+
+        </div>
+
+        <div class="gm-unpaid-list">
+
+            ${financeUnpaid.length
+                ? financeUnpaid.map(p => {
+
+                    const m = member(p.memberId);
+
+                    return `
+
+                        <button type="button"
+                            class="gm-unpaid-row"
+                            data-due-id="${esc(p.id)}">
+
+                            <div class="gm-unpaid-avatar">
+
+                                ${esc(initials(
+                                    m?.name || "Member"
+                                ))}
+
+                            </div>
+
+                            <div class="gm-unpaid-info">
+
+                                <strong>
+                                    ${esc(m?.name || "Member")}
+                                </strong>
+
+                                <small>
+                                    ${esc(m?.phone || "")}
+                                </small>
+
+                                <small>
+                                    Expiry:
+                                    ${formattedDate(
+                                        p.cycleEnd || m?.end
+                                    )}
+                                </small>
+
+                            </div>
+
+                            <div class="gm-unpaid-amount">
+
+                                <strong>
+                                    ${money(p.dueAmount)}
+                                </strong>
+
+                                <span>Unpaid</span>
+
+                            </div>
+
+                            ${svg("arrow")}
+
+                        </button>
+
+                    `;
+
+                }).join("")
+
+                : `
+
+                    <div class="gm-finance-empty">
+
+                        ${svg("check")}
+
+                        <h3>All payments collected!</h3>
+
+                        <p>No pending fees right now.</p>
+
+                    </div>
+
+                `
+            }
+
+        </div>
+
+    `;
+
+    document.body.appendChild(popup);
+
+    popup.querySelector(
+        "#gmClosePendingFees"
+    ).onclick = () => popup.close();
+
+    // CLOSE WHEN CLICKING OUTSIDE
+
+    popup.addEventListener("click", event => {
+
+        if (event.target !== popup) return;
+
+        const rect = popup.getBoundingClientRect();
+
+        if (
+            event.clientX < rect.left ||
+            event.clientX > rect.right ||
+            event.clientY < rect.top ||
+            event.clientY > rect.bottom
+        ) {
+            popup.close();
+        }
+
+    });
+
+    // OPEN EXISTING PAYMENT DETAILS
+
+    popup.querySelectorAll("[data-due-id]")
+        .forEach(button => {
+
+            button.onclick = () => {
+
+                const paymentId = button.dataset.dueId;
+
+                popup.close();
+
+                openPaymentDetails(paymentId);
+
+            };
+
+        });
+
+    popup.addEventListener("close", () => {
+        popup.remove();
+    }, { once: true });
+
+    popup.showModal();
+
+};
     }
 
     /* =====================================
@@ -941,203 +1174,278 @@
 
     function mobileMembers() {
 
-        const filters = [
-            "All", "Active", "Expiring",
-            "Expired", "Frozen"
-        ];
+    const filters = [
+    "All", "Active", "Inactive"
+];
 
-        $("#app").innerHTML = `
+if (!filters.includes(filter)) {
+    filter = "All";
+}
 
-            <div class="gym-mobile-only gm-v2-page">
+function memberState(m) {
 
-                <div class="gm-page-heading">
+    if (status(m) === "Expired") {
+        return "Inactive";
+    }
 
-                    <div>
-                        <h1 class="gm-title">Members</h1>
-                        <p class="gm-subtitle">
-                            Manage your gym members
-                        </p>
-                    </div>
+    if (status(m) === "Frozen") {
+        return "Inactive";
+    }
 
-                    <button class="gm-black-button gm-member-fab"
-                        onclick="editMember()">
-                        + Add Member
-                    </button>
+    return "Active";
+}
 
+    // AUTOMATIC COUNTING
+
+    const total = db.members.length;
+
+const active = db.members.filter(m =>
+    memberState(m) === "Active"
+).length;
+
+const inactive = db.members.filter(m =>
+    memberState(m) === "Inactive"
+).length;
+
+    $("#app").innerHTML = `
+
+        <div class="gym-mobile-only gm-v2-page gm-members-page">
+
+            <div class="gm-page-heading">
+
+                <div>
+                    <h1 class="gm-title">Members</h1>
+                    <p class="gm-subtitle">
+                        Manage your gym members
+                    </p>
                 </div>
 
-                <div class="gm-search-row">
-
-                    <div class="gm-search-box">
-
-                        ${svg("search")}
-
-                        <input id="gmMemberSearch"
-                            placeholder="Search name, phone or ID"
-                            value="${esc(query)}"
-                            autocomplete="off">
-
-                    </div>
-
-                    <button class="gm-filter-button"
-                        id="gmMemberFilter"
-                        aria-label="Filter members">
-
-                        ${svg("filter")}
-
-                    </button>
-
-                </div>
-
-                <div class="gm-tabs">
-
-                    ${filters.map(f => {
-
-                        const count = f === "All"
-                            ? db.members.length
-                            : db.members.filter(m =>
-                                status(m) === f
-                            ).length;
-
-                        return `
-                            <button data-member-filter="${f}"
-                                class="${filter === f
-                                    ? "active" : ""}">
-                                ${f} (${count})
-                            </button>
-                        `;
-
-                    }).join("")}
-
-                </div>
-
-                <div id="gmMemberList"
-                    class="gm-record-list"></div>
+                <button class="gm-black-button gm-member-fab"
+                    onclick="editMember()">
+                    + Add Member
+                </button>
 
             </div>
-        `;
 
-        function updateList() {
+            <!-- MEMBERS COUNTING -->
 
-            const search = query.toLowerCase().trim();
+           <div class="gm-stats">
 
-            const records = db.members.filter(m =>
+    ${metric(
+        "users",
+        "Total Members",
+        total,
+        "Registered members",
+        "purple"
+    )}
 
-                `${m.name} ${m.phone} ${m.id}`
-                    .toLowerCase().includes(search)
+    ${metric(
+        "check",
+        "Active Members",
+        active,
+        "Valid memberships",
+        "green"
+    )}
 
-                && (filter === "All" ||
-                    status(m) === filter)
+    ${metric(
+        "expired",
+        "Inactive Members",
+        inactive,
+        "Days Expired and Unpaid",
+        "red"
+    )}
 
-            );
+</div>
 
-            $("#gmMemberList").innerHTML = records.length
-                ? records.map(m => {
+            <!-- SEARCH -->
 
-                    const p = currentPayment(m);
+            <div class="gm-search-row">
 
-                    const state = status(m);
+                <div class="gm-search-box">
 
-                    const paymentLabel = !p
-                        ? "Not linked"
-                        : paymentPaid(p)
-                            ? "✓ Paid"
-                            : "Due " + money(p.dueAmount);
+                    ${svg("search")}
 
-                    const paymentTone = !p
-                        ? "neutral"
-                        : paymentPaid(p)
-                            ? "green" : "red";
+                    <input id="gmMemberSearch"
+                        placeholder="Search name, phone or ID"
+                        value="${esc(query)}"
+                        autocomplete="off">
+
+                </div>
+
+                <button class="gm-filter-button"
+                    id="gmMemberFilter"
+                    aria-label="Filter members">
+
+                    ${svg("filter")}
+
+                </button>
+
+            </div>
+
+            <!-- FILTERS -->
+
+            <div class="gm-tabs">
+
+                ${filters.map(f => {
+
+                    const count = f === "All"
+                        ? total
+                        : db.members.filter(m =>
+                            memberState(m) === f
+                        ).length;
 
                     return `
-                        <button class="gm-record-card"
-                            data-member-id="${esc(m.id)}">
-
-                            <div class="gm-avatar
-                                gm-tone-purple">
-                                ${esc(initials(m.name))}
-                            </div>
-
-                            <div class="gm-record-info">
-
-                                <strong>${esc(m.name)}</strong>
-
-                                <small>
-                                    ${svg("phone")}
-                                    +91 ${esc(m.phone)}
-                                </small>
-
-                                <small>
-                                    ID: ${esc(
-                                        m.id.slice(-8).toUpperCase()
-                                    )}
-                                </small>
-
-                            </div>
-
-                            <div class="gm-record-right">
-
-                                <span class="gm-status
-                                    gm-status-${state.toLowerCase()}">
-                                    ● ${state}
-                                </span>
-
-                                <span class="gm-status
-                                    gm-tone-${paymentTone}">
-                                    ${esc(paymentLabel)}
-                                </span>
-
-                            </div>
-
-                            ${svg("arrow")}
-
+                        <button data-member-filter="${f}"
+                            class="${filter === f
+                                ? "active" : ""}">
+                            ${f} (${count})
                         </button>
                     `;
 
-                }).join("")
-                : '<div class="gm-empty">No members found.</div>';
+                }).join("")}
 
-            $("#gmMemberList")
-                .querySelectorAll("[data-member-id]")
-                .forEach(button => {
+            </div>
 
-                    button.onclick = () => {
-                        openMemberDetails(
-                            button.dataset.memberId
-                        );
-                    };
-                });
-        }
+            <div id="gmMemberList"
+                class="gm-record-list">
+            </div>
 
-        $("#gmMemberSearch").oninput = event => {
+        </div>
+    `;
 
-            query = event.target.value;
+    function updateList() {
 
-            updateList();
-        };
+        const search = query.toLowerCase().trim();
 
-        document.querySelectorAll("[data-member-filter]")
+        const records = db.members.filter(m =>
+
+            `${m.name} ${m.phone} ${m.id}`
+                .toLowerCase().includes(search)
+
+            && (
+                filter === "All" ||
+                memberState(m) === filter
+            )
+        );
+
+        $("#gmMemberList").innerHTML = records.length
+
+            ? records.map(m => {
+
+                const state = memberState(m);
+
+                return `
+
+                    <button class="gm-record-card"
+                        data-member-id="${esc(m.id)}">
+
+                        <div class="gm-avatar gm-tone-purple">
+
+                            ${esc(initials(m.name))}
+
+                        </div>
+
+                        <div class="gm-record-info">
+
+                            <strong>${esc(m.name)}</strong>
+
+                            <small>
+                                ${svg("phone")}
+                                +91 ${esc(m.phone)}
+                            </small>
+
+                            <small>
+                                ID: ${esc(
+                                    m.id.slice(-8).toUpperCase()
+                                )}
+                            </small>
+
+                        </div>
+
+                        <div class="gm-record-right">
+
+                            <span class="gm-status
+                                gm-membership-badge
+                                gm-membership-${state.toLowerCase()}">
+
+                                ${state}
+
+                            </span>
+
+                        </div>
+
+                        ${svg("arrow")}
+
+                    </button>
+
+                `;
+
+            }).join("")
+
+            : '<div class="gm-empty">No members found.</div>';
+
+        $("#gmMemberList")
+            .querySelectorAll("[data-member-id]")
             .forEach(button => {
 
                 button.onclick = () => {
 
-                    filter = button.dataset.memberFilter;
+                    openMemberDetails(
+                        button.dataset.memberId
+                    );
 
-                    mobileMembers();
                 };
+
             });
 
-        $("#gmMemberFilter").onclick = () => {
+    }
 
-            const index = filters.indexOf(filter);
+    // SEARCH FUNCTIONALITY
 
-            filter = filters[(index + 1) % filters.length];
+    $("#gmMemberSearch").oninput = event => {
 
-            mobileMembers();
-        };
+        query = event.target.value;
 
         updateList();
-    }
+
+    };
+
+    // FILTER BUTTONS
+
+    document.querySelectorAll("[data-member-filter]")
+        .forEach(button => {
+
+            button.onclick = () => {
+
+                filter = button.dataset.memberFilter;
+
+                query = "";
+
+                mobileMembers();
+
+            };
+
+        });
+
+    // FILTER ICON
+
+    $("#gmMemberFilter").onclick = () => {
+
+        const index = filters.indexOf(filter);
+
+        filter = filters[
+            (index + 1) % filters.length
+        ];
+
+        query = "";
+
+        mobileMembers();
+
+    };
+
+    updateList();
+
+}
     function detailIcon(name) {
 
     const paths = {
@@ -1542,37 +1850,23 @@ function openMemberDetails(memberId) {
 
                 <div class="gm-stats">
 
-                    ${metric(
-                        "wallet", "Total Revenue",
-                        money(sum(paid)),
-                        growth(monthly, previous),
-                        "green"
-                    )}
+    ${metric(
+        "check", "Paid Members",
+        paidMembers,
+        "Recorded payments",
+        "green"
+    )}
 
-                    ${metric(
-                        "wallet", "Total Due",
-                        money(totalDue),
-                        `<span class="gm-negative">
-                            ${dueMembers} members
-                        </span>`,
-                        "red"
-                    )}
+    ${metric(
+        "wallet", "Unpaid Members",
+        dueMembers,
+        `<span class="gm-negative">
+            ${money(totalDue)} pending
+        </span>`,
+        "red"
+    )}
 
-                    ${metric(
-                        "check", "Paid Members",
-                        paidMembers,
-                        "Recorded payments",
-                        "green"
-                    )}
-
-                    ${metric(
-                        "calendar", "This Month",
-                        money(monthly),
-                        "Collected",
-                        "purple"
-                    )}
-
-                </div>
+</div>
 
                 <div class="gm-tabs gm-payment-tabs">
 
@@ -2143,25 +2437,7 @@ function openMemberDetails(memberId) {
                     Stay updated with your gym.
                 </p>
 
-                <div class="gm-stats">
-
-                    ${notificationCard(
-                        "clock",
-                        "Expiring Soon",
-                        expiring.length,
-                        "Within 2 days",
-                        "orange"
-                    )}
-
-                    ${notificationCard(
-                        "expired",
-                        "Expired Members",
-                        expired.length,
-                        "Needs renewal",
-                        "red"
-                    )}
-
-                </div>
+            
 
                 <div class="gm-tabs gm-alert-tabs">
 
@@ -3969,5 +4245,95 @@ moving = true;
     });
 
     splitMobileHeader();
+
+})();
+/* =====================================
+   SMOOTH BOTTOM NAVIGATION INDICATOR
+   ===================================== */
+
+(function () {
+
+    let currentNav = null;
+    let navObserver = null;
+
+    function updateNavIndicator() {
+
+        const nav = document.getElementById(
+            "gymMobileNav"
+        );
+
+        if (!nav) return;
+
+        const buttons = Array.from(
+            nav.querySelectorAll("button")
+        );
+
+        const activeIndex = buttons.findIndex(
+            button => button.classList.contains("active")
+        );
+
+        nav.style.setProperty(
+            "--gn-visible",
+            activeIndex >= 0 ? "1" : "0"
+        );
+
+        if (activeIndex >= 0) {
+
+            nav.style.setProperty(
+                "--gn-index",
+                String(activeIndex)
+            );
+
+        }
+
+    }
+
+    function connectNavigation() {
+
+        const nav = document.getElementById(
+            "gymMobileNav"
+        );
+
+        if (nav === currentNav) return;
+
+        if (navObserver) {
+
+            navObserver.disconnect();
+
+        }
+
+        currentNav = nav;
+
+        if (!nav) return;
+
+        updateNavIndicator();
+
+        navObserver = new MutationObserver(
+            updateNavIndicator
+        );
+
+        navObserver.observe(nav, {
+
+            subtree: true,
+            childList: true,
+            attributes: true,
+            attributeFilter: ["class"]
+
+        });
+
+    }
+
+    connectNavigation();
+
+    const observer = new MutationObserver(
+        connectNavigation
+    );
+
+    observer.observe(document.body, {
+
+        childList: true,
+        subtree: true
+
+    });
 
 })();

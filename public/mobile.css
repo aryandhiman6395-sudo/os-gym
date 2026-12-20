@@ -6499,3 +6499,912 @@
     }
 
 }
+/* =====================================
+   MOBILE MEMBERSHIP STATUS
+   ===================================== */
+
+@media (max-width: 767px) {
+
+    #app .gm-members-page .gm-stats {
+        display: grid !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 10px !important;
+        margin-bottom: 18px !important;
+    }
+
+    #app .gm-members-page .gm-membership-badge {
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        padding: 5px 9px !important;
+        border-radius: 30px !important;
+        font-size: 10px !important;
+        font-weight: 700 !important;
+        white-space: nowrap !important;
+    }
+
+    /* ACTIVE */
+
+    #app .gm-membership-active {
+        background: #dcfce7 !important;
+        color: #166534 !important;
+    }
+
+    /* EXPIRING */
+
+    #app .gm-membership-expiring {
+        background: #fff0d3 !important;
+        color: #a16207 !important;
+    }
+
+    /* EXPIRED */
+
+    #app .gm-membership-expired {
+        background: #fee2e2 !important;
+        color: #b91c1c !important;
+    }
+
+    /* PAYMENT PENDING */
+
+    #app .gm-membership-pending {
+        background: #e0e7ff !important;
+        color: #4338ca !important;
+    }
+
+    /* FROZEN */
+
+    #app .gm-membership-frozen {
+        background: #e0f2fe !important;
+        color: #0369a1 !important;
+    }
+
+}
+/* MEMBERS STATUS BADGE VISIBILITY FIX */
+
+@media (max-width: 767px) {
+
+    html body #workspace #app
+    .gm-members-page .gm-record-right {
+
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+
+    }
+
+    html body #workspace #app
+    .gm-members-page .gm-record-right
+    .gm-membership-badge {
+
+        display: inline-flex !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+        width: auto !important;
+        height: auto !important;
+        max-width: none !important;
+        font-size: 10px !important;
+        font-weight: 700 !important;
+        padding: 5px 9px !important;
+
+    }
+
+}
+@media (max-width: 767px) {
+
+    #app .gm-members-page .gm-stats > :first-child {
+        grid-column: 1 / -1 !important;
+    }
+
+    #app .gm-membership-inactive {
+        background: #fee2e2 !important;
+        color: #b91c1c !important;
+    }
+
+    #app .gm-members-page .gm-tabs > button {
+        flex: 1 !important;
+    }
+
+}
+/* MEMBERS CARD SUBTITLE CENTER FIX */
+
+@media (max-width: 767px) {
+
+    html body #workspace #app
+    .gm-members-page .gm-stats
+    > .gm-v2-card:nth-child(n+2) {
+
+        position: relative !important;
+        padding-bottom: 28px !important;
+
+    }
+
+    html body #workspace #app
+    .gm-members-page .gm-stats
+    > .gm-v2-card:nth-child(n+2)
+    .gm-card-info {
+
+        position: static !important;
+
+    }
+
+    html body #workspace #app
+    .gm-members-page .gm-stats
+    > .gm-v2-card:nth-child(n+2)
+    .gm-card-info small {
+
+        position: absolute !important;
+        bottom: 10px !important;
+        left: 0 !important;
+        right: 0 !important;
+        width: 100% !important;
+        margin: 0 !important;
+        text-align: center !important;
+
+    }
+
+}
+/* REPORTS FINANCIAL SUMMARY REMOVE */
+
+@media (max-width: 767px) {
+
+    html body #workspace #app
+    .gm-reports .gm-activity ~ * {
+
+        display: none !important;
+
+    }
+
+    html body #workspace #app
+    .gm-reports .gm-activity {
+
+        margin-bottom: 0 !important;
+        padding-bottom: 0 !important;
+
+    }
+
+    html body #workspace #app
+    .gm-reports {
+
+        min-height: 0 !important;
+        padding-bottom: 100px !important;
+
+    }
+
+}
+/* NOTIFICATIONS TOP SPACING FIX */
+
+@media (max-width: 767px) {
+
+    html body #workspace #app .gm-alert-tabs {
+        margin-top: 0 !important;
+        padding-top: 0 !important;
+        margin-bottom: 16px !important;
+    }
+
+    html body #workspace #app .gm-alert-heading {
+        margin-top: 0 !important;
+        margin-bottom: 12px !important;
+    }
+
+}
+/* =========================================
+   GYM OS — FINANCIAL OVERVIEW
+   ========================================= */
+
+@media (max-width: 767px) {
+
+    /* CLASSIC WHITE */
+
+    html {
+        --gf-card: #ffffff;
+        --gf-revenue: #171717;
+        --gf-revenue-text: #ffffff;
+        --gf-revenue-muted: #c5c5c5;
+        --gf-text: #171717;
+        --gf-muted: #777777;
+        --gf-border: #e5e5e5;
+        --gf-line: rgba(255,255,255,.18);
+        --gf-success: #a7e8b7;
+        --gf-danger: #b91c1c;
+        --gf-danger-bg: #fee2e2;
+        --gf-popup: #ffffff;
+        --gf-inner: #f4f4f5;
+    }
+
+    /* SILVER GLASS */
+
+    html[data-gym-theme="silver"] {
+        --gf-card: linear-gradient(
+            145deg,
+            rgba(255,255,255,.75),
+            rgba(195,203,215,.55)
+        );
+
+        --gf-revenue: linear-gradient(
+            145deg,
+            #77818e,
+            #3d4652
+        );
+
+        --gf-revenue-text: #ffffff;
+        --gf-revenue-muted: #e1e5eb;
+        --gf-text: #171717;
+        --gf-muted: #62666e;
+        --gf-border: rgba(255,255,255,.9);
+        --gf-line: rgba(255,255,255,.25);
+        --gf-success: #c3f3ce;
+        --gf-danger: #b91c1c;
+        --gf-danger-bg: rgba(254,226,226,.85);
+        --gf-popup: linear-gradient(
+            145deg,#f5f6f8,#c5ccd6
+        );
+        --gf-inner: rgba(255,255,255,.45);
+    }
+
+    /* BLACK MODE */
+
+    html[data-gym-theme="black"] {
+        --gf-card: #171717;
+        --gf-revenue: #f5f5f5;
+        --gf-revenue-text: #171717;
+        --gf-revenue-muted: #666666;
+        --gf-text: #ffffff;
+        --gf-muted: #a1a1a1;
+        --gf-border: #303030;
+        --gf-line: rgba(0,0,0,.12);
+        --gf-success: #166534;
+        --gf-danger: #fca5a5;
+        --gf-danger-bg: #442020;
+        --gf-popup: #171717;
+        --gf-inner: #242424;
+    }
+
+    /* APPLE LIQUID GLASS */
+
+    html[data-gym-theme="apple"] {
+        --gf-card: linear-gradient(
+            145deg,
+            rgba(255,255,255,.65),
+            rgba(222,226,250,.30)
+        );
+
+        --gf-revenue: linear-gradient(
+            135deg,
+            rgba(255,255,255,.85),
+            rgba(190,202,239,.65),
+            rgba(218,197,237,.65)
+        );
+
+        --gf-revenue-text: #171717;
+        --gf-revenue-muted: #626575;
+        --gf-text: #171717;
+        --gf-muted: #626575;
+        --gf-border: rgba(255,255,255,.85);
+        --gf-line: rgba(255,255,255,.75);
+        --gf-success: #166534;
+        --gf-danger: #b91c1c;
+        --gf-danger-bg: rgba(254,226,226,.7);
+        --gf-popup: linear-gradient(
+            145deg,#eef1fc,#dcd8ed
+        );
+        --gf-inner: rgba(255,255,255,.5);
+    }
+
+    /* MAIN SECTION */
+
+    #app .gm-finance-overview {
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 14px !important;
+        margin-top: 20px !important;
+        margin-bottom: 12px !important;
+    }
+
+    #app .gm-finance-heading {
+        display: flex !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+        gap: 8px !important;
+    }
+
+    #app .gm-finance-heading h2 {
+        margin: 0 !important;
+        font-size: 19px !important;
+        font-weight: 800 !important;
+        color: var(--gf-text) !important;
+    }
+
+    #app .gm-finance-heading span {
+        font-size: 11px !important;
+        color: var(--gf-muted) !important;
+    }
+
+    /* REVENUE CARD */
+
+    #app .gm-revenue-card {
+        background: var(--gf-revenue) !important;
+        color: var(--gf-revenue-text) !important;
+        border: 1px solid var(--gf-border) !important;
+        border-radius: 25px !important;
+        padding: 20px !important;
+        backdrop-filter: blur(24px);
+        -webkit-backdrop-filter: blur(24px);
+        box-shadow: 0 8px 24px rgba(0,0,0,.08);
+    }
+
+    #app .gm-revenue-top {
+        display: flex !important;
+        justify-content: space-between !important;
+        align-items: center !important;
+        gap: 10px !important;
+    }
+
+    #app .gm-revenue-top span {
+        font-size: 13px !important;
+        color: var(--gf-revenue-muted) !important;
+        font-weight: 500 !important;
+    }
+
+    #app .gm-revenue-top svg {
+        width: 24px !important;
+        height: 24px !important;
+        color: var(--gf-revenue-text) !important;
+    }
+
+    #app .gm-revenue-value {
+        display: block !important;
+        font-size: 36px !important;
+        font-weight: 800 !important;
+        margin: 14px 0 8px !important;
+        letter-spacing: -1.5px !important;
+        color: var(--gf-revenue-text) !important;
+        overflow-wrap: anywhere;
+    }
+
+    #app .gm-revenue-success {
+        display: flex !important;
+        align-items: center !important;
+        gap: 6px !important;
+        font-size: 11px !important;
+        color: var(--gf-success) !important;
+    }
+
+    #app .gm-revenue-success svg {
+        width: 15px !important;
+        height: 15px !important;
+    }
+
+    #app .gm-revenue-breakdown {
+        display: grid !important;
+        grid-template-columns: 1fr 1fr !important;
+        gap: 16px !important;
+        border-top: 1px solid var(--gf-line) !important;
+        margin-top: 20px !important;
+        padding-top: 17px !important;
+    }
+
+    #app .gm-revenue-breakdown > div {
+        min-width: 0;
+    }
+
+    #app .gm-revenue-breakdown > div:last-child {
+        border-left: 1px solid var(--gf-line);
+        padding-left: 16px;
+    }
+
+    #app .gm-revenue-breakdown small {
+        display: block !important;
+        font-size: 11px !important;
+        color: var(--gf-revenue-muted) !important;
+        margin-bottom: 6px !important;
+    }
+
+    #app .gm-revenue-breakdown strong {
+        display: block !important;
+        font-size: 22px !important;
+        color: var(--gf-revenue-text) !important;
+        overflow-wrap: anywhere;
+    }
+
+    /* PENDING FEES CARD */
+
+    #app .gm-pending-card {
+        display: block !important;
+        width: 100% !important;
+        padding: 17px !important;
+        text-align: left !important;
+        border-radius: 23px !important;
+        background: var(--gf-card) !important;
+        border: 1px solid var(--gf-border) !important;
+        color: var(--gf-text) !important;
+        cursor: pointer;
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        transition: transform .2s ease;
+    }
+
+    #app .gm-pending-card:active {
+        transform: scale(.98);
+    }
+
+    #app .gm-pending-main {
+        display: flex !important;
+        align-items: center !important;
+        gap: 12px !important;
+    }
+
+    #app .gm-pending-icon {
+        display: grid !important;
+        place-items: center !important;
+        width: 46px !important;
+        height: 46px !important;
+        flex-shrink: 0;
+        border-radius: 15px !important;
+        background: var(--gf-danger-bg) !important;
+        color: var(--gf-danger) !important;
+    }
+
+    #app .gm-pending-icon svg {
+        width: 23px !important;
+        height: 23px !important;
+    }
+
+    #app .gm-pending-info {
+        flex: 1;
+        min-width: 0;
+    }
+
+    #app .gm-pending-info small {
+        display: block !important;
+        font-size: 12px !important;
+        color: var(--gf-muted) !important;
+        margin-bottom: 4px !important;
+    }
+
+    #app .gm-pending-info strong {
+        font-size: 27px !important;
+        font-weight: 800 !important;
+        color: var(--gf-danger) !important;
+        overflow-wrap: anywhere;
+    }
+
+    #app .gm-pending-footer {
+        display: flex !important;
+        justify-content: space-between !important;
+        align-items: center !important;
+        gap: 8px !important;
+        border-top: 1px solid var(--gf-border);
+        margin-top: 15px !important;
+        padding-top: 12px !important;
+        font-size: 11px !important;
+    }
+
+    #app .gm-pending-footer span {
+        color: var(--gf-danger) !important;
+    }
+
+    #app .gm-pending-footer b {
+        color: var(--gf-text) !important;
+    }
+
+    /* =====================================
+       PENDING FEES POPUP
+       ===================================== */
+
+    #gmPendingFeesPopup {
+        position: fixed !important;
+        inset: 0 !important;
+        margin: auto !important;
+        width: calc(100% - 28px) !important;
+        max-width: 430px !important;
+        max-height: 85dvh !important;
+        height: fit-content !important;
+        padding: 18px !important;
+        border-radius: 28px !important;
+        border: 1px solid var(--gf-border) !important;
+        background: var(--gf-popup) !important;
+        color: var(--gf-text) !important;
+        overflow-y: auto !important;
+        box-sizing: border-box !important;
+        box-shadow: 0 20px 60px rgba(0,0,0,.2);
+    }
+
+    #gmPendingFeesPopup::backdrop {
+        background: rgba(0,0,0,.35);
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+    }
+
+    .gm-finance-popup-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        margin-bottom: 18px;
+    }
+
+    .gm-finance-popup-head h2 {
+        font-size: 19px !important;
+        font-weight: 800 !important;
+        color: var(--gf-text) !important;
+        margin: 0 !important;
+    }
+
+    #gmClosePendingFees {
+        display: grid !important;
+        place-items: center !important;
+        width: 34px !important;
+        height: 34px !important;
+        border: none !important;
+        border-radius: 50% !important;
+        background: var(--gf-inner) !important;
+        color: var(--gf-text) !important;
+        font-size: 24px !important;
+        cursor: pointer;
+    }
+
+    .gm-outstanding-summary {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        padding: 18px;
+        border-radius: 20px;
+        background: var(--gf-inner);
+        border: 1px solid var(--gf-border);
+        margin-bottom: 16px;
+    }
+
+    .gm-outstanding-summary small,
+    .gm-outstanding-summary span {
+        color: var(--gf-muted) !important;
+        font-size: 12px !important;
+    }
+
+    .gm-outstanding-summary strong {
+        color: var(--gf-danger) !important;
+        font-size: 32px !important;
+        font-weight: 800 !important;
+    }
+
+    .gm-unpaid-list {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .gm-unpaid-row {
+        display: flex !important;
+        align-items: center !important;
+        width: 100% !important;
+        gap: 10px !important;
+        padding: 12px !important;
+        text-align: left !important;
+        background: var(--gf-inner) !important;
+        color: var(--gf-text) !important;
+        border: 1px solid var(--gf-border) !important;
+        border-radius: 18px !important;
+        cursor: pointer;
+    }
+
+    .gm-unpaid-avatar {
+        display: grid;
+        place-items: center;
+        width: 38px;
+        height: 38px;
+        flex-shrink: 0;
+        border-radius: 50%;
+        background: var(--gf-danger-bg);
+        color: var(--gf-danger);
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+    .gm-unpaid-info {
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+    }
+
+    .gm-unpaid-info strong {
+        font-size: 13px !important;
+        color: var(--gf-text) !important;
+        overflow-wrap: anywhere;
+    }
+
+    .gm-unpaid-info small {
+        font-size: 10px !important;
+        color: var(--gf-muted) !important;
+    }
+
+    .gm-unpaid-amount {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 5px;
+    }
+
+    .gm-unpaid-amount strong {
+        font-size: 15px !important;
+        color: var(--gf-danger) !important;
+    }
+
+    .gm-unpaid-amount span {
+        font-size: 9px !important;
+        padding: 4px 7px;
+        border-radius: 20px;
+        background: var(--gf-danger-bg);
+        color: var(--gf-danger) !important;
+    }
+
+    .gm-unpaid-row > svg {
+        width: 15px;
+        height: 15px;
+        flex-shrink: 0;
+    }
+
+    .gm-finance-empty {
+        padding: 25px 12px;
+        text-align: center;
+        color: var(--gf-text);
+    }
+
+    .gm-finance-empty svg {
+        width: 35px;
+        height: 35px;
+        color: #22a447;
+    }
+
+    .gm-finance-empty p {
+        color: var(--gf-muted);
+        font-size: 12px;
+    }
+
+}
+/* REVENUE CARD — ADAPTIVE APPEARANCE */
+
+@media (max-width: 767px) {
+
+    /* CLASSIC WHITE */
+
+    html[data-gym-theme="default"] {
+        --gf-revenue: #ffffff;
+        --gf-revenue-text: #111111;
+        --gf-revenue-muted: #626262;
+        --gf-line: #dedede;
+        --gf-success: #16803d;
+    }
+
+    /* SILVER GLASS */
+
+    html[data-gym-theme="silver"] {
+        --gf-revenue: linear-gradient(
+            135deg,
+            #e4e7ec 0%,
+            #c5ccd5 50%,
+            #a5afbc 100%
+        );
+
+        --gf-revenue-text: #111111;
+        --gf-revenue-muted: #454b53;
+        --gf-line: rgba(255,255,255,.65);
+        --gf-success: #166534;
+    }
+
+    /* BLACK MODE */
+
+    html[data-gym-theme="black"] {
+        --gf-revenue: linear-gradient(
+            145deg,
+            #252525,
+            #171717
+        );
+
+        --gf-revenue-text: #ffffff;
+        --gf-revenue-muted: #b5b5b5;
+        --gf-line: #404040;
+        --gf-success: #86efac;
+    }
+
+    /* APPLE LIQUID GLASS */
+
+    html[data-gym-theme="apple"] {
+        --gf-revenue: linear-gradient(
+            135deg,
+            rgba(255,255,255,.85),
+            rgba(202,211,239,.65),
+            rgba(218,204,235,.65)
+        );
+
+        --gf-revenue-text: #111111;
+        --gf-revenue-muted: #555968;
+        --gf-line: rgba(255,255,255,.75);
+        --gf-success: #166534;
+    }
+
+    html body #workspace #app .gm-revenue-card {
+        background: var(--gf-revenue) !important;
+        color: var(--gf-revenue-text) !important;
+        box-shadow: none !important;
+    }
+
+}
+/* OVERVIEW BOTTOM SPACING */
+
+@media (max-width: 767px) {
+
+    #app .gm-finance-overview {
+        margin-bottom: 0 !important;
+        padding-bottom: 0 !important;
+    }
+
+    #app .gm-pending-card {
+        margin-bottom: 0 !important;
+    }
+
+}
+/* COMPACT INSTAGRAM STYLE NAVIGATION */
+
+@media (max-width: 767px) {
+
+    html {
+        --gn-active: #ededed;
+    }
+
+    html[data-gym-theme="silver"] {
+        --gn-active: linear-gradient(
+            135deg,
+            rgba(255,255,255,.95),
+            rgba(210,216,225,.65)
+        );
+    }
+
+    html[data-gym-theme="apple"] {
+        --gn-active: rgba(255,255,255,.85);
+    }
+
+    html[data-gym-theme="black"] {
+        --gn-active: #383838;
+    }
+
+    html body #gymMobileNav {
+
+        height: 54px !important;
+        min-height: 54px !important;
+        max-height: 54px !important;
+
+        left: 12px !important;
+        right: 12px !important;
+
+        bottom: calc(
+            8px + env(safe-area-inset-bottom, 0px)
+        ) !important;
+
+        padding: 4px !important;
+        gap: 0 !important;
+
+        border-radius: 100px !important;
+        border-width: 1px !important;
+
+        box-sizing: border-box !important;
+        isolation: isolate;
+        overflow: hidden !important;
+
+    }
+
+    /* SLIDING ACTIVE PILL */
+
+    html body #gymMobileNav::before {
+
+        content: "" !important;
+        position: absolute !important;
+
+        top: 4px;
+        bottom: 4px;
+        left: 4px;
+
+        width: calc((100% - 8px) / 4);
+
+        border-radius: 100px;
+
+        background: var(--gn-active);
+
+        transform: translateX(
+            calc(var(--gn-index, 0) * 100%)
+        );
+
+        transition:
+            transform 320ms
+            cubic-bezier(.22,.8,.25,1),
+            opacity 180ms ease;
+
+        opacity: var(--gn-visible, 0);
+
+        pointer-events: none;
+        z-index: 0;
+
+    }
+
+    html body #gymMobileNav button {
+
+        position: relative !important;
+        z-index: 1 !important;
+
+        height: 44px !important;
+        min-height: 44px !important;
+        width: 100% !important;
+
+        padding: 0 !important;
+
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+
+        background: transparent !important;
+        border: none !important;
+        box-shadow: none !important;
+
+        transition: color .2s ease !important;
+
+    }
+
+    html body #gymMobileNav button.active {
+
+        background: transparent !important;
+        box-shadow: none !important;
+
+    }
+
+    html body #gymMobileNav button::before,
+    html body #gymMobileNav button::after {
+
+        display: none !important;
+
+    }
+
+    html body #gymMobileNav button span {
+
+        display: none !important;
+
+    }
+
+    html body #gymMobileNav button svg,
+    html body #gymMobileNav .gm-icon {
+
+        width: 23px !important;
+        height: 23px !important;
+
+        transition:
+            transform .25s ease,
+            opacity .25s ease !important;
+
+    }
+
+    html body #gymMobileNav button.active svg {
+
+        transform: scale(1.06);
+        stroke-width: 2.3 !important;
+
+    }
+
+    html body #gymMobileNav button:active svg {
+
+        transform: scale(.85);
+
+    }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    #gymMobileNav::before,
+    #gymMobileNav button svg {
+
+        transition: none !important;
+
+    }
+
+}
