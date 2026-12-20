@@ -3479,9 +3479,7 @@ window.matchMedia("(max-width: 767px)")
     };
 
 })();
-/* =====================================
-   GYM OS — MOBILE SWIPE NAVIGATION
-===================================== */
+/* GYM OS — INSTAGRAM SWIPE MOVEMENT */
 
 (function () {
 
@@ -3492,183 +3490,224 @@ window.matchMedia("(max-width: 767px)")
         "Reports"
     ];
 
+    const workspace = document.getElementById("workspace");
+    const app = document.getElementById("app");
+
+    const mobile = matchMedia("(max-width: 767px)");
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+
     let startX = 0;
     let startY = 0;
-    let startTime = 0;
+    let startPage = "";
     let tracking = false;
+    let dragging = false;
+    let moving = false;
+    let offset = 0;
 
-    const mobileScreen = window.matchMedia(
-        "(max-width: 767px)"
-    );
+    function allowed(target) {
 
-    const workspace = document.getElementById("workspace");
-
-    function swipeAllowed(target) {
-
-        if (!mobileScreen.matches) return false;
+        if (!mobile.matches || moving) return false;
         if (workspace.hidden || workspace.inert) return false;
         if (!swipePages.includes(page)) return false;
-
-        if (document.querySelector("dialog[open]")) {
-            return false;
-        }
-
-        if (document.getElementById("gmMenuOverlay")) {
-            return false;
-        }
-
+        if (document.querySelector("dialog[open]")) return false;
+        if (document.getElementById("gmMenuOverlay")) return false;
         if (!target.closest("#app")) return false;
 
-        if (target.closest(
-            "input, textarea, select, button, a, label, " +
-            "[contenteditable], dialog, .gm-chart, .gm-filters"
-        )) {
-            return false;
-        }
+      if (target.closest(
+    "input, textarea, select, " +
+    "[contenteditable], dialog, .gm-filters"
+)) {
+    return false;
+}
 
-        // Preserve horizontal scrolling inside filters.
-        let element = target;
+        let el = target;
 
-        while (element && element !== workspace) {
-
-            const style = getComputedStyle(element);
+        while (el && el !== workspace) {
 
             if (
-                /auto|scroll/.test(style.overflowX) &&
-                element.scrollWidth > element.clientWidth + 2
-            ) {
-                return false;
-            }
+                /auto|scroll/.test(getComputedStyle(el).overflowX) &&
+                el.scrollWidth > el.clientWidth + 2
+            ) return false;
 
-            element = element.parentElement;
+            el = el.parentElement;
+
         }
 
         return true;
+
     }
 
-
-    workspace.addEventListener("touchstart", event => {
+    function reset() {
 
         tracking = false;
+        dragging = false;
+        offset = 0;
 
-        if (event.touches.length !== 1) return;
-        if (!swipeAllowed(event.target)) return;
+        app.style.transform = "";
+        app.style.transition = "";
+        app.style.willChange = "";
 
-        const touch = event.touches[0];
+    }
 
-        // Preserve native browser edge gestures.
+    workspace.addEventListener("touchstart", e => {
+
+        if (moving) return;
+
+        reset();
+
+        if (e.touches.length !== 1) return;
+        if (!allowed(e.target)) return;
+
+        const touch = e.touches[0];
+
         if (
             touch.clientX < 22 ||
-            touch.clientX > window.innerWidth - 22
+            touch.clientX > innerWidth - 22
         ) return;
 
         startX = touch.clientX;
         startY = touch.clientY;
-        startTime = Date.now();
-
+        startPage = page;
         tracking = true;
 
     }, { passive: true });
 
-
-    workspace.addEventListener("touchmove", event => {
+    workspace.addEventListener("touchmove", e => {
 
         if (!tracking) return;
 
-        if (event.touches.length !== 1) {
-
-            tracking = false;
+        if (e.touches.length !== 1 || page !== startPage) {
+            reset();
             return;
+        }
+
+        const dx = e.touches[0].clientX - startX;
+        const dy = e.touches[0].clientY - startY;
+
+        if (!dragging) {
+
+            if (Math.abs(dy) > 12 &&
+                Math.abs(dy) > Math.abs(dx)) {
+                reset();
+                return;
+            }
+
+            if (Math.abs(dx) < 12) return;
+
+            dragging = true;
 
         }
 
-        const touch = event.touches[0];
+        if (e.cancelable) e.preventDefault();
 
-        const dx = touch.clientX - startX;
-        const dy = touch.clientY - startY;
+        const index = swipePages.indexOf(page);
 
-        // Do not interrupt vertical scrolling.
-        if (
-            Math.abs(dy) > 25 &&
-            Math.abs(dy) > Math.abs(dx)
-        ) {
-            tracking = false;
+        const edge =
+            (index === 0 && dx > 0) ||
+            (index === swipePages.length - 1 && dx < 0);
+
+        offset = edge ? dx * .18 : dx;
+
+        if (!reduced.matches) {
+
+            app.style.willChange = "transform";
+            app.style.transition = "none";
+
+            app.style.transform =
+                `translate3d(${offset}px,0,0)`;
+
         }
 
-    }, { passive: true });
+    }, { passive: false });
 
-
-    workspace.addEventListener("touchend", event => {
+    workspace.addEventListener("touchend", async e => {
 
         if (!tracking) return;
 
         tracking = false;
 
-        if (!swipeAllowed(event.target)) return;
+        if (!dragging || page !== startPage) {
+            reset();
+            return;
+        }
 
-        const touch = event.changedTouches[0];
+        const dx = e.changedTouches[0].clientX - startX;
+        const index = swipePages.indexOf(page);
 
-        if (!touch) return;
+        const next = dx < 0 ? index + 1 : index - 1;
 
-        const dx = touch.clientX - startX;
-        const dy = touch.clientY - startY;
-        const duration = Date.now() - startTime;
+        const valid =
+            Math.abs(dx) > Math.min(85, innerWidth * .22) &&
+            next >= 0 &&
+            next < swipePages.length;
+        if (e.cancelable) {
+    e.preventDefault();
+}
 
-        if (duration > 900) return;
-        if (Math.abs(dx) < 75) return;
-        if (Math.abs(dx) < Math.abs(dy) * 1.7) return;
+moving = true;
 
-        const currentIndex = swipePages.indexOf(page);
+        try {
 
-        if (currentIndex < 0) return;
+            if (!valid) {
 
-        const nextIndex = dx < 0
-            ? currentIndex + 1
-            : currentIndex - 1;
+                if (!reduced.matches) {
 
-        if (
-            nextIndex < 0 ||
-            nextIndex >= swipePages.length
-        ) return;
+                    await app.animate([
+                        { transform: `translateX(${offset}px)` },
+                        { transform: "translateX(0)" }
+                    ], {
+                        duration: 220,
+                        easing: "ease-out"
+                    }).finished;
 
-        go(swipePages[nextIndex]);
-
-        const app = document.getElementById("app");
-
-        if (
-            app &&
-            !window.matchMedia(
-                "(prefers-reduced-motion: reduce)"
-            ).matches
-        ) {
-
-            app.animate(
-                [
-                    {
-                        opacity: .5,
-                        transform: `translateX(${dx < 0 ? 22 : -22}px)`
-                    },
-                    {
-                        opacity: 1,
-                        transform: "translateX(0)"
-                    }
-                ],
-                {
-                    duration: 180,
-                    easing: "ease-out"
                 }
-            );
+
+                return;
+
+            }
+
+            const direction = dx < 0 ? -1 : 1;
+
+            if (!reduced.matches) {
+
+                await app.animate([
+                    { transform: `translateX(${offset}px)` },
+                    { transform: `translateX(${direction * innerWidth}px)` }
+                ], {
+                    duration: 160,
+                    easing: "ease-in"
+                }).finished;
+
+            }
+
+            if (page !== startPage || workspace.hidden) return;
+
+            reset();
+
+         go(swipePages[next]);
+
+            if (!reduced.matches) {
+
+                await app.animate([
+                    { transform: `translateX(${-direction * innerWidth}px)` },
+                    { transform: "translateX(0)" }
+                ], {
+                    duration: 280,
+                    easing: "cubic-bezier(.22,.8,.25,1)"
+                }).finished;
+
+            }
+
+        } finally {
+
+            reset();
+            moving = false;
 
         }
 
-    }, { passive: true });
+    }, { passive: false });
 
-
-    workspace.addEventListener("touchcancel", () => {
-
-        tracking = false;
-
-    });
+    workspace.addEventListener("touchcancel", reset);
 
 })();
 /* PREMIUM DETAILS POPUP CONTROLLER */
@@ -3714,5 +3753,221 @@ window.matchMedia("(max-width: 767px)")
     });
 
     updateDetailsDesign();
+
+})();
+/* =========================================
+   GYM OS — SETTINGS POPUP SYSTEM
+   ========================================= */
+
+(function () {
+
+    const mobile = window.matchMedia(
+        "(max-width: 767px)"
+    );
+
+    function setupSettingsPopups() {
+
+        if (!mobile.matches || page !== "Settings") {
+            return;
+        }
+
+        document.querySelectorAll(
+            "#gmSettingsOptions .gm-setting-item"
+        ).forEach(section => {
+
+            if (section.dataset.popupReady) return;
+
+            const summary = section.querySelector("summary");
+
+            const content = section.querySelector(
+                ".gm-setting-content"
+            );
+
+            if (!summary || !content) return;
+
+            section.dataset.popupReady = "true";
+
+            const title = summary
+                .querySelector("strong")
+                ?.textContent.trim() || "Settings";
+
+            const popup = document.createElement("dialog");
+
+            popup.className = "gm-settings-popup";
+
+            popup.setAttribute("aria-label", title);
+
+            popup.innerHTML = `
+                <div class="gm-popup-header">
+
+                    <h2>${esc(title)}</h2>
+
+                    <button type="button"
+                        class="gm-popup-close"
+                        aria-label="Close popup">
+
+                        <svg viewBox="0 0 24 24"
+                            width="20"
+                            height="20"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2"
+                            stroke-linecap="round">
+
+                            <path d="m6 6 12 12M18 6 6 18"/>
+
+                        </svg>
+
+                    </button>
+
+                </div>
+
+                <div class="gm-popup-body"></div>
+            `;
+
+            popup.querySelector(".gm-popup-body")
+                .append(content);
+
+            section.after(popup);
+
+            const openPopup = () => {
+
+                if (!popup.open) {
+                    popup.showModal();
+                }
+
+            };
+
+            const closePopup = () => {
+
+                if (popup.open) {
+                    popup.close();
+                }
+
+            };
+
+            summary.addEventListener("click", event => {
+
+                event.preventDefault();
+
+                openPopup();
+
+            });
+
+            popup.querySelector(".gm-popup-close")
+                .addEventListener("click", closePopup);
+
+            popup.addEventListener("click", event => {
+
+                if (event.target !== popup) return;
+
+                const rect = popup.getBoundingClientRect();
+
+                const outside =
+                    event.clientX < rect.left ||
+                    event.clientX > rect.right ||
+                    event.clientY < rect.top ||
+                    event.clientY > rect.bottom;
+
+                if (outside) closePopup();
+
+            });
+
+            section.open = false;
+
+        });
+
+    }
+
+    const previousRender = render;
+
+    render = function (...args) {
+
+        const openedTitle = document.querySelector(
+            ".gm-settings-popup[open]"
+        )?.getAttribute("aria-label");
+
+        const result = previousRender.apply(this, args);
+
+        setupSettingsPopups();
+
+        if (openedTitle && page === "Settings") {
+
+            const popup = Array.from(
+                document.querySelectorAll(
+                    ".gm-settings-popup"
+                )
+            ).find(item =>
+                item.getAttribute("aria-label") === openedTitle
+            );
+
+            if (popup && !popup.open && mobile.matches) {
+                popup.showModal();
+            }
+
+        }
+
+        return result;
+
+    };
+
+    mobile.addEventListener("change", () => {
+
+        document.querySelectorAll(
+            ".gm-settings-popup[open]"
+        ).forEach(popup => popup.close());
+
+        if (page === "Settings") render();
+
+    });
+
+    setupSettingsPopups();
+
+})();
+/* =========================================
+   GYM OS — SPLIT FLOATING MOBILE HEADER
+========================================= */
+
+(function () {
+
+    function splitMobileHeader() {
+
+        const header = document.getElementById("gymMobileHeader");
+
+        if (!header) return;
+
+        if (header.querySelector(".gm-header-left")) return;
+
+        const logo = header.querySelector(".gm-logo");
+        const brand = header.querySelector(".gm-brand");
+
+        const buttons = Array.from(
+            header.querySelectorAll(".gm-header-button")
+        );
+
+        if (!logo || !brand || buttons.length < 2) return;
+
+        const left = document.createElement("div");
+        left.className = "gm-header-left";
+
+        const right = document.createElement("div");
+        right.className = "gm-header-right";
+
+        left.append(logo, brand);
+        right.append(...buttons);
+
+        header.prepend(left);
+        header.append(right);
+
+    }
+
+    const observer = new MutationObserver(splitMobileHeader);
+
+    observer.observe(document.body, {
+        childList: true,
+        subtree: true
+    });
+
+    splitMobileHeader();
 
 })();

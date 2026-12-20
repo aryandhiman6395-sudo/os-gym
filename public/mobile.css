@@ -5757,3 +5757,745 @@
     }
 
 }
+/* =========================================
+   GYM OS — PREMIUM SETTINGS POPUPS
+   ========================================= */
+
+@media (max-width: 767px) {
+
+    .gm-settings-popup {
+
+        --popup-bg: #ffffff;
+        --popup-text: #171717;
+        --popup-muted: #666666;
+        --popup-border: #e5e5e5;
+        --popup-button: #eeeeee;
+
+    }
+
+    html[data-gym-theme="silver"] .gm-settings-popup {
+
+        --popup-bg: linear-gradient(
+            145deg,
+            #f5f6f8,
+            #d2d6df
+        );
+
+        --popup-border: #ffffff;
+        --popup-button: #ffffff99;
+
+    }
+
+    html[data-gym-theme="apple"] .gm-settings-popup {
+
+        --popup-bg: linear-gradient(
+            145deg,
+            #edf3ff,
+            #eee5fa,
+            #e4f2ed
+        );
+
+        --popup-border: #ffffff;
+        --popup-button: #ffffff99;
+
+    }
+
+    html[data-gym-theme="black"] .gm-settings-popup {
+
+        --popup-bg: #171717;
+        --popup-text: #ffffff;
+        --popup-muted: #aaaaaa;
+        --popup-border: #363636;
+        --popup-button: #303030;
+
+    }
+
+    html body dialog.gm-settings-popup[open] {
+
+        position: fixed !important;
+        inset: 0 !important;
+
+        margin: auto !important;
+
+        width: calc(100% - 28px) !important;
+        max-width: 440px !important;
+
+        height: fit-content !important;
+        max-height: 85dvh !important;
+
+        padding: 18px !important;
+
+        background: var(--popup-bg) !important;
+        color: var(--popup-text) !important;
+
+        border: 1px solid var(--popup-border) !important;
+        border-radius: 28px !important;
+
+        box-shadow: 0 20px 70px #00000030 !important;
+
+        overflow-y: auto !important;
+        overflow-x: hidden !important;
+
+        animation: gmSettingsPopupIn .28s ease-out;
+
+    }
+
+    .gm-settings-popup::backdrop {
+
+        background: #00000055;
+
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+
+    }
+
+    .gm-popup-header {
+
+        display: flex !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+
+        gap: 12px;
+        margin-bottom: 20px;
+
+    }
+
+    .gm-popup-header h2 {
+
+        font-size: 21px !important;
+        font-weight: 750 !important;
+
+        margin: 0 !important;
+
+        color: var(--popup-text) !important;
+
+    }
+
+    .gm-popup-close {
+
+        width: 36px !important;
+        height: 36px !important;
+
+        flex-shrink: 0;
+
+        padding: 0 !important;
+
+        display: grid !important;
+        place-items: center !important;
+
+        border-radius: 50% !important;
+        border: 1px solid var(--popup-border) !important;
+
+        background: var(--popup-button) !important;
+        color: var(--popup-text) !important;
+
+    }
+
+    .gm-popup-body {
+
+        width: 100%;
+        min-width: 0;
+
+    }
+
+    .gm-settings-popup .gm-setting-content {
+
+        display: block !important;
+
+        width: 100% !important;
+
+        padding: 0 !important;
+        margin: 0 !important;
+
+        background: transparent !important;
+
+        border: none !important;
+
+    }
+
+    .gm-settings-popup .gm-preserved-panel {
+
+        padding: 0 !important;
+        margin: 0 !important;
+
+        width: 100% !important;
+
+        background: transparent !important;
+        border: none !important;
+        box-shadow: none !important;
+
+        color: var(--popup-text) !important;
+
+    }
+
+    .gm-settings-popup .gm-preserved-panel > h2 {
+
+        display: none !important;
+
+    }
+
+    .gm-settings-popup label {
+
+        color: var(--popup-text) !important;
+
+    }
+
+    .gm-settings-popup p,
+    .gm-settings-popup small {
+
+        color: var(--popup-muted) !important;
+
+    }
+
+    .gm-settings-popup input:not([type="file"]),
+    .gm-settings-popup select {
+
+        width: 100% !important;
+        font-size: 16px !important;
+
+    }
+
+    html[data-gym-theme="black"]
+    .gm-settings-popup input:not([type="file"]),
+
+    html[data-gym-theme="black"]
+    .gm-settings-popup select {
+
+        background: #252525 !important;
+        color: #ffffff !important;
+
+        border-color: #404040 !important;
+
+    }
+
+    #gmSettingsOptions .gm-setting-arrow {
+
+        transform: rotate(-90deg) !important;
+
+    }
+
+    body:has(.gm-settings-popup[open]) {
+
+        overflow: hidden !important;
+
+    }
+
+    @keyframes gmSettingsPopupIn {
+
+        from {
+            opacity: 0;
+            transform: translateY(20px) scale(.96);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+
+        .gm-settings-popup {
+            animation: none !important;
+        }
+
+    }
+
+}
+/* GYM OS — SMOOTH SWIPE */
+
+@media (max-width: 767px) {
+
+    #workspace main {
+        overflow-x: clip !important;
+    }
+
+    #workspace #app {
+        touch-action: pan-y pinch-zoom;
+        backface-visibility: hidden;
+    }
+
+}
+/* =========================================
+   GYM OS — TRANSPARENT SPLIT GLASS HEADER
+   SUPPORTS ALL FOUR APPEARANCE THEMES
+========================================= */
+
+@media (max-width: 767px) {
+
+    /* CLASSIC WHITE */
+
+    html {
+
+        --gh-background: rgba(255, 255, 255, .68);
+        --gh-border: rgba(180, 180, 180, .38);
+        --gh-text: #171717;
+        --gh-shadow: 0 4px 15px rgba(0, 0, 0, .06);
+
+    }
+
+
+    /* SILVER GLASS */
+
+    html[data-gym-theme="silver"] {
+
+        --gh-background: linear-gradient(
+            145deg,
+            rgba(255, 255, 255, .65),
+            rgba(185, 193, 205, .35)
+        );
+
+        --gh-border: rgba(255, 255, 255, .85);
+        --gh-text: #171717;
+        --gh-shadow: 0 5px 18px rgba(80, 90, 110, .12);
+
+    }
+
+
+    /* APPLE LIQUID GLASS */
+
+    html[data-gym-theme="apple"] {
+
+        --gh-background: linear-gradient(
+            135deg,
+            rgba(255, 255, 255, .58),
+            rgba(211, 222, 255, .25),
+            rgba(235, 219, 255, .25)
+        );
+
+        --gh-border: rgba(255, 255, 255, .9);
+        --gh-text: #171717;
+        --gh-shadow: 0 5px 20px rgba(110, 120, 160, .12);
+
+    }
+
+
+    /* BLACK MODE */
+
+    html[data-gym-theme="black"] {
+
+        --gh-background: rgba(28, 28, 28, .72);
+        --gh-border: rgba(255, 255, 255, .18);
+        --gh-text: #ffffff;
+        --gh-shadow: 0 5px 18px rgba(0, 0, 0, .22);
+
+    }
+
+
+    /* MAIN HEADER — COMPLETELY TRANSPARENT */
+
+    html body #workspace #gymMobileHeader {
+
+        position: fixed !important;
+
+        top: 0 !important;
+        left: 0 !important;
+        right: 0 !important;
+        bottom: auto !important;
+
+        display: flex !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+
+        width: 100% !important;
+        height: 76px !important;
+
+        padding: 10px 14px !important;
+        margin: 0 !important;
+        gap: 12px !important;
+
+        background: transparent !important;
+        border: none !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+
+        overflow: visible !important;
+
+        pointer-events: none !important;
+
+        z-index: 990 !important;
+
+    }
+
+
+    /* REMOVE OLD HEADER EFFECTS */
+
+    html body #gymMobileHeader::before,
+    html body #gymMobileHeader::after {
+
+        display: none !important;
+        content: none !important;
+
+    }
+
+
+    /* BOTH GLASS CAPSULES */
+
+    html body #gymMobileHeader .gm-header-left,
+    html body #gymMobileHeader .gm-header-right {
+
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+
+        height: 50px !important;
+        box-sizing: border-box !important;
+
+        background: var(--gh-background) !important;
+
+        border: 1px solid var(--gh-border) !important;
+
+        border-radius: 100px !important;
+
+        box-shadow: var(--gh-shadow) !important;
+
+        backdrop-filter: blur(22px) saturate(160%) !important;
+
+        -webkit-backdrop-filter:
+            blur(22px) saturate(160%) !important;
+
+        color: var(--gh-text) !important;
+
+        pointer-events: auto !important;
+
+        transition:
+            background .25s ease,
+            border-color .25s ease,
+            box-shadow .25s ease !important;
+
+    }
+
+
+    /* LEFT CAPSULE — LOGO + OWNER NAME */
+
+    html body #gymMobileHeader .gm-header-left {
+
+        flex: 0 1 auto !important;
+
+        min-width: 0 !important;
+        max-width: 65% !important;
+
+        padding: 4px 16px 4px 6px !important;
+
+        gap: 7px !important;
+
+    }
+
+
+    /* RIGHT CAPSULE — NOTIFICATION + MENU */
+
+    html body #gymMobileHeader .gm-header-right {
+
+        flex: 0 0 auto !important;
+
+        padding: 3px 6px !important;
+
+        gap: 2px !important;
+
+        margin-left: auto !important;
+
+    }
+
+
+    /* REMOVE INDIVIDUAL ICON BORDERS */
+
+    html body #workspace #gymMobileHeader .gm-logo,
+    html body #workspace #gymMobileHeader .gm-simple-logo,
+    html body #workspace #gymMobileHeader .gm-header-button {
+
+        width: 40px !important;
+        height: 40px !important;
+
+        min-width: 40px !important;
+        min-height: 40px !important;
+
+        flex: 0 0 40px !important;
+
+        display: grid !important;
+        place-items: center !important;
+
+        padding: 0 !important;
+        margin: 0 !important;
+
+        background: transparent !important;
+
+        border: none !important;
+        border-radius: 50% !important;
+
+        box-shadow: none !important;
+
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+
+        color: var(--gh-text) !important;
+
+        animation: none !important;
+
+        transform: none !important;
+
+        cursor: pointer !important;
+
+    }
+
+
+    /* HEADER ICONS */
+
+    html body #workspace #gymMobileHeader svg {
+
+        width: 22px !important;
+        height: 22px !important;
+
+        color: var(--gh-text) !important;
+
+        stroke: currentColor !important;
+
+        filter: none !important;
+
+    }
+
+
+    /* OWNER NAME */
+
+    html body #gymMobileHeader .gm-brand {
+
+        flex: 0 1 auto !important;
+
+        min-width: 0 !important;
+
+        padding: 0 !important;
+        margin: 0 !important;
+
+        background: transparent !important;
+
+        border: none !important;
+
+        overflow: hidden !important;
+
+    }
+
+
+    html body #workspace #gymMobileHeader #gmOwnerFirstName {
+
+        font-size: 18px !important;
+        font-weight: 750 !important;
+
+        letter-spacing: -.5px !important;
+
+        color: var(--gh-text) !important;
+
+        -webkit-text-fill-color:
+            var(--gh-text) !important;
+
+        white-space: nowrap !important;
+
+        overflow: hidden !important;
+        text-overflow: ellipsis !important;
+
+        background: transparent !important;
+
+        text-shadow: none !important;
+
+    }
+
+
+    /* NOTIFICATION DOT */
+
+    html body #gymMobileHeader .gm-dot {
+
+        background: #ff383c !important;
+
+        width: 8px !important;
+        height: 8px !important;
+
+        top: 6px !important;
+        right: 6px !important;
+
+        border-radius: 50% !important;
+
+    }
+
+
+    /* BUTTON TOUCH EFFECT */
+
+    html body #gymMobileHeader .gm-header-button:active,
+    html body #gymMobileHeader .gm-logo:active {
+
+        opacity: .55 !important;
+
+    }
+
+}
+/* GYM OS — FULLY TRANSPARENT TOP NAV */
+
+@media (max-width: 767px) {
+
+    html body #workspace #gymMobileHeader,
+    html body #workspace #gymMobileHeader .gm-header-left,
+    html body #workspace #gymMobileHeader .gm-header-right {
+
+        background: transparent !important;
+        background-color: transparent !important;
+        background-image: none !important;
+
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+
+        box-shadow: none !important;
+
+    }
+
+    html body #workspace #gymMobileHeader .gm-header-left,
+    html body #workspace #gymMobileHeader .gm-header-right {
+
+        border: 1px solid rgba(0, 0, 0, .18) !important;
+
+    }
+
+    /* BLACK MODE BORDER */
+
+    html[data-gym-theme="black"] body #workspace
+    #gymMobileHeader .gm-header-left,
+
+    html[data-gym-theme="black"] body #workspace
+    #gymMobileHeader .gm-header-right {
+
+        border-color: rgba(255, 255, 255, .25) !important;
+
+    }
+
+}
+/* GYM OS — THEME BASED FLOATING HEADER */
+
+@media (max-width: 767px) {
+
+    /* WHITE MODE */
+
+    html {
+        --nav-fill: #111111;
+        --nav-ink: #ffffff;
+        --nav-border: #111111;
+    }
+
+    /* BLACK MODE */
+
+    html[data-gym-theme="black"] {
+        --nav-fill: #ffffff;
+        --nav-ink: #111111;
+        --nav-border: #ffffff;
+    }
+
+    /* SILVER GLASS */
+
+    html[data-gym-theme="silver"] {
+        --nav-fill: linear-gradient(
+            145deg, #f1f3f7, #c5ccd6
+        );
+        --nav-ink: #171717;
+        --nav-border: rgba(255,255,255,.85);
+    }
+
+    /* APPLE GLASS */
+
+    html[data-gym-theme="apple"] {
+        --nav-fill: linear-gradient(
+            135deg,
+            rgba(255,255,255,.85),
+            rgba(218,224,250,.75)
+        );
+        --nav-ink: #171717;
+        --nav-border: rgba(255,255,255,.9);
+    }
+
+    /* MAIN HEADER TRANSPARENT */
+
+    html body #workspace #gymMobileHeader {
+        background: transparent !important;
+        border: none !important;
+        box-shadow: none !important;
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+    }
+
+    /* BOTH CAPSULES */
+
+    html body #workspace #gymMobileHeader .gm-header-left,
+    html body #workspace #gymMobileHeader .gm-header-right {
+
+        background: var(--nav-fill) !important;
+
+        border: 1px solid var(--nav-border) !important;
+
+        color: var(--nav-ink) !important;
+
+        backdrop-filter: blur(24px) !important;
+        -webkit-backdrop-filter: blur(24px) !important;
+
+        box-shadow: none !important;
+
+        transition:
+            background .25s ease,
+            color .25s ease,
+            border-color .25s ease !important;
+    }
+
+    /* LOGO, NOTIFICATION AND MENU */
+
+    html body #workspace #gymMobileHeader .gm-logo,
+    html body #workspace #gymMobileHeader .gm-simple-logo,
+    html body #workspace #gymMobileHeader .gm-header-button {
+
+        background: transparent !important;
+        border: none !important;
+        box-shadow: none !important;
+        color: var(--nav-ink) !important;
+    }
+
+    /* OWNER NAME */
+
+    html body #workspace #gymMobileHeader #gmOwnerFirstName {
+
+        color: var(--nav-ink) !important;
+
+        -webkit-text-fill-color:
+            var(--nav-ink) !important;
+
+        text-shadow: none !important;
+    }
+
+    /* ALL HEADER ICONS */
+
+    html body #workspace #gymMobileHeader svg {
+
+        color: var(--nav-ink) !important;
+        stroke: currentColor !important;
+        filter: none !important;
+    }
+
+    html body #workspace #gymMobileHeader i {
+        color: var(--nav-ink) !important;
+    }
+
+}
+/* GYM OS — FULL CONTENT SWIPE SUPPORT */
+
+@media (max-width: 767px) {
+
+    html body #workspace #app,
+    html body #workspace #app * {
+
+        touch-action: pan-y pinch-zoom !important;
+
+    }
+
+    html body #workspace #app .gm-filters,
+    html body #workspace #app .gm-filters * {
+
+        touch-action: auto !important;
+
+    }
+
+}
