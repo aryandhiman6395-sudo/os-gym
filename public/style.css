@@ -10751,3 +10751,638 @@ html body #gate #authSuccess {
         animation: none;
     }
 }
+/* =========================================
+   DESKTOP — FINANCIAL OVERVIEW
+========================================= */
+
+@media (min-width: 768px) {
+
+    #app .dt-finance-heading {
+
+        font-size: 22px !important;
+        font-weight: 700;
+        letter-spacing: -.6px;
+        margin: 28px 0 18px !important;
+        color: var(--dt-text);
+
+    }
+
+    #app .dt-finance-grid {
+
+        display: grid !important;
+
+        grid-template-columns:
+            repeat(4, minmax(0, 1fr)) !important;
+
+        gap: 18px !important;
+
+        margin-bottom: 26px;
+
+    }
+
+    #app .dt-finance-grid .ov-card {
+
+        min-width: 0;
+        min-height: 175px;
+
+        padding: 22px !important;
+
+        border-radius: 24px !important;
+
+        transition:
+            transform .2s ease,
+            box-shadow .2s ease;
+
+    }
+
+    #app .dt-finance-grid .ov-value {
+
+        font-size: clamp(22px, 2.2vw, 34px) !important;
+
+        letter-spacing: -1px;
+
+        overflow-wrap: anywhere;
+
+    }
+
+    #app .dt-finance-grid .ov-icon {
+
+        width: 44px;
+        height: 44px;
+
+        border-radius: 15px;
+
+        margin-bottom: 15px;
+
+    }
+
+    #app .dt-finance-grid .ov-card-title {
+
+        font-size: 13px !important;
+
+        margin-bottom: 8px;
+
+    }
+
+    #app .dt-pending-card {
+
+        cursor: pointer;
+
+    }
+
+    #app .dt-pending-card:hover {
+
+        transform: translateY(-4px);
+
+    }
+
+    #app .dt-pending-card:focus-visible {
+
+        outline: 2px solid var(--dt-accent);
+
+        outline-offset: 3px;
+
+    }
+
+    #app .dt-pending-card .ov-caption {
+
+        font-weight: 600;
+
+    }
+
+}
+
+@media (min-width: 768px) and (max-width: 1100px) {
+
+    #app .dt-finance-grid {
+
+        grid-template-columns:
+            repeat(2, minmax(0, 1fr)) !important;
+
+    }
+
+}
+/* DESKTOP MEMBERS — THREE COUNTING CARDS */
+
+@media (min-width: 768px) {
+
+    #app .dt-member-counts {
+
+        display: grid !important;
+
+        grid-template-columns:
+            repeat(3, minmax(0, 1fr)) !important;
+
+        gap: 18px !important;
+
+        margin-bottom: 24px;
+
+    }
+
+}
+/* =========================================
+   DESKTOP PAYMENTS — CARD LAYOUT
+========================================= */
+
+@media (min-width: 768px) {
+
+    #app .dt-payment-counts {
+
+        display: grid !important;
+
+        grid-template-columns:
+            repeat(2, minmax(0, 1fr)) !important;
+
+        gap: 20px !important;
+
+        margin-bottom: 24px !important;
+
+    }
+
+    #app .dt-payment-counts > * {
+
+        min-width: 0;
+
+        border-radius: 24px !important;
+
+        padding: 24px !important;
+
+    }
+
+}
+/* =========================================
+   DESKTOP REPORTS — FINANCIAL CARD LAYOUT
+========================================= */
+
+@media (min-width: 768px) {
+
+    #app .dt-report-counts {
+
+        display: grid !important;
+
+        grid-template-columns:
+            repeat(4, minmax(0, 1fr)) !important;
+
+        gap: 18px !important;
+
+        margin-top: 20px !important;
+
+        margin-bottom: 24px !important;
+
+    }
+
+    #app .dt-report-counts > * {
+
+        min-width: 0;
+
+        padding: 24px !important;
+
+        border-radius: 24px !important;
+
+    }
+
+}
+
+@media (min-width: 768px) and (max-width: 1150px) {
+
+    #app .dt-report-counts {
+
+        grid-template-columns:
+            repeat(2, minmax(0, 1fr)) !important;
+
+    }
+
+}
+/* DESKTOP NOTIFICATIONS — SPACING FIX */
+
+@media (min-width: 768px) {
+
+    #app .dt-notification-first {
+
+        margin-top: 0 !important;
+
+    }
+
+    #app .dt-notification-first ~ .payment-panel {
+
+        margin-top: 18px !important;
+
+    }
+
+}
+/* =========================================
+   DESKTOP SETTINGS — POPUP DESIGN
+========================================= */
+
+@media (min-width: 768px) {
+
+    #desktopSettingsLayout .ds-option summary {
+
+        cursor: pointer;
+
+        transition: transform .2s ease,
+                    background .2s ease;
+
+    }
+
+    #desktopSettingsLayout .ds-option summary:hover {
+
+        transform: translateY(-2px);
+
+    }
+
+    #desktopSettingsLayout .ds-arrow {
+
+        transform: rotate(-90deg) !important;
+
+    }
+
+
+    /* POPUP WINDOW */
+
+    #desktopSettingsLayout .dt-settings-popup {
+
+        position: fixed !important;
+
+        inset: 0 !important;
+
+        margin: auto !important;
+
+        transform: none !important;
+
+        width: min(580px, calc(100vw - 48px));
+
+        height: fit-content !important;
+
+        max-height: 85dvh !important;
+
+        padding: 24px !important;
+
+        border-radius: 28px !important;
+
+        background: var(--dt-bg, #f1f2f5) !important;
+
+        color: var(--dt-text, #171717) !important;
+
+        border: 1px solid var(
+            --dt-border,
+            rgba(255,255,255,.8)
+        ) !important;
+
+        box-shadow:
+            0 30px 100px rgba(0,0,0,.22) !important;
+
+        backdrop-filter: blur(35px);
+
+        overflow-y: auto !important;
+
+    }
+
+    #desktopSettingsLayout
+    .dt-settings-popup:not([open]) {
+
+        display: none !important;
+
+    }
+
+    #desktopSettingsLayout
+    .dt-settings-popup[open] {
+
+        display: block !important;
+
+        animation: desktopSettingsEnter .28s ease;
+
+    }
+
+
+    /* BACKGROUND BLUR */
+
+    .dt-settings-popup::backdrop {
+
+        background: rgba(0,0,0,.28);
+
+        backdrop-filter: blur(8px);
+
+        -webkit-backdrop-filter: blur(8px);
+
+    }
+
+
+    /* POPUP HEADER */
+
+    .dt-popup-heading {
+
+        display: flex;
+
+        align-items: center;
+
+        justify-content: space-between;
+
+        gap: 16px;
+
+        padding-bottom: 18px;
+
+        margin-bottom: 18px;
+
+        border-bottom: 1px solid var(--dt-border);
+
+    }
+
+    .dt-popup-heading h2 {
+
+        margin: 0 !important;
+
+        font-size: 23px !important;
+
+        font-weight: 700;
+
+        color: var(--dt-text);
+
+    }
+
+
+    /* CLOSE BUTTON */
+
+    .dt-popup-close {
+
+        width: 36px !important;
+
+        height: 36px !important;
+
+        padding: 0 !important;
+
+        border-radius: 50% !important;
+
+        border: 1px solid var(--dt-border);
+
+        background: var(--dt-card) !important;
+
+        color: var(--dt-text) !important;
+
+        display: grid;
+
+        place-items: center;
+
+        font-size: 26px !important;
+
+        cursor: pointer;
+
+    }
+
+
+    /* EXISTING SETTINGS CONTENT */
+
+    .dt-settings-popup .ds-content {
+
+        display: block !important;
+
+        padding: 0 !important;
+
+        margin: 0 !important;
+
+        max-height: none !important;
+
+        overflow: visible !important;
+
+    }
+
+    .dt-settings-popup .ds-inner-panel {
+
+        margin: 0 !important;
+
+        padding: 0 !important;
+
+        background: transparent !important;
+
+        border: none !important;
+
+        box-shadow: none !important;
+
+    }
+
+    .dt-settings-popup .ds-inner-panel > h2 {
+
+        display: none !important;
+
+    }
+
+    @keyframes desktopSettingsEnter {
+
+        from {
+
+            opacity: 0;
+
+            transform: scale(.96);
+
+        }
+
+        to {
+
+            opacity: 1;
+
+            transform: scale(1);
+
+        }
+
+    }
+
+}
+
+@media (max-width: 767px) {
+
+    .dt-settings-popup {
+
+        display: none !important;
+
+    }
+
+}
+/* =========================================
+   DESKTOP — MEMBERS OVERVIEW
+========================================= */
+
+@media (min-width: 768px) {
+
+    #app .dt-members-overview {
+
+        margin-top: 28px;
+
+        margin-bottom: 24px;
+
+    }
+
+    #app .dt-overview-members {
+
+        display: grid !important;
+
+        grid-template-columns:
+            repeat(3, minmax(0, 1fr)) !important;
+
+        gap: 18px !important;
+
+    }
+
+    #app .dt-overview-members .ov-card {
+
+        padding: 24px !important;
+
+        border-radius: 24px !important;
+
+        min-width: 0;
+
+    }
+
+    #app .dt-overview-members .ov-value {
+
+        font-size: 32px !important;
+
+    }
+
+
+    /* RECENT ACTIVITY PANEL */
+
+    #app .dt-activity-panel {
+
+        padding: 24px !important;
+
+        border-radius: 24px !important;
+
+        margin-top: 24px !important;
+
+    }
+
+    #app .dt-activity-panel > h2 {
+
+        font-size: 21px !important;
+
+        margin-bottom: 20px !important;
+
+    }
+
+    #app .dt-activity-list {
+
+        display: flex;
+
+        flex-direction: column;
+
+        gap: 12px;
+
+    }
+
+    #app .dt-activity-row {
+
+        display: flex;
+
+        align-items: center;
+
+        gap: 16px;
+
+        padding: 16px;
+
+        border-radius: 18px;
+
+        background: var(--dt-card, #ffffff);
+
+        border: 1px solid var(--dt-border, #e5e5e5);
+
+        color: var(--dt-text, #171717);
+
+        transition: transform .2s ease;
+
+    }
+
+    #app .dt-activity-row:hover {
+
+        transform: translateY(-2px);
+
+    }
+
+    #app .dt-activity-icon {
+
+        width: 46px;
+
+        height: 46px;
+
+        flex-shrink: 0;
+
+        display: grid;
+
+        place-items: center;
+
+        border-radius: 14px;
+
+        background: var(--dt-active, #eeeeee);
+
+        color: var(--dt-text, #171717);
+
+        font-size: 23px;
+
+        font-weight: 600;
+
+    }
+
+    #app .dt-activity-icon svg {
+
+        width: 23px;
+
+        height: 23px;
+
+    }
+
+    #app .dt-activity-info {
+
+        flex: 1;
+
+        min-width: 0;
+
+        display: flex;
+
+        flex-direction: column;
+
+        gap: 6px;
+
+    }
+
+    #app .dt-activity-info strong {
+
+        font-size: 15px;
+
+    }
+
+    #app .dt-activity-info small {
+
+        font-size: 12px;
+
+        color: var(--dt-muted, #666666);
+
+    }
+
+    #app .dt-activity-value {
+
+        background: #dcfce7;
+
+        color: #166534;
+
+        padding: 8px 14px;
+
+        border-radius: 100px;
+
+        font-size: 12px;
+
+        font-weight: 700;
+
+        white-space: nowrap;
+
+    }
+
+    #app .dt-activity-empty {
+
+        padding: 35px;
+
+        text-align: center;
+
+        color: var(--dt-muted);
+
+    }
+
+}

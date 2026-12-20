@@ -7408,3 +7408,249 @@
     }
 
 }
+/* =========================================
+   MOBILE APPEARANCE POPUP DESIGN
+========================================= */
+
+@media (max-width: 767px) {
+
+    html {
+
+        --appearance-bg: #ffffff;
+        --appearance-text: #171717;
+        --appearance-muted: #777777;
+        --appearance-card: #f4f4f4;
+        --appearance-border: #e5e5e5;
+
+    }
+
+    /* SILVER GLASS */
+
+    html[data-gym-theme="silver"] {
+
+        --appearance-bg:
+            linear-gradient(145deg, #f0f2f6, #bdc5d1);
+
+        --appearance-text: #171717;
+        --appearance-muted: #626975;
+        --appearance-card: rgba(255,255,255,.38);
+        --appearance-border: rgba(255,255,255,.85);
+
+    }
+
+    /* APPLE LIQUID GLASS */
+
+    html[data-gym-theme="apple"] {
+
+        --appearance-bg:
+            linear-gradient(145deg, #f5f2ff, #d7dff0);
+
+        --appearance-text: #171717;
+        --appearance-muted: #66677b;
+        --appearance-card: rgba(255,255,255,.48);
+        --appearance-border: rgba(255,255,255,.85);
+
+    }
+
+    /* BLACK MODE */
+
+    html[data-gym-theme="black"] {
+
+        --appearance-bg: #171717;
+        --appearance-text: #ffffff;
+        --appearance-muted: #a1a1a1;
+        --appearance-card: #252525;
+        --appearance-border: #363636;
+
+    }
+
+
+    /* POPUP */
+
+    html body #gmAppearancePopup {
+
+        position: fixed !important;
+
+        inset: 0 !important;
+
+        margin: auto !important;
+
+        transform: none !important;
+
+        width: calc(100% - 28px) !important;
+
+        max-width: 420px !important;
+
+        height: fit-content !important;
+
+        max-height: 85dvh !important;
+
+        padding: 20px !important;
+
+        box-sizing: border-box !important;
+
+        border-radius: 28px !important;
+
+        background: var(--appearance-bg) !important;
+
+        color: var(--appearance-text) !important;
+
+        border: 1px solid
+            var(--appearance-border) !important;
+
+        box-shadow:
+            0 20px 60px rgba(0,0,0,.25) !important;
+
+        overflow-y: auto !important;
+
+    }
+
+    #gmAppearancePopup:not([open]) {
+
+        display: none !important;
+
+    }
+
+    #gmAppearancePopup[open] {
+
+        display: block !important;
+
+        animation: gmAppearanceEnter .25s ease;
+
+    }
+
+    #gmAppearancePopup::backdrop {
+
+        background: rgba(0,0,0,.28);
+
+        backdrop-filter: blur(8px);
+
+        -webkit-backdrop-filter: blur(8px);
+
+    }
+
+
+    /* HEADING */
+
+    #gmAppearancePopup .gm-appearance-heading {
+
+        display: flex;
+
+        align-items: center;
+
+        justify-content: space-between;
+
+        gap: 12px;
+
+        margin-bottom: 20px;
+
+    }
+
+    #gmAppearancePopup h2 {
+
+        margin: 0 0 5px !important;
+
+        font-size: 22px !important;
+
+        color: var(--appearance-text) !important;
+
+    }
+
+    #gmAppearancePopup small {
+
+        color: var(--appearance-muted) !important;
+
+    }
+
+
+    /* CLOSE BUTTON */
+
+    #gmAppearancePopup .gm-appearance-close {
+
+        width: 36px !important;
+
+        height: 36px !important;
+
+        padding: 0 !important;
+
+        flex-shrink: 0;
+
+        border-radius: 50% !important;
+
+        background: var(--appearance-card) !important;
+
+        color: var(--appearance-text) !important;
+
+        border: 1px solid
+            var(--appearance-border) !important;
+
+        font-size: 25px !important;
+
+        display: grid;
+
+        place-items: center;
+
+    }
+
+
+    /* THEME OPTIONS */
+
+    #gmAppearancePopup .gm-theme-options {
+
+        display: flex !important;
+
+        flex-direction: column !important;
+
+        gap: 12px !important;
+
+        padding: 0 !important;
+
+        margin: 0 !important;
+
+    }
+
+    #gmAppearancePopup .gm-theme-option {
+
+        width: 100% !important;
+
+        background: var(--appearance-card) !important;
+
+        border: 1px solid
+            var(--appearance-border) !important;
+
+        border-radius: 18px !important;
+
+        padding: 12px !important;
+
+        color: var(--appearance-text) !important;
+
+    }
+
+    #gmAppearancePopup .gm-theme-info strong {
+
+        color: var(--appearance-text) !important;
+
+    }
+
+    #gmAppearancePopup .gm-theme-option.selected {
+
+        border: 2px solid
+            var(--appearance-text) !important;
+
+    }
+
+    @keyframes gmAppearanceEnter {
+
+        from {
+            opacity: 0;
+            scale: .95;
+        }
+
+        to {
+            opacity: 1;
+            scale: 1;
+        }
+
+    }
+
+}

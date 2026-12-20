@@ -2419,9 +2419,20 @@ function updatePremiumMembers() {
                 .toLowerCase()
                 .includes(searchValue);
 
-        const matchesStatus =
-            filter === "All" ||
-            status(m) === filter;
+        const p = currentPayment(m);
+
+const isInactive =
+    days(m) <= 0 &&
+    (!p || !paymentPaid(p));
+
+const memberFilterStatus =
+    window.innerWidth >= 768
+        ? (isInactive ? "Inactive" : "Active")
+        : status(m);
+
+const matchesStatus =
+    filter === "All" ||
+    memberFilterStatus === filter;
 
         return matchesSearch && matchesStatus;
 
@@ -2549,13 +2560,10 @@ function renderPremiumMembers() {
                 <select id="pmFilter"
                     aria-label="Filter membership status">
 
-                    ${[
-                        "All",
-                        "Active",
-                        "Expiring",
-                        "Expired",
-                        "Frozen"
-                    ].map(s => `
+                    ${(window.innerWidth >= 768
+    ? ["All", "Active", "Inactive"]
+    : ["All", "Active", "Expiring", "Expired", "Frozen"]
+).map(s => `
 
                         <option
                             value="${s}"
@@ -4750,5 +4758,770 @@ async function downloadMembersExcel() {
 
 
     arrangeDesktopSettings();
+
+})();
+/* =========================================
+   GYM OS — DESKTOP FINANCIAL OVERVIEW
+   DESKTOP ONLY
+========================================= */
+
+(function () {
+
+    const desktop = window.matchMedia(
+        "(min-width: 768px)"
+    );
+
+    const originalOverview = renderPremiumOverview;
+
+    renderPremiumOverview = function (...args) {
+
+        originalOverview.apply(this, args);
+
+        if (!desktop.matches) return;
+
+        const stats = document.querySelector(
+            "#app .ov-stats"
+        );
+
+        if (!stats) return;
+
+        const paid = db.payments.filter(paymentPaid);
+
+        const revenue = sum(paid);
+
+        const cash = sum(
+            paid.filter(p => p.method === "Cash")
+        );
+
+        const upi = sum(
+            paid.filter(p => p.method === "UPI")
+        );
+
+        const pending = db.payments
+            .filter(p => !paymentPaid(p))
+            .reduce(
+                (total, p) =>
+                    total + Number(p.dueAmount || 0),
+                0
+            );
+
+        stats.classList.add("dt-finance-grid");
+
+        stats.innerHTML = `
+
+            ${overviewCard(
+                "wallet",
+                "Total Revenue",
+                money(revenue),
+                "All confirmed payments"
+            )}
+
+            ${overviewCard(
+                "cash",
+                "Cash Received",
+                money(cash),
+                "Cash payments"
+            )}
+
+            ${overviewCard(
+                "receipt",
+                "UPI Received",
+                money(upi),
+                "Online payments"
+            )}
+
+            ${overviewCard(
+                "calendar",
+                "Pending Fees",
+                money(pending),
+                "View unpaid members →"
+            )}
+
+        `;
+
+        const pendingCard = stats.lastElementChild;
+
+        pendingCard.classList.add("dt-pending-card");
+
+        pendingCard.setAttribute("role", "button");
+
+        pendingCard.tabIndex = 0;
+
+        function openPending() {
+
+            if (!desktop.matches) return;
+
+            paymentFilter = "Unpaid";
+
+            go("Payments");
+
+        }
+
+        pendingCard.onclick = openPending;
+
+        pendingCard.onkeydown = function (e) {
+
+            if (e.key === "Enter" || e.key === " ") {
+
+                e.preventDefault();
+
+                openPending();
+
+            }
+
+        };
+
+        const heading = document.createElement("h2");
+
+        heading.className = "dt-finance-heading";
+
+        heading.textContent = "Financial Overview";
+
+        stats.before(heading);
+
+    };
+
+})();
+/* DESKTOP MEMBERS — COUNTING CARDS ONLY */
+
+(function () {
+
+    const originalMembers = renderPremiumMembers;
+
+    renderPremiumMembers = function (...args) {
+
+        originalMembers.apply(this, args);
+
+        if (window.innerWidth < 768) return;
+
+        const stats = document.querySelector(
+            "#app .pm-stats"
+        );
+
+        if (!stats) return;
+
+        const total = db.members.length;
+
+        const inactive = db.members.filter(m => {
+
+            const p = currentPayment(m);
+
+            return days(m) <= 0 &&
+                (!p || !paymentPaid(p));
+
+        }).length;
+
+        const active = total - inactive;
+
+        stats.classList.add("dt-member-counts");
+
+        stats.innerHTML = `
+
+            ${overviewCard(
+                "users",
+                "Total Members",
+                total,
+                "Registered members"
+            )}
+
+            ${overviewCard(
+                "crown",
+                "Active Members",
+                active,
+                "Valid memberships"
+            )}
+
+            ${overviewCard(
+                "calendar",
+                "Inactive Members",
+                inactive,
+                "Days Expired and Unpaid"
+            )}
+
+        `;
+
+    };
+
+})();
+/* =========================================
+   DESKTOP PAYMENTS — TWO COUNTING CARDS
+========================================= */
+
+(function () {
+
+    const originalPayments = renderPayments;
+
+    renderPayments = function (...args) {
+
+        originalPayments.apply(this, args);
+
+        if (window.innerWidth < 768) return;
+
+        const stats = document.querySelector(
+            "#app .stats"
+        );
+
+        if (!stats) return;
+
+        const paidMembers = db.members.filter(m => {
+
+            const p = currentPayment(m);
+
+            return p && paymentPaid(p);
+
+        });
+
+        const unpaidMembers = db.members.filter(m => {
+
+            const p = currentPayment(m);
+
+            return p && !paymentPaid(p);
+
+        });
+
+        const pendingFees = db.payments
+            .filter(p => !paymentPaid(p))
+            .reduce((total, p) => {
+
+                return total + Number(p.dueAmount || 0);
+
+            }, 0);
+
+        stats.classList.add("dt-payment-counts");
+
+        stats.innerHTML = `
+
+            ${card(
+                "Paid Members",
+                paidMembers.length,
+                "Recorded payments"
+            )}
+
+            ${card(
+                "Unpaid Members",
+                unpaidMembers.length,
+                money(pendingFees) + " pending"
+            )}
+
+        `;
+
+        enhancePaymentsDesign();
+
+    };
+
+})();
+/* =========================================
+   DESKTOP REPORTS — FOUR FINANCIAL CARDS
+========================================= */
+
+(function () {
+
+    const originalReports = renderFinancialReports;
+
+    renderFinancialReports = function (...args) {
+
+        originalReports.apply(this, args);
+
+        if (window.innerWidth < 768) return;
+
+        const stats = document.querySelector(
+            "#app .stats"
+        );
+
+        if (!stats) return;
+
+        const cards = Array.from(stats.children);
+
+        const requiredCards = [
+            "total revenue",
+            "cash received",
+            "upi received",
+            "pending fees"
+        ];
+
+        cards.forEach(item => {
+
+            const content = item.textContent
+                .trim()
+                .toLowerCase();
+
+            const keep = requiredCards.some(
+                name => content.startsWith(name)
+            );
+
+            if (!keep) item.remove();
+
+        });
+
+        stats.classList.add("dt-report-counts");
+
+        // Rename Pending Fees to Fees Pending
+
+        const walker = document.createTreeWalker(
+            stats,
+            NodeFilter.SHOW_TEXT
+        );
+
+        let node;
+
+        while (node = walker.nextNode()) {
+
+            if (
+                node.textContent.trim().toLowerCase()
+                === "pending fees"
+            ) {
+
+                node.textContent = "Fees Pending";
+
+            }
+
+        }
+
+    };
+
+})();
+/* =========================================
+   DESKTOP NOTIFICATIONS — REMOVE TOP CARDS
+========================================= */
+
+(function () {
+
+    const originalNotifications =
+        renderExpiryNotifications;
+
+    renderExpiryNotifications = function (...args) {
+
+        originalNotifications.apply(this, args);
+
+        if (window.innerWidth < 768) return;
+
+        const stats = document.querySelector(
+            "#app .stats"
+        );
+
+        if (stats) {
+            stats.remove();
+        }
+
+        const firstPanel = document.querySelector(
+            "#app .payment-panel"
+        );
+
+        if (firstPanel) {
+
+            firstPanel.classList.add(
+                "dt-notification-first"
+            );
+
+        }
+
+    };
+
+})();
+/* =========================================
+   DESKTOP SETTINGS — PREMIUM POPUPS
+========================================= */
+
+(function () {
+
+    const desktop = window.matchMedia(
+        "(min-width: 768px)"
+    );
+
+    function setupDesktopPopups() {
+
+        if (!desktop.matches) return;
+
+        const layout = document.getElementById(
+            "desktopSettingsLayout"
+        );
+
+        if (!layout) return;
+
+        layout.querySelectorAll(".ds-option")
+            .forEach(option => {
+
+                if (option.dataset.popupReady) return;
+
+                const summary =
+                    option.querySelector("summary");
+
+                const content =
+                    option.querySelector(".ds-content");
+
+                if (!summary || !content) return;
+
+                option.dataset.popupReady = "true";
+
+                const title =
+                    summary.querySelector("strong")
+                    ?.textContent || "Settings";
+
+                const popup =
+                    document.createElement("dialog");
+
+                popup.className = "dt-settings-popup";
+
+                const heading =
+                    document.createElement("div");
+
+                heading.className =
+                    "dt-popup-heading";
+
+                const titleElement =
+                    document.createElement("h2");
+
+                titleElement.textContent = title;
+
+                const close =
+                    document.createElement("button");
+
+                close.type = "button";
+
+                close.className = "dt-popup-close";
+
+                close.setAttribute(
+                    "aria-label",
+                    "Close popup"
+                );
+
+                close.innerHTML = "&times;";
+
+                heading.append(titleElement, close);
+
+                popup.append(heading, content);
+
+                option.after(popup);
+
+                option.open = false;
+
+                summary.setAttribute(
+                    "aria-haspopup",
+                    "dialog"
+                );
+
+                popup.setAttribute(
+                    "aria-label",
+                    title
+                );
+
+                summary.addEventListener(
+                    "click",
+                    event => {
+
+                        event.preventDefault();
+
+                        if (!desktop.matches) return;
+
+                        if (!popup.open) {
+
+                            popup.showModal();
+
+                            popup.scrollTop = 0;
+
+                        }
+
+                    }
+                );
+
+                close.addEventListener(
+                    "click",
+                    () => popup.close()
+                );
+
+                popup.addEventListener(
+                    "click",
+                    event => {
+
+                        if (event.target !== popup) return;
+
+                        const rect =
+                            popup.getBoundingClientRect();
+
+                        const outside =
+                            event.clientX < rect.left ||
+                            event.clientX > rect.right ||
+                            event.clientY < rect.top ||
+                            event.clientY > rect.bottom;
+
+                        if (outside) popup.close();
+
+                    }
+                );
+
+                popup.addEventListener(
+                    "close",
+                    () => {
+
+                        if (summary.isConnected) {
+                            summary.focus();
+                        }
+
+                    }
+                );
+
+            });
+
+    }
+
+    const observer = new MutationObserver(
+        setupDesktopPopups
+    );
+
+    observer.observe(
+        document.getElementById("app"),
+        {
+            childList: true,
+            subtree: true
+        }
+    );
+
+    desktop.addEventListener("change", event => {
+
+        if (!event.matches) {
+
+            document.querySelectorAll(
+                ".dt-settings-popup[open]"
+            ).forEach(popup => popup.close());
+
+        } else {
+
+            setupDesktopPopups();
+
+        }
+
+    });
+
+    setupDesktopPopups();
+
+})();
+/* =========================================
+   DESKTOP — MEMBERS OVERVIEW & ACTIVITY
+========================================= */
+
+(function () {
+
+    const desktop = window.matchMedia(
+        "(min-width: 768px)"
+    );
+
+    /* MEMBERS OVERVIEW */
+
+    const oldOverview = renderPremiumOverview;
+
+    renderPremiumOverview = function (...args) {
+
+        oldOverview.apply(this, args);
+
+        if (!desktop.matches) return;
+
+        const panels = document.querySelector(
+            "#app .ov-panels"
+        );
+
+        if (!panels) return;
+
+        const total = db.members.length;
+
+        const inactive = db.members.filter(m => {
+
+            const p = currentPayment(m);
+
+            return days(m) <= 0 &&
+                (!p || !paymentPaid(p));
+
+        }).length;
+
+        const active = total - inactive;
+
+        const section = document.createElement(
+            "section"
+        );
+
+        section.className = "dt-members-overview";
+
+        section.innerHTML = `
+
+            <h2 class="dt-finance-heading">
+                Members Overview
+            </h2>
+
+            <div class="ov-stats dt-overview-members">
+
+                ${overviewCard(
+                    "users",
+                    "Total Members",
+                    total,
+                    "Registered members"
+                )}
+
+                ${overviewCard(
+                    "crown",
+                    "Active Members",
+                    active,
+                    "Valid memberships"
+                )}
+
+                ${overviewCard(
+                    "calendar",
+                    "Inactive Members",
+                    inactive,
+                    "Days Expired and Unpaid"
+                )}
+
+            </div>
+
+        `;
+
+        panels.replaceWith(section);
+
+    };
+
+
+    /* REPORTS — RECENT ACTIVITY */
+
+    const oldReports = renderFinancialReports;
+
+    renderFinancialReports = function (...args) {
+
+        oldReports.apply(this, args);
+
+        if (!desktop.matches) return;
+
+        const heading = Array.from(
+            document.querySelectorAll("#app h2")
+        ).find(h =>
+            h.textContent.trim().toLowerCase()
+            === "confirmed transactions"
+        );
+
+        const panel = heading?.closest(".panel");
+
+        if (!panel) return;
+
+
+        /* CONFIRMED PAYMENT ACTIVITY */
+
+        const payments = db.payments
+            .filter(paymentPaid)
+            .map(p => ({
+
+                type: "payment",
+
+                title: "Payment Received",
+
+                name: db.members.find(
+                    m => m.id === p.memberId
+                )?.name || "Member",
+
+                date: p.date || "",
+
+                method: p.method || "",
+
+                value: "+ " + money(p.amount)
+
+            }));
+
+
+        /* NEW MEMBER ACTIVITY */
+
+        const members = db.members.map(m => ({
+
+            type: "member",
+
+            title: "New Member Added",
+
+            name: m.name,
+
+            date: firstJoin(m) || "",
+
+            method: "",
+
+            value: "+ Member"
+
+        }));
+
+
+        /* LATEST ACTIVITY */
+
+        const activities = [
+            ...payments,
+            ...members
+        ]
+        .filter(item =>
+            String(item.date).startsWith(reportMonth)
+        )
+        .sort((a, b) =>
+            String(b.date).localeCompare(
+                String(a.date)
+            )
+        )
+        .slice(0, 10);
+
+
+        panel.classList.add("dt-activity-panel");
+
+        panel.innerHTML = `
+
+            <h2>Recent Activity</h2>
+
+            <div class="dt-activity-list">
+
+                ${activities.length
+                    ? activities.map(item => `
+
+                    <div class="dt-activity-row">
+
+                        <div class="dt-activity-icon">
+
+                            ${item.type === "payment"
+                                ? "₹"
+                                : gymIcon("users")
+                            }
+
+                        </div>
+
+                        <div class="dt-activity-info">
+
+                            <strong>
+                                ${esc(item.title)}
+                            </strong>
+
+                            <small>
+
+                                ${esc(item.name)}
+
+                                ${item.method
+                                    ? " · " + esc(item.method)
+                                    : ""
+                                }
+
+                                · ${esc(item.date)}
+
+                            </small>
+
+                        </div>
+
+                        <span class="dt-activity-value">
+
+                            ${esc(item.value)}
+
+                        </span>
+
+                    </div>
+
+                `).join("")
+
+                : `<div class="dt-activity-empty">
+                    No activity for this month.
+                   </div>`
+
+                }
+
+            </div>
+
+        `;
+
+    };
 
 })();

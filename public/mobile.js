@@ -4337,3 +4337,126 @@ moving = true;
     });
 
 })();
+/* =========================================
+   MOBILE APPEARANCE POPUP
+========================================= */
+
+(function () {
+
+    const mobile = window.matchMedia(
+        "(max-width: 767px)"
+    );
+
+    document.addEventListener("click", function (e) {
+
+        if (!mobile.matches) return;
+
+        const summary = e.target.closest(
+            "#gmThemeSettings > summary"
+        );
+
+        if (!summary) return;
+
+        e.preventDefault();
+        e.stopImmediatePropagation();
+
+        const settings = summary.parentElement;
+
+        settings.open = false;
+
+        const options = settings.querySelector(
+            ".gm-theme-options"
+        );
+
+        if (!options) return;
+
+        if (document.getElementById(
+            "gmAppearancePopup"
+        )) return;
+
+        const popup = document.createElement("dialog");
+
+        popup.id = "gmAppearancePopup";
+
+        popup.setAttribute(
+            "aria-label",
+            "Appearance"
+        );
+
+        popup.innerHTML = `
+
+            <div class="gm-appearance-heading">
+
+                <div>
+                    <h2>Appearance</h2>
+                    <small>Choose your mobile theme</small>
+                </div>
+
+                <button type="button"
+                    class="gm-appearance-close"
+                    aria-label="Close">
+                    &times;
+                </button>
+
+            </div>
+
+        `;
+
+        popup.append(options);
+
+        settings.after(popup);
+
+        popup.addEventListener("close", () => {
+
+            settings.append(options);
+
+            settings.open = false;
+
+            popup.remove();
+
+            summary.focus({ preventScroll: true });
+
+        });
+
+        popup.querySelector(
+            ".gm-appearance-close"
+        ).onclick = () => popup.close();
+
+        popup.addEventListener("click", event => {
+
+            if (event.target !== popup) return;
+
+            const rect = popup.getBoundingClientRect();
+
+            if (
+                event.clientX < rect.left ||
+                event.clientX > rect.right ||
+                event.clientY < rect.top ||
+                event.clientY > rect.bottom
+            ) {
+                popup.close();
+            }
+
+        });
+
+        popup.showModal();
+
+        popup.scrollTop = 0;
+
+    }, true);
+
+    mobile.addEventListener("change", () => {
+
+        if (!mobile.matches) {
+
+            const popup = document.getElementById(
+                "gmAppearancePopup"
+            );
+
+            if (popup?.open) popup.close();
+
+        }
+
+    });
+
+})();
