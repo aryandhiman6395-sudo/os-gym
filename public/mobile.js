@@ -323,7 +323,7 @@ const upiReceived = sum(
                 symbol: "rupee",
                 description:
                     money(p.amount) + " • " +
-                    (member(p.memberId)?.name || "Member"),
+                    (paymentMember(p)?.name || "Member"),
                 date: p.paidAt || p.date,
                 tag: "+ " + money(p.amount)
             }))
@@ -754,419 +754,314 @@ const upiReceived = sum(
        OVERVIEW PAGE
        ===================================== */
 
-    function mobileOverview() {
+ function mobileOverview() {
 
-        // FINANCIAL OVERVIEW CALCULATIONS
+    const total = db.members.length;
 
-const financeMonth = date().slice(0, 7);
+    const active = db.members.filter(m =>
+        ["Active", "Expiring"].includes(status(m))
+    ).length;
 
-const financePaid = db.payments.filter(p =>
-    paymentPaid(p) &&
-    String(p.date || p.paidAt || "")
-        .startsWith(financeMonth)
-);
+    const expiring = db.members.filter(m =>
+        status(m) === "Expiring"
+    ).length;
 
-const financeSum = records =>
-    records.reduce((total, p) =>
-        total + Number(p.amount || 0), 0
-    );
+    const expired = db.members.filter(m =>
+        status(m) === "Expired"
+    ).length;
 
-const financeRevenue = financeSum(financePaid);
+    const joined = db.members.filter(m =>
+        firstJoin(m).startsWith(month())
+    ).length;
+const healthTotal = db.members.length;
 
-const financeCash = financeSum(
-    financePaid.filter(p =>
-        String(p.method || "").trim().toLowerCase() === "cash"
-    )
-);
+const healthInactive = db.members.filter(m =>
+    ["Expired", "Frozen"].includes(status(m))
+).length;
 
-const financeUPI = financeSum(
-    financePaid.filter(p =>
-        String(p.method || "").trim().toLowerCase() === "upi"
-    )
-);
+const healthActive = healthTotal - healthInactive;
 
-const financeUnpaid = db.payments.filter(p =>
-    !paymentPaid(p)
-);
+const healthExpired = db.members.filter(m =>
+    status(m) === "Expired"
+).length;
 
-const financePending = financeUnpaid.reduce(
-    (total, p) => total + Number(p.dueAmount || 0),
-    0
-);
+const healthPercent = healthTotal
+    ? Math.round((healthActive / healthTotal) * 100)
+    : 0;
 
-const financeUnpaidCount = new Set(
-    financeUnpaid.map(p => p.memberId)
-).size;
+const healthCircle = 2 * Math.PI * 48;
 
-        const hour = new Date().getHours();
+const healthOffset = healthCircle *
+    (1 - healthPercent / 100);
+    $("#app").innerHTML = `
 
-        const greeting = hour < 12
-            ? "Good Morning"
-            : hour < 17
-                ? "Good Afternoon"
-                : "Good Evening";
+        <div class="gym-mobile-only gm-v2-page gm-new-home">
 
-        const name = (ownerProfile.name || "Owner")
-            .trim().split(/\s+/)[0];
+           <!-- MEMBERSHIP HEALTH CARD -->
 
-        const total = db.members.length;
+<section class="gm-health-card">
 
-        const active = db.members.filter(m =>
-            ["Active", "Expiring"].includes(status(m))
-        ).length;
+    <div class="gm-health-header">
 
-        const expiring = db.members.filter(m =>
-            status(m) === "Expiring"
-        ).length;
+        <div>
+            <h2>Membership Health</h2>
+            <small>Live membership overview</small>
+        </div>
 
-        const expired = db.members.filter(m =>
-            status(m) === "Expired"
-        ).length;
+        <button type="button"
+            class="gm-health-link"
+            onclick="go('Members')"
+            aria-label="View members">
 
-        const joined = db.members.filter(m =>
-            firstJoin(m).startsWith(month())
-        ).length;
+            ↗
 
-        const paid = db.payments.filter(paymentPaid);
+        </button>
 
-        const revenue = sum(paid.filter(p =>
-            p.date?.startsWith(month())
-        ));
-
-        const expenses = sum(db.expenses.filter(e =>
-            e.date?.startsWith(month())
-        ));
-
-        const oldRevenue = sum(paid.filter(p =>
-            p.date?.startsWith(previousMonth())
-        ));
-
-        const oldExpenses = sum(db.expenses.filter(e =>
-            e.date?.startsWith(previousMonth())
-        ));
-
-        const percent = total
-            ? Math.round(active / total * 100)
-            : 0;
-
-        $("#app").innerHTML = `
-
-            <div class="gym-mobile-only gm-v2-page">
-
-                <h1 class="gm-greeting">
-                    ${greeting}, ${esc(name)} 👋
-                </h1>
-
-                <p class="gm-subtitle">
-                    Here's your gym overview for today.
-                </p>
-
-                <div class="gm-overview-banner">
-
-                    <div class="gm-banner-copy">
-
-                        <h2>Your Gym.<br>Your Control.</h2>
-
-                        <p>
-                            Members, Payments,<br>
-                            Reports & More.
-                        </p>
-
-                    </div>
-
-                    <div class="gm-dumbbells"
-                        aria-hidden="true">
-
-                        <div class="gm-weight gm-weight-one">
-                            <i></i><b></b><i></i>
-                        </div>
-
-                        <div class="gm-weight gm-weight-two">
-                            <i></i><b></b><i></i>
-                        </div>
-
-                    </div>
-
-                </div>
-
-                <div class="gm-stats">
-
-                    ${metric(
-                        "users", "Total Members", total,
-                        `<span class="gm-positive">
-                            +${joined} this month
-                        </span>`, "purple"
-                    )}
-
-                    ${metric(
-                        "check", "Active Members", active,
-                        "Valid memberships", "green"
-                    )}
-
-                    ${metric(
-                        "clock", "Expiring Soon", expiring,
-                        "Within 2 days", "orange"
-                    )}
-
-                    ${metric(
-                        "expired", "Expired Members", expired,
-                        "Renew to reactivate", "red"
-                    )}
-
-                </div>
-
-               <!-- NEW FINANCIAL OVERVIEW -->
-
-<section class="gm-finance-overview">
-
-    <div class="gm-finance-heading">
-        <h2>Financial Overview</h2>
-        <span>This Month</span>
     </div>
 
-    <div class="gm-revenue-card">
+    <div class="gm-health-content">
 
-        <div class="gm-revenue-top">
+        <div class="gm-health-ring">
 
-            <span>Total Revenue Collected</span>
+            <svg viewBox="0 0 120 120">
 
-            ${svg("wallet")}
+                <circle
+                    class="gm-health-track"
+                    cx="60"
+                    cy="60"
+                    r="48"/>
 
-        </div>
+                <circle
+                    class="gm-health-progress"
+                    cx="60"
+                    cy="60"
+                    r="48"
+                    stroke-dasharray="${healthCircle}"
+                    stroke-dashoffset="${healthOffset}"
+                    style="
+                        --ring-length:${healthCircle};
+                        --ring-offset:${healthOffset};
+                    "/>
 
-        <strong class="gm-revenue-value">
-            ${money(financeRevenue)}
-        </strong>
+            </svg>
 
-        <div class="gm-revenue-success">
-            ${svg("check")}
-            ${financePaid.length} payments received
-        </div>
+            <div class="gm-health-percent">
 
-        <div class="gm-revenue-breakdown">
+                <strong>${healthPercent}%</strong>
+                <small>Active</small>
 
-            <div>
-                <small>Cash Received</small>
-                <strong>${money(financeCash)}</strong>
             </div>
 
-            <div>
-                <small>UPI Received</small>
-                <strong>${money(financeUPI)}</strong>
+        </div>
+
+        <div class="gm-health-stats">
+
+            <div class="gm-health-stat">
+                <span>
+                    <i class="health-dot total"></i>
+                    Total Members
+                </span>
+                <strong>${healthTotal}</strong>
+            </div>
+
+            <div class="gm-health-stat">
+                <span>
+                    <i class="health-dot active"></i>
+                    Active
+                </span>
+                <strong>${healthActive}</strong>
+            </div>
+
+            <div class="gm-health-stat">
+                <span>
+                    <i class="health-dot inactive"></i>
+                    Inactive
+                </span>
+                <strong>${healthInactive}</strong>
+            </div>
+
+            <div class="gm-health-stat">
+                <span>
+                    <i class="health-dot expired"></i>
+                    Expired
+                </span>
+                <strong>${healthExpired}</strong>
             </div>
 
         </div>
 
     </div>
 
-    <button type="button"
-        class="gm-pending-card"
-        id="gmOpenPendingFees">
+    <div class="gm-health-footer ${
+        healthTotal && healthInactive === 0
+        ? "healthy"
+        : "attention"
+    }">
 
-        <div class="gm-pending-main">
+        <span class="gm-health-indicator"></span>
 
-            <div class="gm-pending-icon">
-                ${svg("wallet")}
-            </div>
+        <span>
+            ${
+                healthTotal === 0
+                ? "Add your first gym member"
+                : healthInactive === 0
+                ? "All memberships are active"
+                : healthInactive + " inactive memberships"
+            }
+        </span>
 
-            <div class="gm-pending-info">
-
-                <small>Pending Fees</small>
-
-                <strong>
-                    ${money(financePending)}
-                </strong>
-
-            </div>
-
-            ${svg("arrow")}
-
-        </div>
-
-        <div class="gm-pending-footer">
-
-            <span>
-                ${financeUnpaidCount} unpaid members
-            </span>
-
-            <b>View Members →</b>
-
-        </div>
-
-    </button>
+    </div>
 
 </section>
+            <section class="gm-quick-access">
 
-            </div>
-        `;
-        // PENDING FEES POPUP
+                <h2>Quick Access</h2>
 
-$("#gmOpenPendingFees").onclick = () => {
+                <div class="gm-quick-grid">
 
-    const oldPopup = document.getElementById(
-        "gmPendingFeesPopup"
-    );
+                    <button type="button"
+                        class="gm-quick-card qa-members"
+                       data-quick-page="Members">
 
-    if (oldPopup) oldPopup.remove();
+                        <div class="gm-quick-top">
+                            <div class="gm-quick-icon">
+                                ${svg("users")}
+                            </div>
+                            <span>↗</span>
+                        </div>
 
-    const popup = document.createElement("dialog");
+                        <strong>Members</strong>
+                        <small>Manage members</small>
 
-    popup.id = "gmPendingFeesPopup";
-    popup.className = "gm-finance-popup";
+                    </button>
 
-    popup.innerHTML = `
+                    <button type="button"
+                        class="gm-quick-card qa-payments"
+                     data-quick-page="Payments">
 
-        <div class="gm-finance-popup-head">
+                        <div class="gm-quick-top">
+                            <div class="gm-quick-icon">
+                                ${svg("wallet")}
+                            </div>
+                            <span>↗</span>
+                        </div>
 
-            <h2>Pending Payments</h2>
+                        <strong>Payments</strong>
+                        <small>Manage fees</small>
 
-            <button type="button"
-                id="gmClosePendingFees"
-                aria-label="Close pending payments">
-                ×
-            </button>
+                    </button>
+
+                    <button type="button"
+                        class="gm-quick-card qa-reports"
+                       data-quick-page="Reports">
+
+                        <div class="gm-quick-top">
+                            <div class="gm-quick-icon">
+                                <svg viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    stroke-width="1.8">
+                                    <rect x="3" y="13"
+                                        width="4" height="8" rx="1"/>
+                                    <rect x="10" y="3"
+                                        width="4" height="18" rx="1"/>
+                                    <rect x="17" y="8"
+                                        width="4" height="13" rx="1"/>
+                                </svg>
+                            </div>
+                            <span>↗</span>
+                        </div>
+
+                        <strong>Reports</strong>
+                        <small>Financial reports</small>
+
+                    </button>
+
+                    <button type="button"
+                        class="gm-quick-card qa-settings"
+                      data-quick-page="Settings">
+
+                        <div class="gm-quick-top">
+                            <div class="gm-quick-icon">
+                                <svg viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    stroke-width="1.8"
+                                    stroke-linecap="round">
+                                    <path d="M4 6h16M4 12h16M4 18h16"/>
+                                    <circle cx="8" cy="6" r="2"
+                                        fill="currentColor"/>
+                                    <circle cx="16" cy="12" r="2"
+                                        fill="currentColor"/>
+                                    <circle cx="10" cy="18" r="2"
+                                        fill="currentColor"/>
+                                </svg>
+                            </div>
+                            <span>↗</span>
+                        </div>
+
+                        <strong>Settings</strong>
+                        <small>Manage workspace</small>
+
+                    </button>
+
+                </div>
+<button type="button"
+    class="gm-home-add-member"
+    id="gmHomeAddMember"
+    onclick="editMember()">
+
+    <span class="gm-home-plus">
+        <svg viewBox="0 0 24 24"
+            width="22" height="22"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round">
+
+            <path d="M12 5v14M5 12h14"/>
+
+        </svg>
+    </span>
+
+    <span class="gm-home-add-text">
+        <strong>Add Member</strong>
+        <small>Register a new gym member</small>
+    </span>
+
+    <span class="gm-home-add-arrow">
+        <svg viewBox="0 0 24 24"
+            width="18" height="18"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round">
+
+            <path d="m9 6 6 6-6 6"/>
+
+        </svg>
+    </span>
+
+</button>
+            </section>
 
         </div>
-
-        <div class="gm-outstanding-summary">
-
-            <small>Total Outstanding</small>
-
-            <strong>${money(financePending)}</strong>
-
-            <span>
-                ${financeUnpaidCount} unpaid members
-            </span>
-
-        </div>
-
-        <div class="gm-unpaid-list">
-
-            ${financeUnpaid.length
-                ? financeUnpaid.map(p => {
-
-                    const m = member(p.memberId);
-
-                    return `
-
-                        <button type="button"
-                            class="gm-unpaid-row"
-                            data-due-id="${esc(p.id)}">
-
-                            <div class="gm-unpaid-avatar">
-
-                                ${esc(initials(
-                                    m?.name || "Member"
-                                ))}
-
-                            </div>
-
-                            <div class="gm-unpaid-info">
-
-                                <strong>
-                                    ${esc(m?.name || "Member")}
-                                </strong>
-
-                                <small>
-                                    ${esc(m?.phone || "")}
-                                </small>
-
-                                <small>
-                                    Expiry:
-                                    ${formattedDate(
-                                        p.cycleEnd || m?.end
-                                    )}
-                                </small>
-
-                            </div>
-
-                            <div class="gm-unpaid-amount">
-
-                                <strong>
-                                    ${money(p.dueAmount)}
-                                </strong>
-
-                                <span>Unpaid</span>
-
-                            </div>
-
-                            ${svg("arrow")}
-
-                        </button>
-
-                    `;
-
-                }).join("")
-
-                : `
-
-                    <div class="gm-finance-empty">
-
-                        ${svg("check")}
-
-                        <h3>All payments collected!</h3>
-
-                        <p>No pending fees right now.</p>
-
-                    </div>
-
-                `
-            }
-
-        </div>
-
     `;
 
-    document.body.appendChild(popup);
+    document.querySelectorAll(
+        ".gm-new-home [data-quick-page]"
+    ).forEach(button => {
 
-    popup.querySelector(
-        "#gmClosePendingFees"
-    ).onclick = () => popup.close();
+        button.addEventListener("click", () => {
 
-    // CLOSE WHEN CLICKING OUTSIDE
-
-    popup.addEventListener("click", event => {
-
-        if (event.target !== popup) return;
-
-        const rect = popup.getBoundingClientRect();
-
-        if (
-            event.clientX < rect.left ||
-            event.clientX > rect.right ||
-            event.clientY < rect.top ||
-            event.clientY > rect.bottom
-        ) {
-            popup.close();
-        }
-
-    });
-
-    // OPEN EXISTING PAYMENT DETAILS
-
-    popup.querySelectorAll("[data-due-id]")
-        .forEach(button => {
-
-            button.onclick = () => {
-
-                const paymentId = button.dataset.dueId;
-
-                popup.close();
-
-                openPaymentDetails(paymentId);
-
-            };
+            go(button.dataset.quickPage);
 
         });
 
-    popup.addEventListener("close", () => {
-        popup.remove();
-    }, { once: true });
+    });
 
-    popup.showModal();
-
-};
-    }
+}
 
     /* =====================================
        MEMBERS PAGE
@@ -1523,13 +1418,11 @@ function decorateDetailActions() {
 function openMemberDetails(memberId) {
 
     const m = member(memberId);
-
     if (!m) return;
 
-    const p = currentPayment(m);
     const dialog = $("#modal");
-
     const state = status(m);
+
     const remaining = Math.max(0, days(m));
 
     const duration = Math.round(
@@ -1541,22 +1434,14 @@ function openMemberDetails(memberId) {
         Number.isFinite(duration) && duration > 0;
 
     const progress = validDuration
-        ? Math.max(0, Math.min(100,
+        ? Math.round(Math.min(100,
             remaining / duration * 100))
         : 0;
 
-    const badge = `
-        <span class="gm-profile-status"
-            data-status="${esc(state)}">
-            ${esc(state)}
-        </span>
-    `;
-
-    const paymentState = !p
-        ? "Pending"
-        : paymentPaid(p) ? "Paid" : "Due";
-
-    dialog.classList.remove("gm-premium-payment");
+    dialog.classList.remove(
+        "gm-premium-payment",
+        "gm-popup-closing"
+    );
 
     dialog.classList.add(
         "gm-premium-member",
@@ -1567,182 +1452,190 @@ function openMemberDetails(memberId) {
 
     $("#fields").innerHTML = `
 
-        <div class="gm-member-profile md-profile">
+        <div class="modern-details">
 
-            <div class="gm-profile-initials">
-                ${esc(initials(m.name))}
-            </div>
+            <p class="modern-subtitle">
+                Membership Information
+            </p>
 
-            <div class="md-identity">
+            <div class="modern-profile">
 
-                <div class="md-name">
-                    <h2>${esc(m.name)}</h2>
-                    ${badge}
+                <div class="modern-avatar">
+                    ${esc(initials(m.name))}
                 </div>
 
-                <small>
-                    Member ID: #${esc(
-                        String(m.id).slice(-8).toUpperCase()
-                    )}
-                </small>
+                <div class="modern-identity">
+
+                    <h2>${esc(m.name)}</h2>
+
+                    <small>
+                        Member ID: #${esc(
+                            String(m.id)
+                            .slice(-8)
+                            .toUpperCase()
+                        )}
+                    </small>
+
+                </div>
+
+                <span class="modern-status"
+                    data-status="${esc(state)}">
+
+                    ${esc(state)}
+
+                </span>
 
             </div>
 
-        </div>
+            <div class="modern-hero">
 
-        <div class="md-info">
+                <div class="modern-hero-top">
 
-            ${detailRow(
-                "phone",
-                "Phone",
-                m.phone || "Not available"
-            )}
+                    <div>
 
-            ${detailRow(
-                "calendar",
-                "Joined",
-                formattedDate(firstJoin(m))
-            )}
+                        <small>Membership</small>
 
-            ${detailRow(
-                "calendar",
-                "Expiry",
-                formattedDate(m.end)
-            )}
+                        <h2>
+                            ${validDuration
+                                ? duration + " Days"
+                                : "—"}
+                        </h2>
 
-            ${detailRow(
-                "wallet",
-                "Fee",
-                money(m.fee || 0)
-            )}
+                        <p>${remaining} Days Remaining</p>
 
-        </div>
+                    </div>
 
-        <div class="md-metrics">
+                    <div class="modern-hero-icon">
+                        ${detailIcon("calendar")}
+                    </div>
 
-            <div class="md-tile">
+                </div>
 
-                ${detailIcon("calendar")}
+                <div class="modern-progress-row">
 
-                <div>
-                    <small>Membership</small>
+                    <div class="modern-progress">
+
+                        <i style="width:${progress}%"></i>
+
+                    </div>
+
+                    <strong>${progress}%</strong>
+
+                </div>
+
+            </div>
+
+            <div class="modern-metrics">
+
+                <div class="modern-metric">
+
+                    ${detailIcon("calendar")}
+
+                    <small>Joined</small>
 
                     <strong>
-                        ${validDuration
-                            ? duration + " Days"
-                            : "—"}
+                        ${esc(formattedDate(firstJoin(m)))}
                     </strong>
+
                 </div>
 
-                <div class="md-progress">
-                    <i style="width:${progress}%"></i>
+                <div class="modern-metric">
+
+                    ${detailIcon("calendar")}
+
+                    <small>Expiry</small>
+
+                    <strong>
+                        ${esc(formattedDate(m.end))}
+                    </strong>
+
+                </div>
+
+                <div class="modern-metric">
+
+                    ${detailIcon("wallet")}
+
+                    <small>Monthly Fee</small>
+
+                    <strong>
+                        ${money(m.fee || 0)}
+                    </strong>
+
                 </div>
 
             </div>
 
-            <div class="md-tile">
+            <div class="modern-contact">
 
-                ${detailIcon("clock")}
+                ${detailIcon("phone")}
 
-                <div>
-                    <small>Remaining</small>
-                    <strong>${remaining} Days</strong>
-                </div>
+                <span>Phone</span>
 
-                <small class="md-tile-note">
-                    Current cycle
-                </small>
+                <strong>
+                    ${esc(m.phone || "Not available")}
+                </strong>
+
+            </div>
+
+            <h3 class="modern-heading">
+                Member Actions
+            </h3>
+
+            <div class="modern-actions">
+
+                <button type="button"
+                    data-modern-action="edit">
+
+                    ${detailIcon("edit")}
+
+                    <strong>Edit Member</strong>
+
+                </button>
+
+                <button type="button"
+                    class="modern-primary"
+                    data-modern-action="renew">
+
+                    ${detailIcon("renew")}
+
+                    <strong>Renew Membership</strong>
+
+                </button>
+
+                <button type="button"
+                    data-modern-action="freeze">
+
+                    ${detailIcon("freeze")}
+
+                    <strong>
+                        ${m.frozen
+                            ? "Unfreeze Member"
+                            : "Freeze Member"}
+                    </strong>
+
+                </button>
+
+                <button type="button"
+                    class="modern-danger"
+                    data-modern-action="delete">
+
+                    ${detailIcon("delete")}
+
+                    <strong>Delete Member</strong>
+
+                </button>
 
             </div>
 
         </div>
 
-        <div class="md-status-card">
-
-            ${detailIcon("calendar")}
-
-            <div>
-                <strong>Membership Status</strong>
-
-                <small>
-                    Expiry: ${formattedDate(m.end)}
-                </small>
-            </div>
-
-            ${badge}
-
-        </div>
-
-        <div class="md-status-card">
-
-            ${detailIcon("wallet")}
-
-            <div>
-                <strong>Payment Status</strong>
-                <small>${money(m.fee || 0)}</small>
-            </div>
-
-            <span class="gm-profile-status"
-                data-status="${paymentState}">
-
-                ${!p ? "Not Set Up" : paymentState}
-
-            </span>
-
-        </div>
-
-        <h3 class="gm-actions-heading">
-            Quick Actions
-        </h3>
-
-        <div class="gm-detail-actions">
-
-            <button type="button" data-action="edit">
-                Edit Member
-            </button>
-
-            <button type="button" data-action="renew">
-                Renew Membership
-            </button>
-
-            ${!p ? `
-
-                <button type="button" data-action="setup">
-                    Set Up Payment
-                </button>
-
-            ` : !paymentPaid(p) ? `
-
-                <button type="button" data-action="cash">
-                    Confirm Cash Payment
-                </button>
-
-                <button type="button" data-action="upi">
-                    Pay via UPI
-                </button>
-
-            ` : ""}
-
-            <button type="button" data-action="freeze">
-                ${m.frozen ? "Unfreeze" : "Freeze"} Member
-            </button>
-
-            <button type="button"
-                data-action="delete"
-                class="gm-negative">
-
-                Delete Member
-
-            </button>
-
-        </div>
     `;
 
-    decorateDetailActions();
-
     $("#form").onsubmit = event => {
+
         event.preventDefault();
         dialog.close();
+
     };
 
     const actions = {
@@ -1751,16 +1644,6 @@ function openMemberDetails(memberId) {
 
         renew: () => renewMembership(m.id),
 
-        setup: () => setupMemberPayment(m.id),
-
-        cash: () => {
-            if (p) confirmCashPayment(p.id);
-        },
-
-        upi: () => {
-            if (p) openUPIPayment(p.id);
-        },
-
         freeze: () => freeze(m.id),
 
         delete: () => removeRecord("members", m.id)
@@ -1768,14 +1651,31 @@ function openMemberDetails(memberId) {
     };
 
     $("#fields")
-        .querySelectorAll("[data-action]")
+        .querySelectorAll("[data-modern-action]")
         .forEach(button => {
 
-            button.onclick = () => {
+            button.onclick = event => {
 
-                dialog.close();
+                event.preventDefault();
+                event.stopPropagation();
 
-                actions[button.dataset.action]?.();
+                const action =
+                    button.dataset.modernAction;
+
+                dialog.classList.remove(
+                    "gm-premium-member",
+                    "gm-premium-details",
+                    "gm-popup-closing"
+                );
+
+                if (dialog.open) {
+
+                    HTMLDialogElement.prototype.close
+                        .call(dialog);
+
+                }
+
+                actions[action]?.();
 
             };
 
@@ -1786,26 +1686,21 @@ function openMemberDetails(memberId) {
     }
 
     dialog.scrollTop = 0;
-    $("#fields").scrollTop = 0;
-
-    requestAnimationFrame(() => {
-        dialog.scrollTop = 0;
-        $("#fields").scrollTop = 0;
-    });
 
 }
-
     /* =====================================
        PAYMENTS PAGE
        ===================================== */
 
     function mobilePayments() {
+const visiblePayments = db.payments.filter(p =>
+    db.members.some(m => m.id === p.memberId)
+);
+        const paid = visiblePayments.filter(paymentPaid);
 
-        const paid = db.payments.filter(paymentPaid);
-
-        const unpaid = db.payments.filter(p =>
-            !paymentPaid(p)
-        );
+        const unpaid = visiblePayments.filter(p =>
+    !paymentPaid(p)
+);
 
         const totalDue = unpaid.reduce((s, p) =>
             s + Number(p.dueAmount || 0), 0
@@ -1930,9 +1825,9 @@ function openMemberDetails(memberId) {
             const search = $("#gmPaymentSearch")
                 .value.toLowerCase().trim();
 
-            const records = db.payments.filter(p => {
+            const records = visiblePayments.filter(p => {
 
-                const m = member(p.memberId);
+               const m = member(p.memberId);
 
                 const matchesSearch =
                     `${m?.name || ""} ${m?.phone || ""}`
@@ -1951,7 +1846,7 @@ function openMemberDetails(memberId) {
             $("#gmPaymentList").innerHTML = records.length
                 ? records.map((p, i) => {
 
-                    const m = member(p.memberId);
+                    const m = paymentMember(p);
 
                     const received = paymentPaid(p);
 
@@ -2128,17 +2023,33 @@ function openMemberDetails(memberId) {
 
     function openPaymentDetails(paymentId) {
 
-    const p = db.payments.find(x =>
-        x.id === paymentId
+    const p = db.payments.find(
+        x => x.id === paymentId
     );
 
     if (!p) return;
 
-    const m = member(p.memberId);
+    const m = paymentMember(p);
     const received = paymentPaid(p);
     const dialog = $("#modal");
 
-    dialog.classList.remove("gm-premium-member");
+    const cycleStart = p.cycleStart || m?.start;
+    const cycleEnd = p.cycleEnd || m?.end;
+
+    const duration = Math.round(
+        (Date.parse(cycleEnd) -
+         Date.parse(cycleStart)) / 86400000
+    );
+
+    const cycleLabel =
+        Number.isFinite(duration) && duration > 0
+            ? duration + " Days"
+            : "—";
+
+    dialog.classList.remove(
+        "gm-premium-member",
+        "gm-popup-closing"
+    );
 
     dialog.classList.add(
         "gm-premium-payment",
@@ -2149,43 +2060,37 @@ function openMemberDetails(memberId) {
 
     $("#fields").innerHTML = `
 
-        <div class="gm-payment-detail md-payment-hero">
+        <div class="modern-details">
 
-            <div class="md-payment-person">
+            <p class="modern-subtitle">
+                Membership Payment
+            </p>
 
-                <div class="gm-profile-initials">
-                    ${esc(initials(m?.name))}
+            <div class="modern-profile">
+
+                <div class="modern-avatar">
+
+                    ${esc(initials(m?.name || "Member"))}
+
                 </div>
 
-                <div>
+                <div class="modern-identity">
 
                     <h2>
                         ${esc(m?.name || "Member")}
                     </h2>
 
-                    <small>Membership Payment</small>
+                    <small>
+                        Member ID: #${esc(
+                            String(p.memberId)
+                            .slice(-8)
+                            .toUpperCase()
+                        )}
+                    </small>
 
                 </div>
 
-            </div>
-
-            <div class="md-payment-amount-box">
-
-                <small>
-                    ${received
-                        ? "Amount Received"
-                        : "Amount Due"}
-                </small>
-
-                <strong class="gm-detail-amount">
-
-                    ${money(received
-                        ? p.amount
-                        : p.dueAmount)}
-
-                </strong>
-
-                <span class="gm-profile-status"
+                <span class="modern-status"
                     data-status="${received ? "Paid" : "Due"}">
 
                     ${received ? "Paid" : "Payment Due"}
@@ -2194,91 +2099,228 @@ function openMemberDetails(memberId) {
 
             </div>
 
-        </div>
+            <div class="modern-hero">
 
-        <div class="md-info">
+                <div class="modern-hero-top">
 
-            ${detailRow(
-                "wallet",
-                "Method",
-                p.method || "Pending"
-            )}
+                    <div>
 
-            ${detailRow(
-                "calendar",
-                "Expiry",
-                formattedDate(p.cycleEnd || m?.end)
-            )}
+                        <small>
 
-            ${detailRow(
-                "calendar",
-                "Cycle Start",
-                formattedDate(p.cycleStart || m?.start)
-            )}
+                            ${received
+                                ? "Amount Received"
+                                : "Amount Due"}
 
-            ${received ? detailRow(
-                "calendar",
-                "Paid On",
-                formattedDate(p.paidAt || p.date)
-            ) : ""}
+                        </small>
 
-        </div>
+                        <h2>
 
-        ${!received ? `
+                            ${money(received
+                                ? p.amount
+                                : p.dueAmount)}
 
-            <h3 class="gm-actions-heading">
-                Payment Options
-            </h3>
+                        </h2>
 
-            <div class="gm-detail-actions">
+                        <p>
 
-                <button type="button"
-                    id="gmCashPay"
-                    data-action="cash">
+                            ${received
+                                ? "Payment successfully recorded"
+                                : "Membership fee pending"}
 
-                    Confirm Cash Payment
+                        </p>
 
-                </button>
+                    </div>
 
-                <button type="button"
-                    id="gmUPIPay"
-                    data-action="upi">
+                    <div class="modern-hero-icon">
 
-                    Pay via UPI
+                        ${detailIcon("wallet")}
 
-                </button>
+                    </div>
+
+                </div>
 
             </div>
 
-        ` : ""}
+            <div class="modern-metrics">
+
+                <div class="modern-metric">
+
+                    ${detailIcon("calendar")}
+
+                    <small>Cycle Start</small>
+
+                    <strong>
+
+                        ${esc(formattedDate(cycleStart))}
+
+                    </strong>
+
+                </div>
+
+                <div class="modern-metric">
+
+                    ${detailIcon("calendar")}
+
+                    <small>Expiry</small>
+
+                    <strong>
+
+                        ${esc(formattedDate(cycleEnd))}
+
+                    </strong>
+
+                </div>
+
+                <div class="modern-metric">
+
+                    ${detailIcon("renew")}
+
+                    <small>Cycle</small>
+
+                    <strong>${cycleLabel}</strong>
+
+                </div>
+
+            </div>
+
+            ${received ? `
+
+                <div class="modern-receipt">
+
+                    <div>
+
+                        <small>Payment Method</small>
+
+                        <strong>
+                            ${esc(p.method || "—")}
+                        </strong>
+
+                    </div>
+
+                    <div>
+
+                        <small>Paid On</small>
+
+                        <strong>
+                            ${esc(formattedDate(
+                                p.paidAt || p.date
+                            ))}
+                        </strong>
+
+                    </div>
+
+                </div>
+
+            ` : `
+
+                <h3 class="modern-heading">
+
+                    Choose Payment Method
+
+                </h3>
+
+                <div class="modern-actions
+                            modern-payment-actions">
+
+                    <button type="button"
+                        id="gmCashPay">
+
+                        ${detailIcon("wallet")}
+
+                        <strong>Cash Payment</strong>
+
+                        <small>Mark as paid</small>
+
+                    </button>
+
+                    <button type="button"
+                        class="modern-primary"
+                        id="gmUPIPay">
+
+                        <svg viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="1.8"
+                            stroke-linecap="round"
+                            stroke-linejoin="round">
+
+                            <rect x="3" y="3"
+                                width="7" height="7" rx="1"/>
+
+                            <rect x="14" y="3"
+                                width="7" height="7" rx="1"/>
+
+                            <rect x="3" y="14"
+                                width="7" height="7" rx="1"/>
+
+                            <path d="M14 14h3v3h4v4h-4
+                                     M14 18v3
+                                     M21 14v1"/>
+
+                        </svg>
+
+                        <strong>Pay via UPI</strong>
+
+                        <small>Scan &amp; confirm</small>
+
+                    </button>
+
+                </div>
+
+            `}
+
+        </div>
 
     `;
-
-    decorateDetailActions();
 
     $("#form").onsubmit = event => {
 
         event.preventDefault();
-
         dialog.close();
 
     };
 
+    function runPaymentAction(event, action) {
+
+        event.preventDefault();
+        event.stopPropagation();
+
+        dialog.classList.remove(
+            "gm-premium-payment",
+            "gm-premium-details",
+            "gm-popup-closing"
+        );
+
+        if (dialog.open) {
+
+            HTMLDialogElement.prototype.close
+                .call(dialog);
+
+        }
+
+        action();
+
+    }
+
     if (!received) {
 
-        $("#gmCashPay").onclick = () => {
+        $("#gmCashPay").onclick = event => {
 
-            dialog.close();
+            runPaymentAction(event, () => {
 
-            confirmCashPayment(p.id);
+                confirmCashPayment(p.id);
+
+            });
 
         };
 
-        $("#gmUPIPay").onclick = () => {
+        $("#gmUPIPay").onclick = event => {
 
-            dialog.close();
+            runPaymentAction(event, () => {
 
-            openUPIPayment(p.id);
+                openUPIPayment(p.id);
+
+            });
 
         };
 
@@ -2289,15 +2331,8 @@ function openMemberDetails(memberId) {
     }
 
     dialog.scrollTop = 0;
-    $("#fields").scrollTop = 0;
-
-    requestAnimationFrame(() => {
-        dialog.scrollTop = 0;
-        $("#fields").scrollTop = 0;
-    });
 
 }
-
     /* MOBILE PAGE CONTROLLER */
 
     const previousRender = render;
@@ -2997,18 +3032,8 @@ description: "Export your gym records to Excel",
     const themes = [
     {
         id: "default",
-        name: "Classic White",
-        description: "Original minimal design"
-    },
-    {
-        id: "apple",
-        name: "Apple Liquid Glass",
-        description: "Soft translucent glass"
-    },
-    {
-        id: "silver",
-        name: "Silver Glass",
-        description: "Premium metallic glass"
+        name: "Light Mode",
+        description: "Clean and minimal appearance"
     },
     {
         id: "black",
@@ -3027,8 +3052,7 @@ description: "Export your gym records to Excel",
             ? "gymos_mobile_theme_" + uid
             : "gymos_mobile_theme";
     }
-
-    function getTheme() {
+   function getTheme() {
 
     try {
 
@@ -3036,13 +3060,13 @@ description: "Export your gym records to Excel",
             storageKey()
         );
 
-        return themes.some(t => t.id === saved)
-            ? saved
-            : "silver";
+        return saved === "black"
+            ? "black"
+            : "default";
 
     } catch {
 
-        return "silver";
+        return "default";
 
     }
 
@@ -3051,9 +3075,7 @@ description: "Export your gym records to Excel",
     function applyTheme(theme) {
 
     if (!themes.some(t => t.id === theme)) {
-
-        theme = "silver";
-
+        theme = "default";
     }
 
     document.documentElement.dataset.gymTheme =
@@ -4458,5 +4480,195 @@ moving = true;
         }
 
     });
+
+})();
+/* =====================================
+   MODERN ADD MEMBER POPUP
+===================================== */
+
+/* =====================================
+   MODERN ADD MEMBER — DESIGN B
+===================================== */
+
+(function () {
+
+    const dialog = document.getElementById("modal");
+
+    if (!dialog) return;
+
+    const originalEditMember = editMember;
+
+    editMember = function (memberId) {
+
+        const result = originalEditMember.apply(
+            this, arguments
+        );
+
+        if (
+            memberId ||
+            !window.matchMedia("(max-width: 767px)").matches ||
+            !dialog.open
+        ) {
+            return result;
+        }
+
+        dialog.classList.add("gm-add-design-b");
+
+        const fields = document.getElementById("fields");
+
+        const name = fields.querySelector('[name="name"]');
+        const phone = fields.querySelector('[name="phone"]');
+        const fee = fields.querySelector('[name="fee"]');
+
+        const plan = fields.querySelector(".membership-info");
+
+        if (!name || !phone || !fee || !plan) {
+            dialog.classList.remove("gm-add-design-b");
+            return result;
+        }
+
+        const joining = plan.children[0]
+            ?.querySelector("strong")?.textContent || "";
+
+        const expiry = plan.children[2]
+            ?.querySelector("strong")?.textContent || "";
+
+        const nameLabel = name.closest("label");
+        const phoneLabel = phone.closest("label");
+        const feeLabel = fee.closest("label");
+
+        document.getElementById("modalTitle")
+            .textContent = "Add Member";
+
+        name.placeholder = "Enter full name";
+        phone.placeholder = "Mobile number";
+        phone.maxLength = 10;
+        phone.inputMode = "numeric";
+
+        fee.placeholder = "₹ Amount";
+
+        nameLabel.classList.add("gm-b-field");
+        phoneLabel.classList.add("gm-b-field");
+        feeLabel.classList.add("gm-b-field");
+
+        nameLabel.firstChild.textContent = "Full Name";
+        phoneLabel.firstChild.textContent = "Mobile Number";
+        feeLabel.firstChild.textContent = "Monthly Fee (₹)";
+
+        fields.innerHTML = `
+
+            <div class="gm-b-intro">
+
+                <div class="gm-b-icon">
+
+                    <svg viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.8"
+                        stroke-linecap="round">
+
+                        <circle cx="9" cy="7" r="4"/>
+                        <path d="M2 21v-3a7 7 0 0 1 14 0v3"/>
+                        <path d="M19 8v6M16 11h6"/>
+
+                    </svg>
+
+                </div>
+
+                <div>
+                    <strong>New Registration</strong>
+                    <small>Add a new gym member</small>
+                </div>
+
+            </div>
+
+            <div class="gm-b-plan">
+
+                <div class="gm-b-calendar">
+
+                    <svg viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.8"
+                        stroke-linecap="round">
+
+                        <rect x="3" y="5"
+                            width="18" height="16" rx="3"/>
+
+                        <path d="M7 3v4M17 3v4M3 10h18"/>
+
+                    </svg>
+
+                </div>
+
+                <div class="gm-b-plan-text">
+                    <strong>Monthly Membership</strong>
+                    <small>Automatic expiry</small>
+                </div>
+
+                <div class="gm-b-duration">
+                    <strong>30</strong>
+                    <small>Days</small>
+                </div>
+
+            </div>
+
+            <div class="gm-b-name"></div>
+
+            <div class="gm-b-input-grid"></div>
+
+            <div class="gm-b-dates">
+
+                <div>
+                    <small>Joining Date</small>
+                    <strong>${esc(joining)}</strong>
+                </div>
+
+                <div>
+                    <small>Expiry Date</small>
+                    <strong>${esc(expiry)}</strong>
+                </div>
+
+            </div>
+
+        `;
+
+        fields.querySelector(".gm-b-name")
+            .appendChild(nameLabel);
+
+        fields.querySelector(".gm-b-input-grid")
+            .append(phoneLabel, feeLabel);
+
+        const submit = dialog.querySelector(
+            '#form button[type="submit"]'
+        ) || dialog.querySelector(
+            "#form > button.primary"
+        );
+
+        if (submit) {
+
+            const oldText = submit.textContent;
+
+            submit.textContent = "+ Save Member";
+
+            dialog.addEventListener("close", () => {
+
+                submit.textContent = oldText;
+
+            }, { once: true });
+
+        }
+
+        dialog.addEventListener("close", () => {
+
+            dialog.classList.remove("gm-add-design-b");
+
+        }, { once: true });
+
+        dialog.scrollTop = 0;
+
+        return result;
+
+    };
 
 })();

@@ -7654,3 +7654,3001 @@
     }
 
 }
+/* =========================================
+   GYM OS — TOP NAV THEME COLORS
+========================================= */
+
+@media (max-width: 767px) {
+
+    /* Light Mode */
+
+    html[data-gym-theme="default"] {
+        --nav-fill: #f0f0f0;
+        --nav-ink: #111111;
+        --nav-border: #e5e5e5;
+    }
+
+    /* Black Mode */
+
+    html[data-gym-theme="black"] {
+        --nav-fill: #252525;
+        --nav-ink: #ffffff;
+        --nav-border: #353535;
+    }
+
+    /* Navigation capsules */
+
+    html body #workspace #gymMobileHeader .gm-header-left,
+    html body #workspace #gymMobileHeader .gm-header-right {
+
+        background: var(--nav-fill) !important;
+        color: var(--nav-ink) !important;
+        border: 1px solid var(--nav-border) !important;
+
+        box-shadow: none !important;
+    }
+
+    /* Logo and navigation buttons */
+
+    html body #workspace #gymMobileHeader .gm-logo,
+    html body #workspace #gymMobileHeader .gm-simple-logo,
+    html body #workspace #gymMobileHeader .gm-header-button {
+
+        background: transparent !important;
+        color: var(--nav-ink) !important;
+        border: none !important;
+        box-shadow: none !important;
+    }
+
+    /* Owner name */
+
+    html body #workspace #gymMobileHeader #gmOwnerFirstName {
+
+        color: var(--nav-ink) !important;
+        -webkit-text-fill-color: var(--nav-ink) !important;
+        text-shadow: none !important;
+    }
+
+    /* Logo, notification and menu icons */
+
+    html body #workspace #gymMobileHeader svg {
+
+        color: var(--nav-ink) !important;
+        stroke: currentColor !important;
+        filter: none !important;
+    }
+
+    html body #workspace #gymMobileHeader i {
+
+        color: var(--nav-ink) !important;
+    }
+
+}
+/* =========================================
+   PREMIUM MEMBER & PAYMENT POPUP ANIMATION
+========================================= */
+
+@media (max-width: 767px) {
+
+    #modal.gm-premium-details[open] {
+
+        animation: gmDetailsOpen .38s
+            cubic-bezier(.16, 1, .3, 1) both !important;
+
+        transform-origin: center center;
+
+        will-change: transform, opacity;
+    }
+
+    #modal.gm-premium-details[open]::backdrop {
+
+        animation: gmBackdropOpen .3s ease both;
+
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+
+        background: rgba(0, 0, 0, .25);
+    }
+
+    #modal.gm-premium-details.gm-popup-closing {
+
+        animation: gmDetailsClose .22s
+            cubic-bezier(.4, 0, 1, 1) both !important;
+    }
+
+    #modal.gm-premium-details.gm-popup-closing::backdrop {
+
+        animation: gmBackdropClose .22s ease both;
+    }
+
+    @keyframes gmDetailsOpen {
+
+        from {
+            opacity: 0;
+            transform: translateY(30px) scale(.92);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+    }
+
+    @keyframes gmDetailsClose {
+
+        from {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+
+        to {
+            opacity: 0;
+            transform: translateY(20px) scale(.94);
+        }
+    }
+
+    @keyframes gmBackdropOpen {
+
+        from { opacity: 0; }
+        to { opacity: 1; }
+    }
+
+    @keyframes gmBackdropClose {
+
+        from { opacity: 1; }
+        to { opacity: 0; }
+    }
+
+    /* Card touch feedback */
+
+    #app .gm-card-press {
+
+        transition: scale .16s ease !important;
+    }
+
+    #app .gm-card-press:active {
+
+        scale: .97;
+    }
+
+    /* Accessibility */
+
+    @media (prefers-reduced-motion: reduce) {
+
+        #modal.gm-premium-details,
+        #modal.gm-premium-details::backdrop {
+
+            animation-duration: .01ms !important;
+        }
+
+        #app .gm-card-press:active {
+
+            scale: 1;
+        }
+    }
+
+}
+/* =========================================
+   COMPACT MEMBER DETAILS CARD
+========================================= */
+
+@media (max-width: 767px) {
+
+    html body #modal.gm-premium-member {
+
+        width: calc(100% - 36px) !important;
+        max-width: 350px !important;
+
+        height: fit-content !important;
+        max-height: 82dvh !important;
+
+        padding: 16px !important;
+        border-radius: 26px !important;
+
+        margin: auto !important;
+        inset: 0 !important;
+
+        overflow-y: auto !important;
+    }
+
+    /* Compact spacing */
+
+    #modal.gm-premium-member #fields {
+
+        gap: 10px !important;
+    }
+
+    /* Member profile */
+
+    #modal.gm-premium-member .md-profile {
+
+        padding: 10px !important;
+        border-radius: 16px !important;
+    }
+
+    /* Personal information */
+
+    #modal.gm-premium-member .md-info {
+
+        padding: 6px 10px !important;
+        border-radius: 16px !important;
+    }
+
+    #modal.gm-premium-member .md-row {
+
+        padding: 9px 0 !important;
+        min-height: 32px !important;
+    }
+
+    /* Remove duplicate status cards */
+
+    #modal.gm-premium-member .md-status-card {
+
+        display: none !important;
+    }
+
+    /* Compact membership information */
+
+    #modal.gm-premium-member .md-metrics {
+
+        grid-template-columns: 1fr !important;
+        gap: 0 !important;
+    }
+
+    #modal.gm-premium-member .md-tile:first-child {
+
+        display: none !important;
+    }
+
+    #modal.gm-premium-member .md-tile {
+
+        padding: 10px 12px !important;
+        border-radius: 14px !important;
+    }
+
+    #modal.gm-premium-member .md-tile-note {
+
+        display: none !important;
+    }
+
+    /* Quick actions in two columns */
+
+    html body #modal.gm-premium-member
+    .gm-detail-actions {
+
+        display: grid !important;
+
+        grid-template-columns:
+            repeat(2, minmax(0, 1fr)) !important;
+
+        gap: 8px !important;
+    }
+
+    #modal.gm-premium-member
+    .gm-detail-actions > :not(button) {
+
+        grid-column: 1 / -1;
+    }
+
+    html body #modal.gm-premium-member
+    .gm-detail-actions button {
+
+        width: 100% !important;
+        min-width: 0 !important;
+
+        min-height: 44px !important;
+
+        padding: 8px !important;
+        border-radius: 14px !important;
+
+        font-size: 12px !important;
+
+        justify-content: center !important;
+        gap: 6px !important;
+    }
+
+    #modal.gm-premium-member
+    .gm-detail-actions button > .md-icon {
+
+        display: none !important;
+    }
+
+    #modal.gm-premium-member .md-action-icon {
+
+        width: 24px !important;
+        height: 24px !important;
+    }
+
+    #modal.gm-premium-member .md-action-label {
+
+        flex: initial !important;
+    }
+
+    /* Hide payment actions on Members page */
+
+    #modal.gm-premium-member button[data-action="cash"],
+    #modal.gm-premium-member button[data-action="upi"] {
+
+        display: none !important;
+    }
+
+    /* Slow and smooth opening animation */
+
+    html body #modal.gm-premium-member[open]
+    :not(.gm-popup-closing) {
+        scroll-behavior: auto;
+    }
+
+    html body #modal.gm-premium-member[open]:not(.gm-popup-closing) {
+
+        animation: gmCompactMemberOpen .5s
+            cubic-bezier(.16, 1, .3, 1) both !important;
+    }
+
+    @keyframes gmCompactMemberOpen {
+
+        from {
+            opacity: 0;
+            scale: .90;
+            translate: 0 22px;
+        }
+
+        to {
+            opacity: 1;
+            scale: 1;
+            translate: 0 0;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+
+        html body #modal.gm-premium-member[open]:not(.gm-popup-closing) {
+
+            animation: none !important;
+        }
+    }
+
+}
+/* =========================================
+   GYM OS — MODERN DETAILS DASHBOARD
+   MEMBERS + PAYMENTS
+========================================= */
+
+@media (max-width: 767px) {
+
+    /* LIGHT MODE */
+
+    #modal:has(.modern-details) {
+
+        --modern-bg: #fcfbff;
+        --modern-card: #f7f5fc;
+        --modern-text: #17132b;
+        --modern-muted: #777187;
+        --modern-border: #e4def4;
+
+        --modern-purple: #7945f5;
+        --modern-avatar: #e5d8ff;
+        --modern-avatar-text: #35138a;
+
+        --modern-hero: linear-gradient(
+            135deg,
+            #f6f1ff,
+            #e2d5ff
+        );
+
+        --modern-button: linear-gradient(
+            145deg,
+            #a17aff,
+            #5322cf
+        );
+
+        --modern-track: #ded2ff;
+
+        --modern-danger-bg: #ffe4ec;
+        --modern-danger-text: #c51e43;
+
+        --modern-shadow:
+            0 5px 14px rgba(85, 45, 160, .07);
+
+    }
+
+    /* BLACK MODE */
+
+    html[data-gym-theme="black"]
+    #modal:has(.modern-details) {
+
+        --modern-bg: #100d1b;
+        --modern-card: #211c30;
+        --modern-text: #ffffff;
+        --modern-muted: #b6aec8;
+        --modern-border: #403354;
+
+        --modern-purple: #bc8aff;
+        --modern-avatar: #cdb3ff;
+        --modern-avatar-text: #271052;
+
+        --modern-hero: linear-gradient(
+            135deg,
+            #211b35,
+            #38216b
+        );
+
+        --modern-button: linear-gradient(
+            145deg,
+            #a76aff,
+            #5919b9
+        );
+
+        --modern-track: #493476;
+
+        --modern-danger-bg: #451c2d;
+        --modern-danger-text: #ff9bb1;
+
+        --modern-shadow:
+            0 5px 14px rgba(0, 0, 0, .15);
+
+    }
+
+    /* MAIN POPUP */
+
+    html body #modal:has(.modern-details) {
+
+        position: fixed !important;
+
+        inset: 0 !important;
+        margin: auto !important;
+
+        width: calc(100% - 30px) !important;
+        max-width: 390px !important;
+
+        height: fit-content !important;
+        max-height: 88dvh !important;
+
+        padding: 18px !important;
+
+        border-radius: 28px !important;
+
+        background:
+            radial-gradient(
+                ellipse at top right,
+                rgba(145, 86, 255, .20),
+                transparent 38%
+            ),
+            var(--modern-bg) !important;
+
+        color: var(--modern-text) !important;
+
+        border: 1px solid
+            var(--modern-border) !important;
+
+        box-shadow:
+            0 20px 65px rgba(0, 0, 0, .20)
+            !important;
+
+        overflow-y: auto !important;
+        overscroll-behavior: contain;
+
+        transform: none !important;
+
+        scrollbar-width: none;
+
+    }
+
+    #modal:has(.modern-details)::-webkit-scrollbar {
+
+        display: none;
+
+    }
+
+    #modal:has(.modern-details) #form,
+    #modal:has(.modern-details) #fields {
+
+        height: auto !important;
+        max-height: none !important;
+
+        overflow: visible !important;
+
+        gap: 0 !important;
+
+    }
+
+    /* POPUP TITLE */
+
+    html body #modal:has(.modern-details)
+    #modalTitle {
+
+        display: block !important;
+        visibility: visible !important;
+
+        font-size: 22px !important;
+        font-weight: 800 !important;
+
+        color: var(--modern-text) !important;
+
+        margin: 0 !important;
+        padding: 0 !important;
+
+        letter-spacing: -.7px;
+
+    }
+
+    .modern-details {
+
+        display: flex;
+        flex-direction: column;
+
+        gap: 12px;
+
+        color: var(--modern-text);
+
+    }
+
+    .modern-details * {
+
+        box-sizing: border-box;
+
+    }
+
+    .modern-subtitle {
+
+        margin: 0 0 3px !important;
+
+        font-size: 12px;
+
+        color: var(--modern-muted);
+
+    }
+
+    /* MEMBER PROFILE */
+
+    .modern-profile {
+
+        display: flex;
+        align-items: center;
+
+        gap: 10px;
+
+        padding: 12px;
+
+        background: var(--modern-card);
+
+        border: 1px solid var(--modern-border);
+        border-radius: 18px;
+
+        box-shadow: var(--modern-shadow);
+
+    }
+
+    .modern-avatar {
+
+        width: 43px;
+        height: 43px;
+
+        flex: 0 0 43px;
+
+        display: grid;
+        place-items: center;
+
+        border-radius: 50%;
+
+        background: var(--modern-avatar);
+        color: var(--modern-avatar-text);
+
+        font-size: 17px;
+        font-weight: 800;
+
+    }
+
+    .modern-identity {
+
+        flex: 1;
+        min-width: 0;
+
+    }
+
+    .modern-identity h2 {
+
+        margin: 0 0 4px !important;
+
+        font-size: 15px !important;
+        font-weight: 800;
+
+        color: var(--modern-text);
+
+        overflow-wrap: anywhere;
+
+    }
+
+    .modern-identity small {
+
+        font-size: 9px;
+        color: var(--modern-muted);
+
+    }
+
+    /* STATUS BADGES */
+
+    .modern-status {
+
+        flex-shrink: 0;
+
+        padding: 6px 8px;
+
+        border-radius: 9px;
+
+        background: #eee7ff;
+        color: #6941c6;
+
+        font-size: 9px;
+        font-weight: 700;
+
+        white-space: nowrap;
+
+    }
+
+    .modern-status[data-status="Active"],
+    .modern-status[data-status="Paid"] {
+
+        background: #d9f5e3;
+        color: #16803d;
+
+    }
+
+    .modern-status[data-status="Due"],
+    .modern-status[data-status="Expired"],
+    .modern-status[data-status="Inactive"] {
+
+        background: #ffe2e9;
+        color: #c51e43;
+
+    }
+
+    .modern-status[data-status="Expiring"] {
+
+        background: #fff0d4;
+        color: #a65c00;
+
+    }
+
+    html[data-gym-theme="black"]
+    .modern-status[data-status="Active"],
+
+    html[data-gym-theme="black"]
+    .modern-status[data-status="Paid"] {
+
+        background: #193b2b;
+        color: #75f5a4;
+
+    }
+
+    html[data-gym-theme="black"]
+    .modern-status[data-status="Due"],
+
+    html[data-gym-theme="black"]
+    .modern-status[data-status="Expired"],
+
+    html[data-gym-theme="black"]
+    .modern-status[data-status="Inactive"] {
+
+        background: #482032;
+        color: #ff9bb1;
+
+    }
+
+    /* MAIN HIGHLIGHT CARD */
+
+    .modern-hero {
+
+        padding: 16px;
+
+        border-radius: 20px;
+
+        background: var(--modern-hero);
+
+        border: 1px solid var(--modern-border);
+
+        box-shadow: var(--modern-shadow);
+
+    }
+
+    .modern-hero-top {
+
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+
+        gap: 12px;
+
+    }
+
+    .modern-hero small {
+
+        font-size: 12px;
+        color: var(--modern-muted);
+
+    }
+
+    .modern-hero h2 {
+
+        font-size: 32px !important;
+        font-weight: 850 !important;
+
+        letter-spacing: -1px;
+
+        margin: 6px 0 !important;
+
+        color: var(--modern-text) !important;
+
+    }
+
+    .modern-hero p {
+
+        margin: 0 !important;
+
+        font-size: 11px;
+        color: var(--modern-muted);
+
+    }
+
+    .modern-hero-icon {
+
+        width: 52px;
+        height: 52px;
+
+        flex-shrink: 0;
+
+        display: grid;
+        place-items: center;
+
+        background: var(--modern-card);
+
+        color: var(--modern-purple);
+
+        border-radius: 17px;
+
+        box-shadow: var(--modern-shadow);
+
+    }
+
+    .modern-hero-icon svg {
+
+        width: 27px !important;
+        height: 27px !important;
+
+    }
+
+    /* MEMBERSHIP PROGRESS */
+
+    .modern-progress-row {
+
+        display: flex;
+        align-items: center;
+
+        gap: 10px;
+
+        margin-top: 14px;
+
+    }
+
+    .modern-progress {
+
+        flex: 1;
+
+        height: 8px;
+
+        background: var(--modern-track);
+
+        border-radius: 30px;
+
+        overflow: hidden;
+
+    }
+
+    .modern-progress i {
+
+        display: block;
+
+        height: 100%;
+
+        background: var(--modern-button);
+
+        border-radius: 30px;
+
+        transform-origin: left;
+
+        animation: modernProgress .8s ease both;
+
+    }
+
+    .modern-progress-row strong {
+
+        font-size: 12px;
+
+        color: var(--modern-text);
+
+    }
+
+    /* THREE SMALL METRIC CARDS */
+
+    .modern-metrics {
+
+        display: grid;
+
+        grid-template-columns:
+            repeat(3, minmax(0, 1fr));
+
+        gap: 8px;
+
+    }
+
+    .modern-metric {
+
+        min-width: 0;
+
+        display: flex;
+        flex-direction: column;
+
+        align-items: center;
+        justify-content: center;
+
+        gap: 7px;
+
+        padding: 13px 5px;
+
+        text-align: center;
+
+        background: var(--modern-card);
+
+        border: 1px solid var(--modern-border);
+
+        border-radius: 16px;
+
+        box-shadow: var(--modern-shadow);
+
+    }
+
+    .modern-metric svg {
+
+        width: 22px !important;
+        height: 22px !important;
+
+        color: var(--modern-purple);
+
+    }
+
+    .modern-metric small {
+
+        font-size: 10px;
+
+        color: var(--modern-muted);
+
+    }
+
+    .modern-metric strong {
+
+        font-size: 11px;
+        font-weight: 750;
+
+        color: var(--modern-text);
+
+        overflow-wrap: anywhere;
+
+    }
+
+    /* CONTACT */
+
+    .modern-contact {
+
+        display: flex;
+        align-items: center;
+
+        gap: 9px;
+
+        padding: 10px 12px;
+
+        background: var(--modern-card);
+
+        border: 1px solid var(--modern-border);
+
+        border-radius: 12px;
+
+        font-size: 11px;
+
+    }
+
+    .modern-contact svg {
+
+        width: 16px !important;
+        height: 16px !important;
+
+        color: var(--modern-purple);
+
+    }
+
+    .modern-contact span {
+
+        color: var(--modern-muted);
+
+    }
+
+    .modern-contact strong {
+
+        margin-left: auto;
+
+        color: var(--modern-text);
+
+    }
+
+    /* ACTIONS HEADING */
+
+    .modern-heading {
+
+        margin: 3px 0 0 !important;
+
+        font-size: 15px !important;
+        font-weight: 800;
+
+        color: var(--modern-text);
+
+    }
+
+    /* TWO COLUMN ACTION CARDS */
+
+    .modern-actions {
+
+        display: grid;
+
+        grid-template-columns:
+            repeat(2, minmax(0, 1fr));
+
+        gap: 9px;
+
+    }
+
+    html body #modal .modern-actions button {
+
+        display: flex !important;
+
+        flex-direction: column !important;
+
+        align-items: center !important;
+        justify-content: center !important;
+
+        gap: 7px !important;
+
+        width: 100% !important;
+        min-width: 0 !important;
+
+        min-height: 72px !important;
+
+        padding: 12px 7px !important;
+
+        border-radius: 16px !important;
+
+        background: var(--modern-card) !important;
+
+        border: 1px solid
+            var(--modern-border) !important;
+
+        color: var(--modern-text) !important;
+
+        box-shadow: var(--modern-shadow);
+
+        cursor: pointer;
+
+        transition:
+            transform .18s ease,
+            opacity .18s ease !important;
+
+    }
+
+    .modern-actions button svg {
+
+        width: 24px !important;
+        height: 24px !important;
+
+        color: var(--modern-purple);
+
+        stroke: currentColor;
+
+    }
+
+    .modern-actions button strong {
+
+        font-size: 11px;
+        font-weight: 750;
+
+        text-align: center;
+
+        color: inherit !important;
+
+    }
+
+    .modern-actions button small {
+
+        font-size: 10px;
+
+        color: inherit !important;
+
+        opacity: .8;
+
+    }
+
+    html body #modal
+    .modern-actions button:active {
+
+        transform: scale(.95) !important;
+
+        opacity: .85;
+
+    }
+
+    /* PURPLE PRIMARY BUTTON */
+
+    html body #modal
+    .modern-actions button.modern-primary {
+
+        background: var(--modern-button) !important;
+
+        border-color: transparent !important;
+
+        color: #ffffff !important;
+
+    }
+
+    .modern-actions button.modern-primary svg {
+
+        color: #ffffff !important;
+
+    }
+
+    /* DELETE BUTTON */
+
+    html body #modal
+    .modern-actions button.modern-danger {
+
+        background:
+            var(--modern-danger-bg) !important;
+
+        color:
+            var(--modern-danger-text) !important;
+
+        border-color: transparent !important;
+
+    }
+
+    .modern-actions button.modern-danger svg {
+
+        color: var(--modern-danger-text) !important;
+
+    }
+
+    /* CASH AND UPI CARDS */
+
+    html body #modal
+    .modern-payment-actions button {
+
+        min-height: 100px !important;
+
+        padding: 15px 8px !important;
+
+    }
+
+    .modern-payment-actions button svg {
+
+        width: 29px !important;
+        height: 29px !important;
+
+    }
+
+    .modern-payment-actions button strong {
+
+        font-size: 13px;
+
+    }
+
+    /* PAID RECEIPT */
+
+    .modern-receipt {
+
+        display: grid;
+
+        grid-template-columns: 1fr 1fr;
+
+        gap: 12px;
+
+        padding: 15px;
+
+        border-radius: 16px;
+
+        background: var(--modern-card);
+
+        border: 1px solid var(--modern-border);
+
+    }
+
+    .modern-receipt div {
+
+        display: flex;
+        flex-direction: column;
+
+        gap: 7px;
+
+    }
+
+    .modern-receipt small {
+
+        font-size: 10px;
+
+        color: var(--modern-muted);
+
+    }
+
+    .modern-receipt strong {
+
+        font-size: 13px;
+
+        color: var(--modern-text);
+
+    }
+
+    /* SMOOTH POPUP OPENING */
+
+    html body #modal[open]:has(.modern-details) {
+
+        animation: modernDashboardOpen .55s
+            cubic-bezier(.16, 1, .3, 1)
+            both !important;
+
+    }
+
+    #modal:has(.modern-details)::backdrop {
+
+        background: rgba(0, 0, 0, .30);
+
+        backdrop-filter: blur(9px);
+
+        -webkit-backdrop-filter: blur(9px);
+
+        animation: modernBackdrop .4s ease both;
+
+    }
+
+    @keyframes modernDashboardOpen {
+
+        from {
+
+            opacity: 0;
+
+            scale: .91;
+
+            translate: 0 24px;
+
+        }
+
+        to {
+
+            opacity: 1;
+
+            scale: 1;
+
+            translate: 0 0;
+
+        }
+
+    }
+
+    @keyframes modernBackdrop {
+
+        from { opacity: 0; }
+
+        to { opacity: 1; }
+
+    }
+
+    @keyframes modernProgress {
+
+        from { transform: scaleX(0); }
+
+        to { transform: scaleX(1); }
+
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+
+        html body #modal[open]:has(.modern-details),
+
+        #modal:has(.modern-details)::backdrop,
+
+        .modern-progress i {
+
+            animation: none !important;
+
+        }
+
+        .modern-actions button {
+
+            transition: none !important;
+
+        }
+
+    }
+
+}
+/* =====================================
+   COMPACT MODERN MEMBER POPUP
+===================================== */
+
+@media (max-width: 767px) {
+
+    html body #modal:has(.modern-details) {
+
+        width: calc(100% - 36px) !important;
+        max-width: 340px !important;
+
+        padding: 14px !important;
+        border-radius: 24px !important;
+
+        max-height: 80dvh !important;
+
+    }
+
+    html body #modal:has(.modern-details)
+    #modalTitle {
+
+        font-size: 18px !important;
+        margin-bottom: 10px !important;
+
+    }
+
+    #modal .modern-details {
+
+        gap: 8px !important;
+
+    }
+
+    /* Remove unnecessary subtitle */
+
+    #modal .modern-subtitle {
+
+        display: none !important;
+
+    }
+
+    /* Compact profile */
+
+    #modal .modern-profile {
+
+        padding: 9px !important;
+        border-radius: 13px !important;
+
+    }
+
+    #modal .modern-avatar {
+
+        width: 36px !important;
+        height: 36px !important;
+        flex-basis: 36px !important;
+
+        font-size: 14px !important;
+
+    }
+
+    #modal .modern-identity h2 {
+
+        font-size: 14px !important;
+
+    }
+
+    /* Compact membership card */
+
+    #modal .modern-hero {
+
+        padding: 12px !important;
+        border-radius: 15px !important;
+
+    }
+
+    #modal .modern-hero h2 {
+
+        font-size: 25px !important;
+        margin: 3px 0 !important;
+
+    }
+
+    #modal .modern-hero-icon {
+
+        width: 36px !important;
+        height: 36px !important;
+
+        border-radius: 11px !important;
+
+    }
+
+    #modal .modern-hero-icon svg {
+
+        width: 20px !important;
+        height: 20px !important;
+
+    }
+
+    #modal .modern-progress-row {
+
+        margin-top: 9px !important;
+
+    }
+
+    #modal .modern-progress {
+
+        height: 5px !important;
+
+    }
+
+    /* Small information cards */
+
+    #modal .modern-metrics {
+
+        gap: 6px !important;
+
+    }
+
+    #modal .modern-metric {
+
+        padding: 9px 4px !important;
+        gap: 5px !important;
+
+        border-radius: 12px !important;
+
+    }
+
+    #modal .modern-metric svg {
+
+        display: none !important;
+
+    }
+
+    #modal .modern-metric small {
+
+        font-size: 10px !important;
+
+    }
+
+    #modal .modern-metric strong {
+
+        font-size: 11px !important;
+
+    }
+
+    #modal .modern-contact {
+
+        padding: 7px 9px !important;
+
+    }
+
+    #modal .modern-heading {
+
+        font-size: 13px !important;
+        margin: 3px 0 !important;
+
+    }
+
+    /* Small horizontal action buttons */
+
+    html body #modal
+    .modern-actions button {
+
+        flex-direction: row !important;
+
+        min-height: 42px !important;
+        height: auto !important;
+
+        padding: 9px 6px !important;
+        gap: 6px !important;
+
+        border-radius: 11px !important;
+
+    }
+
+    #modal .modern-actions button svg {
+
+        width: 16px !important;
+        height: 16px !important;
+
+        flex-shrink: 0;
+
+    }
+
+    #modal .modern-actions button strong {
+
+        font-size: 11px !important;
+
+    }
+
+    /* Payment buttons remain separate cards */
+
+    html body #modal
+    .modern-payment-actions button {
+
+        flex-direction: column !important;
+        min-height: 76px !important;
+
+    }
+
+    #modal .modern-payment-actions button svg {
+
+        width: 23px !important;
+        height: 23px !important;
+
+    }
+
+    /* Remove unnecessary Save Details button */
+
+    html body #modal:has(.modern-details)
+    #form button[type="submit"],
+
+    html body #modal:has(.modern-details)
+    #form > button.primary {
+
+        display: none !important;
+
+    }
+
+    /* Smooth opening animation */
+
+    html body #modal[open]:has(.modern-details) {
+
+        animation: modernDashboardOpen .55s
+            cubic-bezier(.16, 1, .3, 1)
+            both !important;
+
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+
+        html body #modal[open]:has(.modern-details) {
+
+            animation: none !important;
+
+        }
+
+    }
+
+}
+/* REMOVE REPORTS CHART & RECENT ACTIVITY */
+
+@media (max-width: 767px) {
+
+    .gm-reports .gm-chart-card,
+    .gm-reports .gm-activity {
+        display: none !important;
+    }
+
+}
+/* =====================================
+   MOBILE QUICK ACCESS DASHBOARD
+===================================== */
+
+@media (max-width: 767px) {
+
+    .gm-new-home {
+        --qa-bg: #ffffff;
+        --qa-text: #171717;
+        --qa-muted: #777777;
+        --qa-border: #eaeaea;
+        --qa-shadow: rgba(0,0,0,.045);
+
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 24px !important;
+    }
+
+    .gm-new-home .gm-stats {
+        margin-top: 0 !important;
+        margin-bottom: 0 !important;
+    }
+
+    /* BLACK APPEARANCE */
+
+    html[data-gym-theme="black"] .gm-new-home {
+        --qa-bg: #191919;
+        --qa-text: #ffffff;
+        --qa-muted: #a0a0a0;
+        --qa-border: #303030;
+        --qa-shadow: rgba(255,255,255,.035);
+    }
+
+    /* QUICK ACCESS HEADING */
+
+    .gm-quick-access {
+        width: 100%;
+        margin: 0 !important;
+        padding: 0 0 16px !important;
+    }
+
+    .gm-quick-access h2 {
+        font-size: 19px !important;
+        font-weight: 750 !important;
+        color: var(--qa-text) !important;
+        margin: 0 0 15px !important;
+        letter-spacing: -.5px;
+    }
+
+    /* TWO COLUMN GRID */
+
+    .gm-quick-grid {
+        display: grid !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px !important;
+    }
+
+    /* CARD DESIGN */
+
+    .gm-quick-card {
+        position: relative;
+        isolation: isolate;
+        overflow: hidden;
+
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: flex-start !important;
+        justify-content: flex-start !important;
+
+        width: 100% !important;
+        min-width: 0 !important;
+        min-height: 145px !important;
+
+        padding: 15px !important;
+        margin: 0 !important;
+        border-radius: 22px !important;
+
+        background: var(--qa-bg) !important;
+        color: var(--qa-text) !important;
+        border: 1px solid var(--qa-border) !important;
+
+        box-shadow:
+            0 5px 20px var(--qa-shadow) !important;
+
+        text-align: left !important;
+        cursor: pointer;
+
+        transition:
+            transform .25s cubic-bezier(.2,.8,.2,1),
+            box-shadow .25s ease,
+            border-color .25s ease;
+
+        animation: gmQuickEnter .55s
+            cubic-bezier(.2,.8,.2,1) both;
+    }
+
+    /* INDIVIDUAL ACCENT COLORS */
+
+    .qa-members {
+        --qa-accent: #8060d9;
+        --qa-glow: 128,96,217;
+    }
+
+    .qa-payments {
+        --qa-accent: #26956a;
+        --qa-glow: 38,149,106;
+    }
+
+    .qa-reports {
+        --qa-accent: #4c83d9;
+        --qa-glow: 76,131,217;
+    }
+
+    .qa-settings {
+        --qa-accent: #858585;
+        --qa-glow: 133,133,133;
+    }
+
+    /* SOFT GLOW */
+
+    .gm-quick-card::before {
+        content: "";
+        position: absolute;
+        width: 140px;
+        height: 140px;
+        top: -65px;
+        right: -65px;
+
+        background: radial-gradient(
+            circle,
+            rgba(var(--qa-glow), .14),
+            transparent 70%
+        );
+
+        pointer-events: none;
+        z-index: -1;
+    }
+
+    /* ICON AND ARROW */
+
+    .gm-quick-top {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        width: 100%;
+        margin-bottom: 18px;
+    }
+
+    .gm-quick-icon {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        width: 44px;
+        height: 44px;
+        border-radius: 14px;
+
+        background:
+            rgba(var(--qa-glow), .11) !important;
+
+        color: var(--qa-accent) !important;
+    }
+
+    .gm-quick-icon svg {
+        width: 23px !important;
+        height: 23px !important;
+        stroke: currentColor !important;
+    }
+
+    .gm-quick-top > span {
+        font-size: 19px;
+        font-weight: 400;
+        color: var(--qa-muted);
+        transition: transform .25s ease;
+    }
+
+    /* CARD TEXT */
+
+    .gm-quick-card > strong {
+        font-size: 16px !important;
+        font-weight: 750 !important;
+        color: var(--qa-text) !important;
+        margin-bottom: 5px !important;
+    }
+
+    .gm-quick-card > small {
+        font-size: 11px !important;
+        font-weight: 400 !important;
+        color: var(--qa-muted) !important;
+        line-height: 1.4;
+    }
+
+    /* TAP MOVEMENT */
+
+    .gm-quick-card:active {
+        transform: scale(.95);
+
+        box-shadow:
+            0 0 18px rgba(var(--qa-glow), .16)
+            !important;
+    }
+
+    .gm-quick-card:active .gm-quick-top > span {
+        transform: translate(2px, -2px);
+    }
+
+    /* SMOOTH STAGGERED ANIMATION */
+
+    .gm-quick-card:nth-child(1) {
+        animation-delay: .04s;
+    }
+
+    .gm-quick-card:nth-child(2) {
+        animation-delay: .09s;
+    }
+
+    .gm-quick-card:nth-child(3) {
+        animation-delay: .14s;
+    }
+
+    .gm-quick-card:nth-child(4) {
+        animation-delay: .19s;
+    }
+
+    @keyframes gmQuickEnter {
+
+        from {
+            opacity: 0;
+            transform: translateY(12px) scale(.98);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+
+    }
+
+    /* BLACK MODE ICON COLORS */
+
+    html[data-gym-theme="black"] .qa-members {
+        --qa-accent: #b9a4ff;
+    }
+
+    html[data-gym-theme="black"] .qa-payments {
+        --qa-accent: #83d9ac;
+    }
+
+    html[data-gym-theme="black"] .qa-reports {
+        --qa-accent: #92baff;
+    }
+
+    html[data-gym-theme="black"] .qa-settings {
+        --qa-accent: #cccccc;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+
+        .gm-quick-card {
+            animation: none !important;
+            transition: none !important;
+        }
+
+    }
+
+}
+@media (max-width: 767px) {
+
+    .gm-home-add-member {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 16px;
+        margin-top: 16px;
+        border: none;
+        border-radius: 20px;
+        background: #171717;
+        color: #ffffff;
+        cursor: pointer;
+        text-align: left;
+        box-shadow: 0 5px 18px rgba(0,0,0,.08);
+        transition: transform .25s ease;
+    }
+
+    .gm-home-add-member:active {
+        transform: scale(.96);
+    }
+
+    .gm-home-plus {
+        width: 38px;
+        height: 38px;
+        display: grid;
+        place-items: center;
+        border-radius: 12px;
+        background: rgba(128,128,128,.18);
+        font-size: 27px;
+        font-weight: 400;
+    }
+
+    .gm-home-add-text {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+    }
+
+    .gm-home-add-text strong {
+        font-size: 15px;
+        color: inherit;
+    }
+
+    .gm-home-add-text small {
+        font-size: 11px;
+        color: inherit;
+        opacity: .65;
+    }
+
+    .gm-home-add-arrow {
+        font-size: 25px;
+    }
+
+    html[data-gym-theme="black"] .gm-home-add-member {
+        background: #f5f5f5;
+        color: #111111;
+        box-shadow: 0 0 18px rgba(255,255,255,.07);
+    }
+
+}
+/* =====================================
+   MODERN ADD MEMBER — ADAPTIVE THEME
+===================================== */
+
+@media (max-width: 767px) {
+
+    #modal.gm-modern-add {
+
+        --am-bg: #ffffff;
+        --am-text: #171717;
+        --am-muted: #808080;
+        --am-input: #f6f6f8;
+        --am-border: #e7e7eb;
+        --am-accent: #8053d5;
+        --am-soft: #f0e9ff;
+        --am-plan: #f7f3ff;
+
+        position: fixed !important;
+        inset: 0 !important;
+        margin: auto !important;
+
+        width: calc(100% - 30px) !important;
+        max-width: 410px !important;
+        height: fit-content !important;
+        max-height: calc(100dvh - 32px) !important;
+
+        padding: 20px !important;
+        border-radius: 28px !important;
+
+        background: var(--am-bg) !important;
+        color: var(--am-text) !important;
+        border: 1px solid var(--am-border) !important;
+
+        box-shadow:
+            0 20px 60px rgba(0,0,0,.12),
+            0 0 30px rgba(128,83,213,.07) !important;
+
+        overflow-y: auto !important;
+    }
+
+    html[data-gym-theme="black"] #modal.gm-modern-add {
+
+        --am-bg: #171717;
+        --am-text: #f5f5f5;
+        --am-muted: #a3a3a3;
+        --am-input: #242424;
+        --am-border: #353535;
+        --am-accent: #bb95ff;
+        --am-soft: #30243e;
+        --am-plan: #241e30;
+
+    }
+
+    #modal.gm-modern-add[open] {
+        animation: gmAddEnter .32s
+            cubic-bezier(.22,.8,.25,1) both;
+    }
+
+    #modal.gm-modern-add::backdrop {
+        background: rgba(0,0,0,.48);
+        backdrop-filter: blur(7px);
+    }
+
+    #modal.gm-modern-add #modalTitle {
+        font-size: 23px !important;
+        font-weight: 750 !important;
+        color: var(--am-text) !important;
+    }
+
+    #modal.gm-modern-add #form,
+    #modal.gm-modern-add #fields {
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 15px !important;
+        height: auto !important;
+        max-height: none !important;
+        overflow: visible !important;
+    }
+
+    .gm-add-intro {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 3px;
+    }
+
+    .gm-add-symbol {
+        width: 48px;
+        height: 48px;
+        flex-shrink: 0;
+        display: grid;
+        place-items: center;
+        border-radius: 16px;
+        background: var(--am-soft);
+        color: var(--am-accent);
+    }
+
+    .gm-add-intro strong {
+        display: block;
+        font-size: 15px;
+        color: var(--am-text);
+    }
+
+    .gm-add-intro small {
+        display: block;
+        margin-top: 4px;
+        font-size: 11px;
+        color: var(--am-muted);
+    }
+
+    #modal.gm-modern-add label {
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 8px !important;
+        font-size: 13px !important;
+        font-weight: 600 !important;
+        color: var(--am-text) !important;
+    }
+
+    #modal.gm-modern-add input {
+
+        width: 100% !important;
+        height: 46px !important;
+        padding: 0 13px !important;
+        border-radius: 13px !important;
+
+        background: var(--am-input) !important;
+        border: 1px solid var(--am-border) !important;
+
+        color: var(--am-text) !important;
+        font-size: 16px !important;
+
+        transition: border-color .2s,
+                    box-shadow .2s;
+    }
+
+    #modal.gm-modern-add input::placeholder {
+        color: var(--am-muted) !important;
+        font-size: 13px;
+    }
+
+    #modal.gm-modern-add input:focus {
+        outline: none !important;
+        border-color: var(--am-accent) !important;
+        box-shadow: 0 0 0 3px rgba(128,83,213,.10);
+    }
+
+    #modal.gm-modern-add .membership-info {
+
+        background: var(--am-plan) !important;
+        border: 1px solid var(--am-border) !important;
+
+        padding: 15px !important;
+        border-radius: 18px !important;
+
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 13px !important;
+    }
+
+    #modal.gm-modern-add .membership-info * {
+        color: var(--am-text) !important;
+        -webkit-text-fill-color: currentColor !important;
+    }
+
+    #modal.gm-modern-add .membership-info > div {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-size: 12px;
+    }
+
+    .gm-add-plan-heading {
+        padding-bottom: 12px;
+        border-bottom: 1px solid var(--am-border);
+    }
+
+    .gm-add-plan-heading strong {
+        font-size: 14px;
+    }
+
+    #modal.gm-modern-add .gm-add-plan-heading span {
+        background: var(--am-soft);
+        padding: 6px 10px;
+        border-radius: 30px;
+        color: var(--am-accent) !important;
+        font-weight: 600;
+    }
+
+    #modal.gm-modern-add #form button[type="submit"],
+    #modal.gm-modern-add #form > button.primary {
+
+        display: block !important;
+        width: 100% !important;
+        min-height: 49px !important;
+
+        border: none !important;
+        border-radius: 15px !important;
+
+        background: linear-gradient(
+            135deg, #9b72ed, #7041ce
+        ) !important;
+
+        color: #ffffff !important;
+        font-size: 15px !important;
+        font-weight: 650 !important;
+
+        box-shadow: 0 5px 18px rgba(128,83,213,.20);
+
+        transition: transform .2s ease;
+    }
+
+    #modal.gm-modern-add #form button[type="submit"]:active,
+    #modal.gm-modern-add #form > button.primary:active {
+        transform: scale(.97);
+    }
+
+    @keyframes gmAddEnter {
+
+        from {
+            opacity: 0;
+            transform: translateY(18px) scale(.96);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        #modal.gm-modern-add[open] {
+            animation: none !important;
+        }
+    }
+
+}
+/* HOME ADD MEMBER — THEME FIX */
+
+@media (max-width: 767px) {
+
+    #gmHomeAddMember {
+
+        --add-bg: #ffffff;
+        --add-text: #171717;
+        --add-muted: #777777;
+        --add-icon: #eeeeee;
+        --add-border: #e8e8e8;
+
+        width: 100% !important;
+        min-height: 70px !important;
+
+        display: flex !important;
+        align-items: center !important;
+        gap: 12px !important;
+
+        padding: 14px !important;
+        margin-top: 16px !important;
+
+        background: var(--add-bg) !important;
+        color: var(--add-text) !important;
+
+        border: 1px solid var(--add-border) !important;
+        border-radius: 20px !important;
+
+        text-align: left !important;
+        box-shadow: 0 4px 16px rgba(0,0,0,.04) !important;
+
+        transition: transform .2s ease !important;
+    }
+
+    /* BLACK MODE */
+
+    html[data-gym-theme="black"] #gmHomeAddMember {
+
+        --add-bg: #171717;
+        --add-text: #ffffff;
+        --add-muted: #a3a3a3;
+        --add-icon: #303030;
+        --add-border: #303030;
+
+        box-shadow: 0 0 16px rgba(255,255,255,.035) !important;
+    }
+
+    /* PLUS ICON */
+
+    #gmHomeAddMember .gm-home-plus {
+
+        width: 42px !important;
+        height: 42px !important;
+        flex: 0 0 42px !important;
+
+        display: grid !important;
+        place-items: center !important;
+
+        background: var(--add-icon) !important;
+        color: var(--add-text) !important;
+
+        border-radius: 13px !important;
+        padding: 0 !important;
+    }
+
+    /* TEXT */
+
+    #gmHomeAddMember .gm-home-add-text {
+
+        flex: 1 !important;
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: flex-start !important;
+        gap: 5px !important;
+    }
+
+    #gmHomeAddMember .gm-home-add-text strong {
+
+        color: var(--add-text) !important;
+        -webkit-text-fill-color: var(--add-text) !important;
+
+        font-size: 15px !important;
+        font-weight: 650 !important;
+        opacity: 1 !important;
+    }
+
+    #gmHomeAddMember .gm-home-add-text small {
+
+        color: var(--add-muted) !important;
+        -webkit-text-fill-color: var(--add-muted) !important;
+
+        font-size: 11px !important;
+        opacity: 1 !important;
+    }
+
+    /* RIGHT ARROW */
+
+    #gmHomeAddMember .gm-home-add-arrow {
+
+        display: grid !important;
+        place-items: center !important;
+        color: var(--add-text) !important;
+    }
+
+    #gmHomeAddMember svg {
+        stroke: var(--add-text) !important;
+        flex-shrink: 0 !important;
+    }
+
+    /* REMOVE EXTRA GENERATED ICONS */
+
+    #gmHomeAddMember::before,
+    #gmHomeAddMember::after {
+        content: none !important;
+        display: none !important;
+    }
+
+    /* CLICK ANIMATION */
+
+    #gmHomeAddMember:active {
+        transform: scale(.97) !important;
+    }
+
+}
+/* =====================================
+   MEMBERSHIP HEALTH — MOBILE HOME
+===================================== */
+
+@media (max-width: 767px) {
+
+    .gm-health-card {
+
+        --mh-bg: #ffffff;
+        --mh-text: #171717;
+        --mh-muted: #808080;
+        --mh-border: #eaeaea;
+        --mh-track: #eeeeee;
+        --mh-green: #36ad80;
+        --mh-soft: #edf8f2;
+        --mh-icon: #f4f4f4;
+
+        position: relative;
+        width: 100%;
+        box-sizing: border-box;
+
+        padding: 18px;
+        border-radius: 24px;
+
+        background: var(--mh-bg);
+        color: var(--mh-text);
+
+        border: 1px solid var(--mh-border);
+
+        box-shadow:
+            0 5px 20px rgba(0,0,0,.035),
+            0 0 20px rgba(54,173,128,.025);
+
+        animation: gmHealthEnter .45s ease backwards;
+    }
+
+    /* BLACK MODE */
+
+    html[data-gym-theme="black"] .gm-health-card {
+
+        --mh-bg: #171717;
+        --mh-text: #ffffff;
+        --mh-muted: #a3a3a3;
+        --mh-border: #303030;
+        --mh-track: #303030;
+        --mh-green: #65d6a4;
+        --mh-soft: #1c3027;
+        --mh-icon: #292929;
+
+        box-shadow:
+            0 0 22px rgba(54,173,128,.045);
+    }
+
+    /* HEADER */
+
+    .gm-health-header {
+
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+
+        margin-bottom: 20px;
+    }
+
+    .gm-health-header h2 {
+
+        margin: 0 0 5px !important;
+
+        font-size: 17px !important;
+        font-weight: 700 !important;
+
+        color: var(--mh-text) !important;
+    }
+
+    .gm-health-header small {
+
+        font-size: 11px;
+        color: var(--mh-muted) !important;
+    }
+
+    .gm-health-link {
+
+        width: 34px;
+        height: 34px;
+
+        display: grid;
+        place-items: center;
+
+        background: var(--mh-icon) !important;
+        color: var(--mh-text) !important;
+
+        border: none !important;
+        border-radius: 12px;
+
+        font-size: 19px;
+
+        cursor: pointer;
+    }
+
+    /* CONTENT */
+
+    .gm-health-content {
+
+        display: grid;
+        grid-template-columns: 112px minmax(0, 1fr);
+
+        align-items: center;
+        gap: 17px;
+    }
+
+    /* CIRCULAR PROGRESS */
+
+    .gm-health-ring {
+
+        width: 112px;
+        height: 112px;
+
+        position: relative;
+    }
+
+    .gm-health-ring svg {
+
+        width: 100%;
+        height: 100%;
+
+        transform: rotate(-90deg);
+    }
+
+    .gm-health-track {
+
+        fill: none;
+        stroke: var(--mh-track);
+        stroke-width: 9;
+    }
+
+    .gm-health-progress {
+
+        fill: none;
+
+        stroke: var(--mh-green);
+        stroke-width: 9;
+        stroke-linecap: round;
+
+        filter: drop-shadow(
+            0 0 3px rgba(54,173,128,.16)
+        );
+
+        animation: gmHealthRing 1s
+            cubic-bezier(.22,.8,.25,1) backwards;
+    }
+
+    .gm-health-percent {
+
+        position: absolute;
+        inset: 0;
+
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+
+        gap: 4px;
+    }
+
+    .gm-health-percent strong {
+
+        font-size: 26px !important;
+        font-weight: 750 !important;
+
+        color: var(--mh-text) !important;
+    }
+
+    .gm-health-percent small {
+
+        font-size: 11px;
+
+        color: var(--mh-muted) !important;
+    }
+
+    /* MEMBERSHIP STATS */
+
+    .gm-health-stats {
+
+        display: flex;
+        flex-direction: column;
+
+        gap: 13px;
+    }
+
+    .gm-health-stat {
+
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+
+        gap: 6px;
+    }
+
+    .gm-health-stat span {
+
+        display: flex;
+        align-items: center;
+        gap: 7px;
+
+        font-size: 11px;
+
+        color: var(--mh-muted) !important;
+    }
+
+    .gm-health-stat strong {
+
+        font-size: 14px;
+        font-weight: 700;
+
+        color: var(--mh-text) !important;
+    }
+
+    .health-dot {
+
+        display: inline-block;
+
+        width: 7px;
+        height: 7px;
+
+        flex-shrink: 0;
+        border-radius: 50%;
+    }
+
+    .health-dot.total {
+        background: #9670d5;
+    }
+
+    .health-dot.active {
+        background: #36ad80;
+    }
+
+    .health-dot.inactive {
+        background: #e3ad54;
+    }
+
+    .health-dot.expired {
+        background: #e16c6c;
+    }
+
+    /* BOTTOM STATUS */
+
+    .gm-health-footer {
+
+        display: flex;
+        align-items: center;
+        gap: 8px;
+
+        margin-top: 19px;
+        padding: 11px 12px;
+
+        border-radius: 11px;
+
+        background: var(--mh-icon);
+
+        font-size: 11px;
+        font-weight: 500;
+
+        color: var(--mh-muted);
+    }
+
+    .gm-health-footer.healthy {
+
+        background: var(--mh-soft);
+        color: var(--mh-green);
+    }
+
+    .gm-health-footer.healthy span {
+        color: var(--mh-green) !important;
+    }
+
+    .gm-health-footer.attention span {
+        color: var(--mh-muted) !important;
+    }
+
+    .gm-health-indicator {
+
+        width: 7px;
+        height: 7px;
+
+        flex-shrink: 0;
+        border-radius: 50%;
+
+        background: #e3ad54;
+    }
+
+    .gm-health-footer.healthy .gm-health-indicator {
+
+        background: var(--mh-green);
+
+        box-shadow:
+            0 0 7px rgba(54,173,128,.3);
+    }
+
+    /* ANIMATIONS */
+
+    @keyframes gmHealthRing {
+
+        from {
+            stroke-dashoffset: var(--ring-length);
+        }
+
+        to {
+            stroke-dashoffset: var(--ring-offset);
+        }
+
+    }
+
+    @keyframes gmHealthEnter {
+
+        from {
+            opacity: 0;
+            transform: translateY(10px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+
+        .gm-health-card,
+        .gm-health-progress {
+            animation: none !important;
+        }
+
+    }
+
+}
+/* =====================================
+   ADD MEMBER — MODERN DASHBOARD B
+===================================== */
+
+@media (max-width: 767px) {
+
+    #modal.gm-add-design-b {
+
+        --b-bg: #ffffff;
+        --b-text: #171717;
+        --b-muted: #858585;
+        --b-border: #e9e9ed;
+        --b-input: #f6f6f8;
+        --b-purple: #8054d5;
+        --b-soft: #f0e9fc;
+        --b-plan: #f6f1ff;
+        --b-date: #f6f6f7;
+
+        position: fixed !important;
+        inset: 0 !important;
+        margin: auto !important;
+
+        width: calc(100% - 32px) !important;
+        max-width: 370px !important;
+
+        height: fit-content !important;
+        max-height: calc(100dvh - 32px) !important;
+
+        box-sizing: border-box !important;
+
+        padding: 17px !important;
+        border-radius: 26px !important;
+
+        background: var(--b-bg) !important;
+        color: var(--b-text) !important;
+
+        border: 1px solid var(--b-border) !important;
+
+        box-shadow:
+            0 20px 60px rgba(0,0,0,.15),
+            0 0 25px rgba(128,84,213,.06) !important;
+
+        overflow-y: auto !important;
+
+    }
+
+    /* BLACK THEME */
+
+    html[data-gym-theme="black"] #modal.gm-add-design-b {
+
+        --b-bg: #171717;
+        --b-text: #ffffff;
+        --b-muted: #a3a3a3;
+        --b-border: #353535;
+        --b-input: #242424;
+        --b-purple: #c3a2ff;
+        --b-soft: #30263d;
+        --b-plan: #272131;
+        --b-date: #222222;
+
+        box-shadow:
+            0 20px 60px rgba(0,0,0,.35),
+            0 0 30px rgba(156,111,237,.08) !important;
+
+    }
+
+    /* BACKGROUND BLUR */
+
+    #modal.gm-add-design-b::backdrop {
+
+        background: rgba(0,0,0,.45) !important;
+
+        backdrop-filter: blur(8px);
+
+    }
+
+    /* POPUP TITLE */
+
+    #modal.gm-add-design-b #modalTitle {
+
+        position: static !important;
+
+        font-size: 20px !important;
+        font-weight: 750 !important;
+
+        color: var(--b-text) !important;
+
+        margin-bottom: 5px !important;
+
+    }
+
+    #modal.gm-add-design-b #close {
+
+        background: var(--b-input) !important;
+        color: var(--b-text) !important;
+
+        border: none !important;
+        border-radius: 50% !important;
+
+    }
+
+    /* REMOVE EXTRA SPACING */
+
+    #modal.gm-add-design-b #form,
+    #modal.gm-add-design-b #fields {
+
+        display: flex !important;
+        flex-direction: column !important;
+
+        gap: 12px !important;
+
+        height: auto !important;
+        min-height: 0 !important;
+        max-height: none !important;
+
+        margin: 0 !important;
+        padding: 0 !important;
+
+        overflow: visible !important;
+
+    }
+
+    /* REGISTRATION HEADER */
+
+    .gm-b-intro {
+
+        display: flex;
+        align-items: center;
+
+        gap: 10px;
+
+    }
+
+    .gm-b-icon {
+
+        width: 42px;
+        height: 42px;
+
+        flex-shrink: 0;
+
+        display: grid;
+        place-items: center;
+
+        background: var(--b-soft);
+        color: var(--b-purple);
+
+        border-radius: 14px;
+
+    }
+
+    .gm-b-icon svg {
+
+        width: 23px;
+        height: 23px;
+
+    }
+
+    .gm-b-intro strong {
+
+        display: block;
+
+        font-size: 14px;
+
+        color: var(--b-text) !important;
+
+    }
+
+    .gm-b-intro small {
+
+        display: block;
+
+        margin-top: 4px;
+
+        font-size: 11px;
+
+        color: var(--b-muted) !important;
+
+    }
+
+    /* MONTHLY MEMBERSHIP CARD */
+
+    .gm-b-plan {
+
+        display: flex;
+        align-items: center;
+
+        gap: 10px;
+
+        padding: 13px;
+
+        border-radius: 17px;
+
+        background: var(--b-plan);
+
+        border: 1px solid rgba(128,84,213,.10);
+
+    }
+
+    .gm-b-calendar {
+
+        width: 36px;
+        height: 36px;
+
+        flex-shrink: 0;
+
+        display: grid;
+        place-items: center;
+
+        border-radius: 11px;
+
+        background: var(--b-soft);
+        color: var(--b-purple);
+
+    }
+
+    .gm-b-calendar svg {
+
+        width: 20px;
+        height: 20px;
+
+    }
+
+    .gm-b-plan-text {
+
+        flex: 1;
+
+        min-width: 0;
+
+    }
+
+    .gm-b-plan-text strong {
+
+        display: block;
+
+        font-size: 12px;
+
+        color: var(--b-text) !important;
+
+    }
+
+    .gm-b-plan-text small {
+
+        display: block;
+
+        font-size: 10px;
+
+        margin-top: 5px;
+
+        color: var(--b-muted) !important;
+
+    }
+
+    .gm-b-duration {
+
+        display: flex;
+        flex-direction: column;
+
+        align-items: center;
+
+    }
+
+    .gm-b-duration strong {
+
+        font-size: 24px;
+        line-height: 1;
+
+        color: var(--b-purple) !important;
+
+    }
+
+    .gm-b-duration small {
+
+        font-size: 10px;
+
+        color: var(--b-purple) !important;
+
+    }
+
+    /* INPUT FIELDS */
+
+    .gm-b-input-grid {
+
+        display: grid;
+
+        grid-template-columns:
+            minmax(0, 1.2fr)
+            minmax(0, 1fr);
+
+        gap: 10px;
+
+    }
+
+    #modal.gm-add-design-b .gm-b-field {
+
+        display: flex !important;
+        flex-direction: column !important;
+
+        gap: 7px !important;
+
+        min-width: 0 !important;
+
+        padding: 0 !important;
+        margin: 0 !important;
+
+        font-size: 12px !important;
+        font-weight: 600 !important;
+
+        color: var(--b-text) !important;
+
+    }
+
+    #modal.gm-add-design-b input {
+
+        width: 100% !important;
+        min-width: 0 !important;
+
+        height: 43px !important;
+
+        box-sizing: border-box !important;
+
+        padding: 0 11px !important;
+
+        background: var(--b-input) !important;
+
+        border: 1px solid var(--b-border) !important;
+
+        border-radius: 12px !important;
+
+        color: var(--b-text) !important;
+
+        -webkit-text-fill-color:
+            var(--b-text) !important;
+
+        font-size: 16px !important;
+
+        transition:
+            border-color .2s,
+            box-shadow .2s;
+
+    }
+
+    #modal.gm-add-design-b input::placeholder {
+
+        font-size: 12px !important;
+
+        color: var(--b-muted) !important;
+
+        -webkit-text-fill-color:
+            var(--b-muted) !important;
+
+    }
+
+    #modal.gm-add-design-b input:focus {
+
+        outline: none !important;
+
+        border-color: var(--b-purple) !important;
+
+        box-shadow:
+            0 0 0 3px rgba(128,84,213,.10);
+
+    }
+
+    /* JOINING AND EXPIRY DATES */
+
+    .gm-b-dates {
+
+        display: grid;
+
+        grid-template-columns: 1fr 1fr;
+
+        gap: 10px;
+
+        padding: 12px;
+
+        background: var(--b-date);
+
+        border-radius: 14px;
+
+    }
+
+    .gm-b-dates > div {
+
+        display: flex;
+        flex-direction: column;
+
+        gap: 6px;
+
+    }
+
+    .gm-b-dates > div + div {
+
+        border-left: 1px solid var(--b-border);
+
+        padding-left: 12px;
+
+    }
+
+    .gm-b-dates small {
+
+        font-size: 11px;
+
+        color: var(--b-muted) !important;
+
+    }
+
+    .gm-b-dates strong {
+
+        font-size: 12px;
+
+        color: var(--b-text) !important;
+
+    }
+
+    /* SAVE BUTTON */
+
+    #modal.gm-add-design-b #form button[type="submit"],
+    #modal.gm-add-design-b #form > button.primary {
+
+        display: block !important;
+
+        width: 100% !important;
+
+        min-height: 45px !important;
+
+        margin: 2px 0 0 !important;
+
+        border: none !important;
+
+        border-radius: 14px !important;
+
+        background: linear-gradient(
+            135deg,
+            #9b72ed,
+            #7041ce
+        ) !important;
+
+        color: #ffffff !important;
+
+        -webkit-text-fill-color:
+            #ffffff !important;
+
+        font-size: 14px !important;
+        font-weight: 650 !important;
+
+        box-shadow:
+            0 5px 15px rgba(128,84,213,.18);
+
+        transition: transform .2s ease;
+
+    }
+
+    #modal.gm-add-design-b #form button[type="submit"]:active,
+    #modal.gm-add-design-b #form > button.primary:active {
+
+        transform: scale(.97);
+
+    }
+
+    /* SMOOTH OPENING ANIMATION */
+
+    #modal.gm-add-design-b[open] {
+
+        animation: gmDesignBEnter .35s
+            cubic-bezier(.22,.8,.25,1) backwards !important;
+
+    }
+
+    @keyframes gmDesignBEnter {
+
+        from {
+
+            opacity: 0;
+
+            transform:
+                translateY(15px) scale(.94);
+
+        }
+
+        to {
+
+            opacity: 1;
+
+            transform:
+                translateY(0) scale(1);
+
+        }
+
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+
+        #modal.gm-add-design-b[open] {
+
+            animation: none !important;
+
+        }
+
+    }
+
+}

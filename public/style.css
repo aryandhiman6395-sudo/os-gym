@@ -11386,3 +11386,101 @@ html body #gate #authSuccess {
     }
 
 }
+/* =========================================
+   GYM OS — DESKTOP BLACK MODE
+========================================= */
+
+@media (min-width: 768px) {
+
+    html[data-desktop-theme="black"] {
+
+        --dt-bg: #080808;
+        --dt-card: #171717;
+        --dt-sidebar: #101010;
+        --dt-border: #303030;
+
+        --dt-text: #f5f5f5;
+        --dt-muted: #a1a1a1;
+
+        --dt-active: #292929;
+        --dt-icon: #252525;
+
+        --dt-button: #ffffff;
+        --dt-button-text: #171717;
+
+        --dt-accent: #ffffff;
+        --dt-accent-soft: #292929;
+
+        --dt-chart: #b5b5b5;
+        --dt-chart-light: #555555;
+
+        --dt-hero: #171717;
+
+        --dt-shadow:
+            0 8px 24px rgba(0,0,0,.20);
+
+    }
+
+    html[data-desktop-theme="black"] #workspace,
+    html[data-desktop-theme="black"] dialog {
+
+        color-scheme: dark;
+
+    }
+
+    html[data-desktop-theme="black"] #workspace input,
+    html[data-desktop-theme="black"] #workspace select,
+    html[data-desktop-theme="black"] #workspace textarea {
+
+        background: #202020 !important;
+        color: #f5f5f5 !important;
+        border-color: #353535 !important;
+
+    }
+
+    html[data-desktop-theme="black"] #workspace th {
+
+        background: #252525 !important;
+        color: #ffffff !important;
+
+    }
+
+    html[data-desktop-theme="black"] #workspace td {
+
+        border-color: #303030 !important;
+
+    }
+
+    .desktop-theme-grid {
+
+        grid-template-columns:
+            repeat(2, minmax(0, 1fr)) !important;
+
+    }
+
+    .desktop-preview-black {
+
+        background: #080808 !important;
+
+    }
+
+    .desktop-preview-black .dt-preview-sidebar {
+
+        background: #171717 !important;
+
+    }
+
+    .desktop-preview-black .dt-preview-content {
+
+        background: #101010 !important;
+
+    }
+
+    .desktop-preview-black .dt-preview-content div,
+    .desktop-preview-black .dt-preview-sidebar i {
+
+        background: #353535 !important;
+
+    }
+
+}

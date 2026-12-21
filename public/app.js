@@ -29,7 +29,77 @@ function go(p) {
 }
 
 function render(){ $('#crumb').textContent=page;$('#nav').innerHTML=pages.map(p=>`<button class="${p===page?'active':''}" onclick="go('${p}')">${p}</button>`).join('');let a=$('#app');if(page==='Overview'||page==='Reports'){let rev=sum(db.payments.filter(x=>x.date.startsWith(month()))),exp=sum(db.expenses.filter(x=>x.date.startsWith(month()))),soon=db.members.filter(m=>status(m)==='Expiring');let months=Array.from({length:6},(_,i)=>{let d=new Date();d.setDate(1);d.setMonth(d.getMonth()-5+i);let k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');return {label:d.toLocaleString('en',{month:'short'}),v:sum(db.payments.filter(x=>x.date.startsWith(k)))}});let max=Math.max(1,...months.map(x=>x.v));a.innerHTML=pageHeader(page==='Overview'?'Gym overview':'Financial reports','Your business at a glance.',btn('+ Add member',"editMember()"))+`<div class="stats">${card('Total members',db.members.length,'All registered members')}${card('Active memberships',db.members.filter(m=>['Active','Expiring'].includes(status(m))).length,'Valid memberships')}${card('Expired memberships',db.members.filter(m=>status(m)==='Expired').length,'Renewal required')}${card('Expiring soon',soon.length,'Within 7 days')}${card('Monthly revenue',money(rev),'Payments received')}${card('Monthly expenses',money(exp),'Recorded expenses')}${card('Net cash flow',money(rev-exp),'Revenue less expenses')}${card('Today’s check-ins',db.attendance.filter(x=>x.date===date()).length,'Attendance records')}</div><div class="panels"><div class="panel"><h2>Revenue trend</h2><p>Last six months</p><div class="bars">${months.map(x=>`<div class="barcol"><span>${money(x.v)}</span><div class="bar" style="height:${x.v/max*75}%"></div>${x.label}</div>`).join('')}</div></div><div class="panel"><h2>Renewal watchlist</h2>${soon.length?soon.map(m=>`<div class="line"><span>${esc(m.name)}</span><span>${days(m)} days left</span></div>`).join(''):'<p>No upcoming expiries.</p>'}</div></div><div class="panel"><h2>Recent members</h2>${memberTable(db.members.slice(-5).reverse())}</div>`;return}if(['Members','Memberships'].includes(page)){a.innerHTML=pageHeader(page,'Manage member records and subscription dates.',btn('+ Add member','editMember()'))+`<div class="panel"><div class="toolbar"><input id="search" placeholder="Search name or phone" value="${esc(query)}"><select id="filter">${['All','Active','Expiring','Expired','Frozen'].map(x=>`<option ${filter===x?'selected':''}>${x}</option>`).join('')}</select></div><div id="results"></div></div>`;const update=()=>{$('#results').innerHTML=memberTable(db.members.filter(m=>(m.name+' '+m.phone).toLowerCase().includes(query.toLowerCase())&&(filter==='All'||status(m)===filter)))};$('#search').oninput=e=>{query=e.target.value;update()};$('#filter').onchange=e=>{filter=e.target.value;update()};update();return}if(page==='Notifications'){a.innerHTML=pageHeader('Notifications','Live renewal and maintenance alerts')+`<div class="panel">${table(['Member','Status','Action'],db.members.filter(m=>['Expired','Expiring'].includes(status(m))).map(m=>`<tr><td>${esc(m.name)}</td><td>${pill(m)}</td><td><a target="_blank" rel="noopener" href="https://wa.me/91${encodeURIComponent(m.phone)}?text=${encodeURIComponent('Hello '+m.name+', your gym membership expiry date is '+m.end+'. Please contact us to renew.')}">WhatsApp reminder</a></td></tr>`))}</div>`;return}if(page==='Settings'){a.innerHTML=pageHeader('Settings','Cloud data and backup')+`<div class="panel"><h2>Data management</h2><p>Records are stored in Firebase. Export regularly.</p>${btn('Export backup','backup()')} <input type="file" id="restore" accept=".json"></div>`;$('#restore').onchange=async e=>{try{let x=JSON.parse(await e.target.files[0].text());if(!Object.keys(db).every(k=>Array.isArray(x[k])))throw Error();if(confirm('Replace all cloud records?')){db=x;save()}}catch{alert('Invalid backup')}};return}let k=page.toLowerCase(),cfg=config[k];a.innerHTML=pageHeader(page,cfg.desc,btn('+ Add record',`editRecord('${k}')`))+`<div class="panel">${table([...cfg.cols,'Actions'],db[k].map(x=>`<tr>${cfg.keys.map(y=>`<td>${esc(y==='memberId'?member(x[y])?.name||'Unknown':y==='amount'?money(x[y]):x[y])}</td>`).join('')}<td><button class="ghost" onclick="editRecord('${k}','${x.id}')">Edit</button> <button class="ghost danger" onclick="removeRecord('${k}','${x.id}')">Delete</button></td></tr>`))}</div>`}
-function memberTable(ms){return table(['Member','Plan','Expiry','Status','Actions'],ms.map(m=>`<tr><td><b>${esc(m.name)}</b><small>${esc(m.phone)}</small></td><td>${esc(m.plan)}</td><td>${esc(m.end)}</td><td>${pill(m)}</td><td><button class="ghost" onclick="editMember('${m.id}')">Edit / Renew</button> <button class="ghost" onclick="freeze('${m.id}')">${m.frozen?'Unfreeze':'Freeze'}</button> <button class="ghost danger" onclick="removeRecord('members','${m.id}')">Delete</button></td></tr>`))}function freeze(i){let m=member(i);m.frozen=!m.frozen;save()}function removeRecord(k,i){if(k==='members'&&['payments','attendance'].some(t=>db[t].some(x=>x.memberId===i))){alert('Member has linked records. Remove those records first.');return}if(confirm('Delete this record?')){db[k]=db[k].filter(x=>x.id!==i);save()}}const field=(name,label,type='text',value='',opts=[])=>`<label>${label}${type==='select'?`<select name="${name}" required>${opts.map(o=>`<option value="${esc(o.value??o)}" ${(o.value??o)===value?'selected':''}>${esc(o.label??o)}</option>`).join('')}</select>`:`<input name="${name}" type="${type}" value="${esc(value)}" ${type==='number'?'min="0" step="0.01"':''} required>`}</label>`;function modal(title,html,fn){$('#modalTitle').textContent=title;$('#fields').innerHTML=html;$('#form').onsubmit=e=>{e.preventDefault();let x=Object.fromEntries(new FormData(e.target));if(fn(x)!==false){$('#modal').close();save()}};$('#modal').showModal()}function editMember(i){let m=member(i)||{};modal(i?'Edit / renew membership':'New member',field('name','Full name','text',m.name)+field('phone','Phone','tel',m.phone)+field('plan','Plan','select',m.plan||'Monthly',['Monthly','Quarterly','Half-yearly','Annual','Custom'])+field('start','Start date','date',m.start||date())+field('end','Expiry date','date',m.end||date()),x=>{if(x.end<x.start){alert('Expiry must be on or after start date');return false}if(!/^\d{10}$/.test(x.phone)){alert('Enter a 10-digit phone number');return false}if(i)Object.assign(m,x);else db.members.push({...x,id:id(),frozen:false})})}
+function memberTable(ms){return table(['Member','Plan','Expiry','Status','Actions'],ms.map(m=>`<tr><td><b>${esc(m.name)}</b><small>${esc(m.phone)}</small></td><td>${esc(m.plan)}</td><td>${esc(m.end)}</td><td>${pill(m)}</td><td><button class="ghost" onclick="editMember('${m.id}')">Edit / Renew</button> <button class="ghost" onclick="freeze('${m.id}')">${m.frozen?'Unfreeze':'Freeze'}</button> <button class="ghost danger" onclick="removeRecord('members','${m.id}')">Delete</button></td></tr>`))}function freeze(i){let m=member(i);m.frozen=!m.frozen;save()}
+function removeRecord(k, i) {
+
+    if (k === "members") {
+
+        const m = member(i);
+
+        if (!m) return;
+
+        const confirmed = confirm(
+            `Delete ${m.name}?\n\n` +
+            "Confirmed payments will remain in financial reports.\n" +
+            "Pending fees will be removed."
+        );
+
+        if (!confirmed) return;
+
+        // Preserve confirmed payment history
+        db.payments.forEach(p => {
+
+            if (p.memberId === i && paymentPaid(p)) {
+
+                p.memberName = m.name;
+                p.memberPhone = m.phone;
+                p.memberDeleted = true;
+
+            }
+
+        });
+
+        // Remove only unpaid records
+        db.payments = db.payments.filter(p =>
+            p.memberId !== i || paymentPaid(p)
+        );
+
+        // Preserve attendance history
+        db.attendance.forEach(a => {
+
+            if (a.memberId === i) {
+
+                a.memberName = m.name;
+                a.memberDeleted = true;
+
+            }
+
+        });
+
+        // Remove member
+        db.members = db.members.filter(m =>
+            m.id !== i
+        );
+
+        const dialog = document.getElementById("modal");
+
+        if (dialog?.open) {
+            dialog.close();
+        }
+
+        save();
+
+        return;
+    }
+
+    if (confirm("Delete this record?")) {
+
+        db[k] = db[k].filter(x => x.id !== i);
+
+        save();
+    }
+}
+const field=(name,label,type='text',value='',opts=[])=>`<label>${label}${type==='select'?`<select name="${name}" required>${opts.map(o=>`<option value="${esc(o.value??o)}" ${(o.value??o)===value?'selected':''}>${esc(o.label??o)}</option>`).join('')}</select>`:`<input name="${name}" type="${type}" value="${esc(value)}" ${type==='number'?'min="0" step="0.01"':''} required>`}</label>`;function modal(title,html,fn){$('#modalTitle').textContent=title;$('#fields').innerHTML=html;$('#form').onsubmit=e=>{e.preventDefault();let x=Object.fromEntries(new FormData(e.target));if(fn(x)!==false){$('#modal').close();save()}};$('#modal').showModal()}function editMember(i){let m=member(i)||{};modal(i?'Edit / renew membership':'New member',field('name','Full name','text',m.name)+field('phone','Phone','tel',m.phone)+field('plan','Plan','select',m.plan||'Monthly',['Monthly','Quarterly','Half-yearly','Annual','Custom'])+field('start','Start date','date',m.start||date())+field('end','Expiry date','date',m.end||date()),x=>{if(x.end<x.start){alert('Expiry must be on or after start date');return false}if(!/^\d{10}$/.test(x.phone)){alert('Enter a 10-digit phone number');return false}if(i)Object.assign(m,x);else db.members.push({...x,id:id(),frozen:false})})}
 const config={attendance:{desc:'Record member check-ins.',cols:['Member','Date'],keys:['memberId','date']},payments:{desc:'Track received membership fees.',cols:['Member','Amount','Method','Date'],keys:['memberId','amount','method','date']},expenses:{desc:'Track operating costs.',cols:['Description','Amount','Date'],keys:['name','amount','date']},trainers:{desc:'Manage your team.',cols:['Name','Phone','Salary'],keys:['name','phone','amount']},equipment:{desc:'Track gym equipment.',cols:['Name','Condition','Service date'],keys:['name','condition','date']},enquiries:{desc:'Manage prospective members.',cols:['Name','Phone','Follow-up date'],keys:['name','phone','date']}};function editRecord(k,i){let r=db[k].find(x=>x.id===i)||{};if(config[k].keys.includes('memberId')&&!db.members.length){alert('Add a member first');return}let html=config[k].keys.map(y=>y==='memberId'?field(y,'Member','select',r[y]||db.members[0]?.id,db.members.map(m=>({value:m.id,label:m.name}))):y==='method'?field(y,'Payment method','select',r[y]||'UPI',['UPI','Cash','Card','Bank']):y==='condition'?field(y,'Condition','select',r[y]||'Working',['Working','Needs repair','Out of service']):field(y,y==='amount'?'Amount (INR)':y==='date'?'Date':y==='name'?'Name / description':'Phone',y==='amount'?'number':y==='date'?'date':y==='phone'?'tel':'text',r[y]??(y==='date'?date():''))).join('');modal('Record details',html,x=>{if(k==='attendance'&&(!member(x.memberId)||['Expired','Frozen'].includes(status(member(x.memberId)))||member(x.memberId).start>x.date||member(x.memberId).end<x.date)){alert('Membership is not valid for entry');return false}if(i)Object.assign(r,x);else db[k].push({...x,id:id()})})}function backup(){let u=URL.createObjectURL(new Blob([JSON.stringify(db,null,2)],{type:'application/json'}));let a=document.createElement('a');a.href=u;a.download='gymos-backup.json';a.click();URL.revokeObjectURL(u)}$('#close').onclick=()=>$('#modal').close();$('#menu').onclick=()=>$('#sidebar').classList.toggle('open');render();
 
 /* =====================================================
@@ -178,6 +248,11 @@ editMember = function(i) {
                 db.members.push(newMember);
 
                 createPendingPayment(newMember);
+                if (window.matchMedia("(max-width: 767px)").matches) {
+    page = "Members";
+    filter = "All";
+    query = "";
+}
             }
 
             return true;
@@ -528,6 +603,9 @@ function changePaymentFilter(value) {
 }
 
 function renderPayments() {
+    const visiblePayments = db.payments.filter(p =>
+    db.members.some(m => m.id === p.memberId)
+);
 
     const paid = db.payments.filter(paymentPaid);
 
@@ -550,7 +628,7 @@ function renderPayments() {
         paid.filter(p => p.method === "UPI")
     );
 
-    const rows = db.payments
+    const rows = visiblePayments
         .filter(p =>
             paymentFilter === "All" ||
             (paymentFilter === "Paid" && paymentPaid(p)) ||
@@ -560,7 +638,7 @@ function renderPayments() {
         .reverse()
         .map(p => {
 
-            const m = member(p.memberId);
+            const m = paymentMember(p);
             const isPaid = paymentPaid(p);
 
             return `
@@ -926,7 +1004,7 @@ function renderFinancialReports() {
 
                         <td>
                             ${esc(
-                                member(p.memberId)?.name ||
+                                paymentMember(p)?.name||
                                 "Unknown"
                             )}
                         </td>
@@ -4205,26 +4283,17 @@ async function downloadMembersExcel() {
     );
 
     const desktopThemes = [
-
-        {
-            id: "default",
-            name: "Classic White",
-            description: "Clean and minimal appearance"
-        },
-
-        {
-            id: "silver",
-            name: "Silver Glass",
-            description: "Premium metallic glass"
-        },
-
-        {
-            id: "apple",
-            name: "Apple Liquid Glass",
-            description: "Soft translucent glass"
-        }
-
-    ];
+    {
+        id: "default",
+        name: "Light Mode",
+        description: "Clean and minimal appearance"
+    },
+    {
+        id: "black",
+        name: "Black Mode",
+        description: "Premium dark appearance"
+    }
+];
 
     function desktopThemeKey() {
 
@@ -4239,37 +4308,34 @@ async function downloadMembersExcel() {
 
     function getDesktopTheme() {
 
-        try {
+    try {
 
-            const saved = localStorage.getItem(
-                desktopThemeKey()
-            );
+        const saved = localStorage.getItem(
+            desktopThemeKey()
+        );
 
-            return desktopThemes.some(t => t.id === saved)
-                ? saved
-                : "silver";
+        return saved === "black"
+            ? "black"
+            : "default";
 
-        } catch {
+    } catch {
 
-            return "silver";
-
-        }
+        return "default";
 
     }
+
+}
 
     function applyDesktopTheme(theme) {
 
-        if (!desktopThemes.some(t => t.id === theme)) {
-
-            theme = "silver";
-
-        }
-
-        document.documentElement.dataset.desktopTheme =
-            theme;
-
+    if (!desktopThemes.some(t => t.id === theme)) {
+        theme = "default";
     }
 
+    document.documentElement.dataset.desktopTheme =
+        theme;
+
+}
     function selectDesktopTheme(theme) {
 
         applyDesktopTheme(theme);
@@ -5410,10 +5476,7 @@ async function downloadMembersExcel() {
 
                 title: "Payment Received",
 
-                name: db.members.find(
-                    m => m.id === p.memberId
-                )?.name || "Member",
-
+             name: paymentMember(p)?.name || "Member",
                 date: p.date || "",
 
                 method: p.method || "",
@@ -5525,3 +5588,17 @@ async function downloadMembersExcel() {
     };
 
 })();
+function paymentMember(p) {
+
+    return member(p.memberId) || {
+
+        id: p.memberId,
+        name: p.memberName || "Deleted Member",
+        phone: p.memberPhone || "",
+        start: p.cycleStart || "",
+        end: p.cycleEnd || "",
+        deleted: true
+
+    };
+
+}
