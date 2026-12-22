@@ -1,0 +1,779 @@
+/* GYM OS — PREMIUM BLUE AUTH */
+
+html body #gate.premium-auth:not([hidden]) {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: flex-end !important;
+    min-height: 100dvh !important;
+    width: 100% !important;
+    padding: 50px 5% !important;
+    background: linear-gradient(
+        135deg, #f5faff, #dceeff
+    ) !important;
+    position: relative !important;
+    overflow: hidden !important;
+    font-family: Arial, sans-serif !important;
+}
+
+html body #gate[hidden],
+html body #gate [hidden] {
+    display: none !important;
+}
+
+#gate.premium-auth * {
+    box-sizing: border-box;
+}
+
+/* BLUE BACKGROUND CURVE */
+
+#gate.premium-auth::before {
+    content: "";
+    position: absolute;
+    width: 1000px;
+    height: 600px;
+    left: -350px;
+    bottom: -400px;
+    border-radius: 50%;
+    background: linear-gradient(
+        120deg, #0046bc, #168aff
+    );
+    pointer-events: none;
+}
+
+/* MAIN LOGIN CONTAINER */
+
+html body #gate.premium-auth .pa-container {
+    position: relative !important;
+    z-index: 2;
+    width: 100% !important;
+    max-width: 600px !important;
+    margin: 0 !important;
+    padding: 35px !important;
+    background: #ffffff !important;
+    border: 1px solid #ffffff !important;
+    border-radius: 28px !important;
+    box-shadow: 0 20px 65px #0056b514 !important;
+}
+
+/* BRAND LOGO */
+
+html body #gate.premium-auth .pa-brand {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 14px !important;
+    margin: 0 0 24px !important;
+}
+
+html body #gate.premium-auth .pa-logo {
+    width: 52px !important;
+    height: 52px !important;
+    background: linear-gradient(
+        145deg, #087bff, #0049cc
+    ) !important;
+    color: white !important;
+    border-radius: 14px !important;
+}
+
+html body #gate.premium-auth .pa-brand strong {
+    font-size: 29px !important;
+    font-weight: 800 !important;
+    color: #101114 !important;
+}
+
+/* REMOVE OLD INNER CARD */
+
+html body #gate.premium-auth .pa-card {
+    width: 100% !important;
+    padding: 0 !important;
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+}
+
+/* LOGIN AND CREATE ACCOUNT */
+
+html body #gate.premium-auth .pa-tabs:not([hidden]) {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr !important;
+    gap: 5px !important;
+    background: #f0f3f8 !important;
+    border-radius: 12px !important;
+    padding: 4px !important;
+    margin: 0 0 24px !important;
+}
+
+html body #gate.premium-auth .pa-tabs button {
+    min-height: 48px !important;
+    border: none !important;
+    border-radius: 10px !important;
+    background: transparent !important;
+    color: #172033 !important;
+    font-size: 15px !important;
+    font-weight: 700 !important;
+    cursor: pointer;
+}
+
+html body #gate.premium-auth .pa-tabs button.active {
+    background: linear-gradient(
+        180deg, #0875ff, #0051d5
+    ) !important;
+    color: #ffffff !important;
+}
+
+/* FORM */
+
+html body #gate.premium-auth form:not([hidden]) {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 15px !important;
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: none !important;
+    background: transparent !important;
+    box-shadow: none !important;
+}
+
+/* HEADING */
+
+html body #gate.premium-auth .pa-heading {
+    text-align: center !important;
+    margin: 0 0 20px !important;
+}
+
+html body #gate.premium-auth .pa-heading h1 {
+    font-size: 36px !important;
+    font-weight: 800 !important;
+    letter-spacing: -1.3px !important;
+    color: #101114 !important;
+    margin: 0 0 10px !important;
+}
+
+html body #gate.premium-auth .pa-heading p {
+    font-size: 15px !important;
+    color: #596579 !important;
+    line-height: 1.5 !important;
+    margin: 0 !important;
+}
+
+/* LABELS */
+
+html body #gate.premium-auth form label {
+    color: #151922 !important;
+    font-size: 14px !important;
+    font-weight: 600 !important;
+}
+
+/* INPUT FIELDS */
+
+html body #gate.premium-auth form input:not([type="checkbox"]) {
+    width: 100% !important;
+    height: 54px !important;
+    padding: 0 16px !important;
+    margin: 7px 0 0 !important;
+    background: #ffffff !important;
+    border: 1.5px solid #ccd3df !important;
+    border-radius: 10px !important;
+    color: #151922 !important;
+    font-size: 16px !important;
+    box-shadow: none !important;
+    outline: none !important;
+}
+
+html body #gate.premium-auth form input:focus {
+    border-color: #0068ff !important;
+    box-shadow: 0 0 0 3px #0068ff12 !important;
+}
+
+/* MAIN SIGN IN BUTTON */
+
+html body #gate.premium-auth form button[type="submit"] {
+    width: 100% !important;
+    min-height: 54px !important;
+    background: linear-gradient(
+        180deg, #0875ff, #0051d5
+    ) !important;
+    border: none !important;
+    border-radius: 10px !important;
+    color: #ffffff !important;
+    font-size: 16px !important;
+    font-weight: 700 !important;
+    cursor: pointer;
+    box-shadow: none !important;
+}
+
+html body #gate.premium-auth form button[type="submit"]:hover {
+    background: #004bc9 !important;
+}
+
+/* LINKS */
+
+html body #gate.premium-auth .auth-link,
+html body #gate.premium-auth a {
+    color: #005bdc !important;
+    font-weight: 600 !important;
+}
+
+/* GOOGLE BUTTON */
+
+html body #gate.premium-auth .pa-google,
+html body #gate.premium-auth .google-btn,
+html body #gate.premium-auth .google-button {
+    width: 100% !important;
+    min-height: 52px !important;
+    background: #ffffff !important;
+    border: 1.5px solid #ccd3df !important;
+    border-radius: 10px !important;
+    color: #111111 !important;
+    font-size: 15px !important;
+    font-weight: 600 !important;
+    box-shadow: none !important;
+}
+
+/* MOBILE RESPONSIVE */
+
+@media (max-width: 767px) {
+
+    html body #gate.premium-auth:not([hidden]) {
+        justify-content: center !important;
+        align-items: center !important;
+        padding: 24px 16px !important;
+    }
+
+    html body #gate.premium-auth .pa-container {
+        max-width: 440px !important;
+        padding: 26px 20px !important;
+        border-radius: 22px !important;
+    }
+
+    html body #gate.premium-auth .pa-heading h1 {
+        font-size: 30px !important;
+    }
+
+    html body #gate.premium-auth .pa-brand strong {
+        font-size: 25px !important;
+    }
+
+    html body #gate.premium-auth .pa-tabs button {
+        font-size: 14px !important;
+    }
+}
+/* GYM OS — MOBILE SPACING FIX */
+
+@media (max-width: 767px) {
+
+    html body #gate.premium-auth:not([hidden]) {
+        display: flex !important;
+        flex-direction: column !important;
+        justify-content: flex-start !important;
+        align-items: center !important;
+
+        height: auto !important;
+        min-height: 100dvh !important;
+        max-height: none !important;
+
+        padding: 24px 16px !important;
+        overflow-y: auto !important;
+    }
+
+    /* MAIN CARD */
+
+    html body #gate.premium-auth .pa-container {
+        width: 100% !important;
+        max-width: 420px !important;
+        height: auto !important;
+        min-height: 0 !important;
+        margin: auto !important;
+        padding: 24px 20px !important;
+        border-radius: 22px !important;
+        transform: none !important;
+    }
+
+    /* LOGO */
+
+    html body #gate.premium-auth .pa-brand {
+        position: static !important;
+        margin: 0 0 22px !important;
+        padding: 0 !important;
+        transform: none !important;
+    }
+
+    /* LOGIN TABS */
+
+    html body #gate.premium-auth .pa-tabs {
+        position: static !important;
+        margin: 0 0 20px !important;
+        transform: none !important;
+    }
+
+    html body #gate.premium-auth .pa-tabs button {
+        min-height: 44px !important;
+    }
+
+    /* FORM SPACING */
+
+    html body #gate.premium-auth form:not([hidden]) {
+        display: flex !important;
+        flex-direction: column !important;
+        justify-content: flex-start !important;
+        gap: 12px !important;
+
+        height: auto !important;
+        min-height: 0 !important;
+        padding: 0 !important;
+        margin: 0 !important;
+    }
+
+    html body #gate.premium-auth form > * {
+        flex-grow: 0 !important;
+        margin-block: 0 !important;
+    }
+
+    /* WELCOME BACK HEADING */
+
+    html body #gate.premium-auth .pa-heading,
+    html body #gate.premium-auth form h1 {
+        position: static !important;
+        inset: auto !important;
+        transform: none !important;
+        translate: none !important;
+        text-align: left !important;
+    }
+
+    html body #gate.premium-auth .pa-heading {
+        margin: 0 0 6px !important;
+        padding: 0 !important;
+        min-height: 0 !important;
+    }
+
+    html body #gate.premium-auth form h1 {
+        font-size: 28px !important;
+        line-height: 1.2 !important;
+        margin: 0 0 6px !important;
+    }
+
+    html body #gate.premium-auth .pa-heading p {
+        font-size: 13px !important;
+        line-height: 1.5 !important;
+        margin: 0 !important;
+    }
+
+    /* GOOGLE BUTTON */
+
+    html body #gate.premium-auth .pa-google,
+    html body #gate.premium-auth .google-btn,
+    html body #gate.premium-auth .google-button {
+        min-height: 46px !important;
+        margin: 0 !important;
+    }
+
+    /* INPUT FIELDS */
+
+    html body #gate.premium-auth form label {
+        font-size: 13px !important;
+        margin: 0 !important;
+    }
+
+    html body #gate.premium-auth form input:not([type="checkbox"]) {
+        height: 48px !important;
+        min-height: 48px !important;
+        margin: 5px 0 0 !important;
+        padding: 0 13px !important;
+        font-size: 16px !important;
+        border-radius: 9px !important;
+    }
+
+    /* LOGIN BUTTON */
+
+    html body #gate.premium-auth form button[type="submit"] {
+        min-height: 48px !important;
+        margin: 4px 0 0 !important;
+        border-radius: 10px !important;
+    }
+
+    /* REMOVE EMPTY MESSAGE SPACE */
+
+    html body #gate #loginError:empty,
+    html body #gate #authSuccess:empty {
+        display: none !important;
+        height: 0 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+
+    html body #gate.premium-auth [hidden] {
+        display: none !important;
+    }
+}
+/* REMOVE WELCOME BACK AND DESCRIPTION */
+
+html body #gate.premium-auth #login .pa-heading {
+    display: none !important;
+}
+
+/* MOBILE FULL SCREEN FIT */
+
+@media (max-width: 767px) {
+
+    html body #gate.premium-auth:not([hidden]) {
+        position: fixed !important;
+        inset: 0 !important;
+
+        width: 100% !important;
+        height: 100dvh !important;
+        min-height: 0 !important;
+        max-height: 100dvh !important;
+
+        display: flex !important;
+        flex-direction: column !important;
+        justify-content: flex-start !important;
+        align-items: center !important;
+
+        padding: 16px !important;
+        margin: 0 !important;
+
+        overflow-x: hidden !important;
+        overflow-y: auto !important;
+        box-sizing: border-box !important;
+    }
+
+    /* MAIN WHITE CARD */
+
+    html body #gate.premium-auth .pa-container {
+        width: 100% !important;
+        max-width: 420px !important;
+
+        height: auto !important;
+        min-height: 0 !important;
+        max-height: none !important;
+
+        flex: 0 0 auto !important;
+        margin: auto 0 !important;
+        padding: 22px 20px !important;
+
+        position: relative !important;
+        inset: auto !important;
+        transform: none !important;
+        translate: none !important;
+
+        border-radius: 22px !important;
+    }
+
+    /* LOGO POSITION */
+
+    html body #gate.premium-auth .pa-brand {
+        position: static !important;
+        margin: 0 0 22px !important;
+        padding: 0 !important;
+        transform: none !important;
+        translate: none !important;
+    }
+
+    /* LOGIN / CREATE ACCOUNT TABS */
+
+    html body #gate.premium-auth .pa-tabs {
+        margin: 0 0 18px !important;
+        padding: 4px !important;
+    }
+
+    /* FORM COMPACT SPACING */
+
+    html body #gate.premium-auth form:not([hidden]) {
+        display: flex !important;
+        flex-direction: column !important;
+        justify-content: flex-start !important;
+
+        gap: 10px !important;
+        height: auto !important;
+        min-height: 0 !important;
+
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+
+    /* REMOVE EXTRA EMPTY SPACE */
+
+    html body #gate.premium-auth #login h1 {
+        display: none !important;
+    }
+
+    html body #gate.premium-auth #loginError:empty,
+    html body #gate.premium-auth #authSuccess:empty {
+        display: none !important;
+    }
+
+    /* INPUT SIZE */
+
+    html body #gate.premium-auth form input:not([type="checkbox"]) {
+        height: 48px !important;
+        min-height: 48px !important;
+        margin: 5px 0 0 !important;
+    }
+
+    /* LOGIN BUTTON */
+
+    html body #gate.premium-auth form button[type="submit"] {
+        min-height: 48px !important;
+        margin: 6px 0 0 !important;
+    }
+
+    /* KEEP HIDDEN FORMS HIDDEN */
+
+    html body #gate.premium-auth[hidden],
+    html body #gate.premium-auth [hidden] {
+        display: none !important;
+    }
+}/* REMOVE WELCOME BACK AND DESCRIPTION */
+
+html body #gate.premium-auth #login .pa-heading {
+    display: none !important;
+}
+
+/* MOBILE FULL SCREEN FIT */
+
+@media (max-width: 767px) {
+
+    html body #gate.premium-auth:not([hidden]) {
+        position: fixed !important;
+        inset: 0 !important;
+
+        width: 100% !important;
+        height: 100dvh !important;
+        min-height: 0 !important;
+        max-height: 100dvh !important;
+
+        display: flex !important;
+        flex-direction: column !important;
+        justify-content: flex-start !important;
+        align-items: center !important;
+
+        padding: 16px !important;
+        margin: 0 !important;
+
+        overflow-x: hidden !important;
+        overflow-y: auto !important;
+        box-sizing: border-box !important;
+    }
+
+    /* MAIN WHITE CARD */
+
+    html body #gate.premium-auth .pa-container {
+        width: 100% !important;
+        max-width: 420px !important;
+
+        height: auto !important;
+        min-height: 0 !important;
+        max-height: none !important;
+
+        flex: 0 0 auto !important;
+        margin: auto 0 !important;
+        padding: 22px 20px !important;
+
+        position: relative !important;
+        inset: auto !important;
+        transform: none !important;
+        translate: none !important;
+
+        border-radius: 22px !important;
+    }
+
+    /* LOGO POSITION */
+
+    html body #gate.premium-auth .pa-brand {
+        position: static !important;
+        margin: 0 0 22px !important;
+        padding: 0 !important;
+        transform: none !important;
+        translate: none !important;
+    }
+
+    /* LOGIN / CREATE ACCOUNT TABS */
+
+    html body #gate.premium-auth .pa-tabs {
+        margin: 0 0 18px !important;
+        padding: 4px !important;
+    }
+
+    /* FORM COMPACT SPACING */
+
+    html body #gate.premium-auth form:not([hidden]) {
+        display: flex !important;
+        flex-direction: column !important;
+        justify-content: flex-start !important;
+
+        gap: 10px !important;
+        height: auto !important;
+        min-height: 0 !important;
+
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+
+    /* REMOVE EXTRA EMPTY SPACE */
+
+    html body #gate.premium-auth #login h1 {
+        display: none !important;
+    }
+
+    html body #gate.premium-auth #loginError:empty,
+    html body #gate.premium-auth #authSuccess:empty {
+        display: none !important;
+    }
+
+    /* INPUT SIZE */
+
+    html body #gate.premium-auth form input:not([type="checkbox"]) {
+        height: 48px !important;
+        min-height: 48px !important;
+        margin: 5px 0 0 !important;
+    }
+
+    /* LOGIN BUTTON */
+
+    html body #gate.premium-auth form button[type="submit"] {
+        min-height: 48px !important;
+        margin: 6px 0 0 !important;
+    }
+
+    /* KEEP HIDDEN FORMS HIDDEN */
+
+    html body #gate.premium-auth[hidden],
+    html body #gate.premium-auth [hidden] {
+        display: none !important;
+    }
+}
+/* MOBILE LOGIN — LOCK SCREEN */
+
+@media (max-width: 767px) {
+
+    html:has(#gate:not([hidden])),
+    body:has(#gate:not([hidden])) {
+        height: 100dvh !important;
+        overflow: hidden !important;
+        overscroll-behavior: none !important;
+        touch-action: pan-x pan-y !important;
+    }
+
+    html body #gate.premium-auth:not([hidden]) {
+        position: fixed !important;
+        inset: 0 !important;
+
+        width: 100% !important;
+        height: 100dvh !important;
+
+        overflow: hidden !important;
+        overscroll-behavior: none !important;
+        touch-action: pan-x pan-y !important;
+
+        padding: 12px !important;
+        margin: 0 !important;
+    }
+
+    html body #gate.premium-auth .pa-container {
+        margin: auto !important;
+        padding: 18px !important;
+    }
+
+    html body #gate.premium-auth input {
+        font-size: 16px !important;
+    }
+}
+/* CREATE ACCOUNT — ENABLE SCROLL */
+
+@media (max-width: 767px) {
+
+    html body #gate.premium-auth:has(#register:not([hidden])) {
+        overflow-y: auto !important;
+        overflow-x: hidden !important;
+
+        justify-content: flex-start !important;
+        align-items: center !important;
+
+        height: 100dvh !important;
+        padding: 12px !important;
+
+        touch-action: pan-y !important;
+        overscroll-behavior: contain !important;
+
+        -webkit-overflow-scrolling: touch;
+    }
+
+    html body #gate.premium-auth:has(#register:not([hidden])) .pa-container {
+        margin: 0 auto !important;
+        flex-shrink: 0 !important;
+
+        height: auto !important;
+        min-height: 0 !important;
+        max-height: none !important;
+    }
+
+    html body #gate.premium-auth #register:not([hidden]) {
+        height: auto !important;
+        max-height: none !important;
+        overflow: visible !important;
+    }
+
+}
+/* GYM OS — FINAL PROFESSIONAL LOGO */
+
+html body #gate.premium-auth .pa-brand {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 12px !important;
+    margin: 0 0 22px !important;
+}
+
+html body #gate.premium-auth .pa-logo {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 54px !important;
+    height: 54px !important;
+    min-width: 54px !important;
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+    border-radius: 14px !important;
+    flex-shrink: 0 !important;
+}
+
+html body #gate.premium-auth .pa-logo img {
+    display: block !important;
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: cover !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    transform: scale(1.4) !important;
+}
+
+html body #gate.premium-auth .pa-logo::before,
+html body #gate.premium-auth .pa-logo::after {
+    display: none !important;
+}
+
+html body #gate.premium-auth .pa-brand strong {
+    font-size: 26px !important;
+    font-weight: 800 !important;
+    color: #101114 !important;
+}
+/* FINAL LOGO POSITION FIX */
+
+html body #gate.premium-auth .pa-logo img {
+    position: static !important;
+    inset: auto !important;
+    top: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: cover !important;
+    transform: scale(1.4) !important;
+    display: block !important;
+    margin: 0 !important;
+}

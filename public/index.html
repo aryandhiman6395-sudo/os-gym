@@ -1,7 +1,25 @@
 <!doctype html><html lang="en"><head>
-    <link rel="icon" href="data:,">
+    <link rel="icon" type="image/png" href="gym-logo.png">
     <meta charset="utf-8"><meta name="viewport"
-    content="width=device-width, initial-scale=1.0, viewport-fit=cover"><title>GYM OS — Owner dashboard</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="mobile.css"></head><body><!-- GYM OS BRAND INTRO -->
+    content="width=device-width, initial-scale=1.0, viewport-fit=cover"><title>GYM OS — Owner dashboard</title><link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="mobile.css?v=2">
+<link rel="stylesheet" href="auth-blue.css?v=8"><style>
+    #gate[hidden],
+    #workspace[hidden],
+    #gymIntro {
+        display: none !important;
+    }
+
+    #gate #login .pa-heading {
+        display: none !important;
+    }
+
+    #gate,
+    #gate .pa-container,
+    #gate .pa-card {
+        animation: none !important;
+    }
+</style></head><body><!-- GYM OS BRAND INTRO -->
 
 <div id="gymIntro" hidden aria-hidden="true">
 
@@ -35,380 +53,378 @@
         <!-- GYM OS 5.0 AUTHENTICATION -->
 
 
-<section id="gate" class="login-screen silver-auth-v2">
 
-    <div class="auth-card">
+<section id="gate" class="premium-auth">
 
-        <div class="auth-tabs" hidden>
-            <button type="button" id="loginTab">Login</button>
-            <button type="button" id="registerTab">Sign up</button>
-        </div>
+    <div class="pa-container">
 
-        <!-- LOGIN FORM -->
+        <div class="pa-brand">
 
-        <form id="login">
-
-            <div class="silver-hero">
-
-                <div class="silver-dumbbell">
-                    <i></i><b></b><i></i>
-                </div>
-
-                <h1>Log In</h1>
-                <p class="auth-description">
-                    Access your gym workspace.
-                </p>
-
+            <div class="pa-logo">
+                <img class="gym-brand-icon"
+                     src="/gym-logo.png"
+                     alt="GYM OS Logo">
             </div>
 
-            <div class="silver-form-box">
+            <strong>GYM OS</strong>
 
-                <label class="silver-field">
+        </div>
+
+        <div class="pa-card">
+
+            <div class="pa-tabs">
+                <button type="button"
+                    id="loginTab"
+                    class="active">
+                    Login
+                </button>
+
+                <button type="button"
+                    id="registerTab">
+                    Create Account
+                </button>
+            </div>
+
+            <!-- LOGIN -->
+
+            <form id="login">
+
+
+                <button type="button"
+                    id="googleLogin"
+                    class="pa-google">
+
+                    <span class="pa-google-icon">G</span>
+                    Continue with Google
+                </button>
+
+                <div class="pa-divider">
+                    <span>or continue with email</span>
+                </div>
+
+                <label>
+                    Email address
                     <input type="email"
                         name="email"
-                        placeholder="Email Address"
-                        aria-label="Email Address"
+                        placeholder="Enter your email"
                         autocomplete="username"
                         required>
                 </label>
 
-                <label class="silver-field">
+                <label>
+                    Password
                     <input type="password"
                         name="password"
-                        placeholder="Password"
-                        aria-label="Password"
+                        placeholder="Enter your password"
                         autocomplete="current-password"
                         required>
                 </label>
 
                 <button type="button"
                     id="forgotPassword"
-                    class="auth-link">
+                    class="pa-link pa-forgot">
                     Forgot password?
                 </button>
 
-                <button type="submit"
-                    class="primary auth-submit">
-                    Log In →
+                <button type="submit" class="pa-submit">
+                    Login →
                 </button>
 
-                <p class="silver-security">
-                    ♢ Secure gym management
-                </p>
-
-                <p class="auth-bottom-text">
-                    New here?
+                <p class="pa-bottom">
+                    New to GYM OS?
                     <button type="button"
                         onclick="showAuthView('register')">
-                        Create an account
+                        Create account
                     </button>
                 </p>
 
-            </div>
+            </form>
 
-        </form>
+            <!-- CREATE ACCOUNT -->
 
-        <!-- SIGNUP FORM -->
+            <form id="register" hidden>
 
-        <form id="register" hidden>
-
-            <div class="silver-hero">
-
-                <div class="silver-dumbbell">
-                    <i></i><b></b><i></i>
+                <div class="pa-heading">
+                    <h1>Create Account</h1>
+                    <p>Start managing your gym smarter.</p>
                 </div>
 
-                <h1>Create an Account</h1>
+                <button type="button"
+                    id="googleRegister"
+                    class="pa-google">
 
-                <p class="auth-description">
-                    Set up your gym workspace.
-                </p>
+                    <span class="pa-google-icon">G</span>
+                    Continue with Google
+                </button>
 
-            </div>
+                <div class="pa-divider">
+                    <span>or register with email</span>
+                </div>
 
-            <div class="silver-form-box">
-
-                <div class="auth-row">
-
-                    <label class="silver-field">
-                        <input type="text"
-                            name="firstName"
-                            placeholder="First Name"
-                            aria-label="First Name"
+                <div class="pa-row">
+                    <label>
+                        First name
+                        <input name="firstName"
+                            placeholder="First name"
                             maxlength="40"
                             autocomplete="given-name"
                             required>
                     </label>
 
-                    <label class="silver-field">
-                        <input type="text"
-                            name="lastName"
-                            placeholder="Last Name"
-                            aria-label="Last Name"
+                    <label>
+                        Last name
+                        <input name="lastName"
+                            placeholder="Last name"
                             maxlength="39"
                             autocomplete="family-name"
                             required>
                     </label>
-
                 </div>
 
-                <label class="silver-field">
-                    <input type="text"
-                        name="gymName"
-                        placeholder="Gym Name"
-                        aria-label="Gym Name"
+                <label>
+                    Gym name
+                    <input name="gymName"
+                        placeholder="Enter gym name"
                         maxlength="100"
                         autocomplete="organization"
                         required>
                 </label>
 
-                <div class="auth-row">
-
-                    <label class="silver-field">
-                        <input type="text"
-                            name="state"
-                            placeholder="State"
-                            aria-label="State"
-                            maxlength="60"
-                            autocomplete="address-level1"
-                            required>
-                    </label>
-
-                    <label class="silver-field">
-                        <input type="text"
-                            name="city"
-                            placeholder="City"
-                            aria-label="City"
-                            maxlength="60"
-                            autocomplete="address-level2"
-                            required>
-                    </label>
-
-                </div>
-
-                <label class="silver-field">
-                    <input type="email"
-                        name="email"
-                        placeholder="Email Address"
-                        aria-label="Email Address"
-                        autocomplete="email"
-                        required>
-                </label>
-
-                <label class="silver-field">
+                <label>
+                    Mobile number
                     <input type="tel"
                         name="contact"
-                        placeholder="Contact Number"
-                        aria-label="Contact Number"
-                        inputmode="numeric"
+                        placeholder="Enter mobile number"
                         maxlength="10"
+                        inputmode="numeric"
                         pattern="[6-9][0-9]{9}"
                         autocomplete="tel-national"
                         required>
                 </label>
 
-                <label class="silver-field">
+                <div class="pa-row">
+                    <label>
+                        State
+                        <input name="state"
+                            placeholder="State"
+                            maxlength="60"
+                            required>
+                    </label>
+
+                    <label>
+                        City
+                        <input name="city"
+                            placeholder="City"
+                            maxlength="60"
+                            required>
+                    </label>
+                </div>
+
+                <label>
+                    Email address
+                    <input type="email"
+                        name="email"
+                        placeholder="Enter your email"
+                        autocomplete="email"
+                        required>
+                </label>
+
+                <label>
+                    Password
                     <input type="password"
                         name="password"
-                        placeholder="Password"
-                        aria-label="Password"
+                        placeholder="Minimum 8 characters"
                         minlength="8"
                         autocomplete="new-password"
                         required>
                 </label>
 
-                <label class="silver-field">
+                <label>
+                    Confirm password
                     <input type="password"
                         name="confirmPassword"
-                        placeholder="Confirm Password"
-                        aria-label="Confirm Password"
+                        placeholder="Confirm password"
                         minlength="8"
                         autocomplete="new-password"
                         required>
                 </label>
 
-                <button type="submit"
-                    class="primary auth-submit">
-                    Create Account
+                <button type="submit" class="pa-submit">
+                    Create Account →
                 </button>
 
-                <p class="auth-bottom-text">
+                <p class="pa-bottom">
                     Already have an account?
                     <button type="button"
                         onclick="showAuthView('login')">
-                        Log In
+                        Login
                     </button>
                 </p>
 
-            </div>
+            </form>
 
-        </form>
+            <!-- RESET PASSWORD -->
 
-        <!-- RESET PASSWORD -->
+            <form id="resetPassword" hidden>
 
-        <form id="resetPassword" hidden>
-
-            <div class="silver-hero">
-
-                <div class="silver-dumbbell">
-                    <i></i><b></b><i></i>
+                <div class="pa-heading">
+                    <h1>Reset Password</h1>
+                    <p>Enter your registered email address.</p>
                 </div>
 
-                <h1>Reset Password</h1>
-
-                <p class="auth-description">
-                    Enter your registered email address.
-                </p>
-
-            </div>
-
-            <div class="silver-form-box">
-
-                <label class="silver-field">
+                <label>
+                    Email address
                     <input type="email"
                         name="email"
-                        placeholder="Email Address"
-                        aria-label="Email Address"
+                        placeholder="Enter your email"
                         required>
                 </label>
 
-                <button type="submit"
-                    class="primary auth-submit">
+                <button type="submit" class="pa-submit">
                     Send Reset Link
                 </button>
 
                 <button type="button"
                     id="backToLogin"
-                    class="auth-link">
-                    Back to login
+                    class="pa-link pa-back">
+                    ← Back to login
                 </button>
 
-            </div>
+            </form>
 
-        </form>
+<!-- LG.2 — GOOGLE PROFILE SETUP -->
 
-        <p id="loginError" role="alert"></p>
+<form id="googleSetup" hidden>
 
-        <p id="authSuccess" role="status"></p>
+    <div class="pa-heading">
 
-        <div class="auth-security" hidden></div>
+        <h1>Complete your profile</h1>
+
+        <p>Set up your gym workspace.</p>
 
     </div>
 
-    <!-- DESKTOP BRANDING SECTION -->
+    <div class="pa-google-account">
 
-    <div class="desktop-auth-brand">
+        <div class="pa-google-avatar"
+            id="googleAvatar">G</div>
 
-        <div class="desktop-brand-content">
+        <div class="pa-google-info">
 
-            <h2>
-                <span>Your Gym.</span>
-                <strong>Your Control.</strong>
-            </h2>
+            <strong id="googleAccountName"></strong>
 
-            <svg class="brand-underline"
-                viewBox="0 0 260 32"
-                aria-hidden="true">
+            <small id="googleAccountEmail"></small>
 
-                <path d="M5 28 Q125 -8 255 9
-                         Q130 2 5 28"
-                      fill="currentColor"/>
-
-            </svg>
-
-            <div class="desktop-brand-features">
-
-                <!-- MEMBERS -->
-
-                <div class="brand-feature">
-
-                    <div class="brand-feature-icon">
-
-                        <svg viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            stroke-width="1.7"
-                            stroke-linecap="round"
-                            stroke-linejoin="round">
-
-                            <circle cx="9" cy="7" r="3"/>
-                            <path d="M3 21v-3a6 6 0 0 1 12 0v3z"/>
-                            <path d="M16 4a3 3 0 0 1 0 6"/>
-                            <path d="M17 14a5 5 0 0 1 4 5v2h-3"/>
-
-                        </svg>
-
-                    </div>
-
-                    <span>Manage<br>Members</span>
-
-                </div>
-
-                <!-- PAYMENTS -->
-
-                <div class="brand-feature">
-
-                    <div class="brand-feature-icon">
-
-                        <svg viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            stroke-width="1.7"
-                            stroke-linecap="round"
-                            stroke-linejoin="round">
-
-                            <rect x="2" y="4"
-                                width="20" height="16" rx="3"/>
-
-                            <path d="M2 9h20"/>
-                            <path d="M6 15h4"/>
-
-                            <circle cx="18" cy="15" r="1"/>
-
-                        </svg>
-
-                    </div>
-
-                    <span>Track<br>Payments</span>
-
-                </div>
-
-                <!-- GROWTH -->
-
-                <div class="brand-feature">
-
-                    <div class="brand-feature-icon">
-
-                        <svg viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            stroke-width="1.7"
-                            stroke-linejoin="round">
-
-                            <rect x="3" y="14"
-                                width="4" height="7" rx="1"/>
-
-                            <rect x="10" y="9"
-                                width="4" height="12" rx="1"/>
-
-                            <rect x="17" y="3"
-                                width="4" height="18" rx="1"/>
-
-                        </svg>
-
-                    </div>
-
-                    <span>Grow<br>Your Gym</span>
-
-                </div>
-
-            </div>
+            <span>✓ Google verified account</span>
 
         </div>
 
     </div>
 
+    <div class="pa-row">
+
+        <label>
+            First name
+
+            <input name="firstName"
+                maxlength="40"
+                required>
+        </label>
+
+        <label>
+            Last name
+
+            <input name="lastName"
+                maxlength="39"
+                required>
+        </label>
+
+    </div>
+
+    <label>
+        Gym name
+
+        <input name="gymName"
+            placeholder="Enter gym name"
+            maxlength="100"
+            required>
+    </label>
+
+    <label>
+        Mobile number
+
+        <input name="contact"
+            type="tel"
+            inputmode="numeric"
+            maxlength="10"
+            pattern="[6-9][0-9]{9}"
+            placeholder="Enter mobile number"
+            required>
+    </label>
+
+    <div class="pa-row">
+
+        <label>
+            State
+
+            <input name="state"
+                maxlength="60"
+                placeholder="State"
+                required>
+        </label>
+
+        <label>
+            City
+
+            <input name="city"
+                maxlength="60"
+                placeholder="City"
+                required>
+        </label>
+
+    </div>
+
+    <button type="submit" class="pa-submit">
+
+        Complete Setup →
+
+    </button>
+
+    <button type="button"
+        id="googleSetupCancel"
+        class="pa-link pa-back">
+
+        Use another Google account
+
+    </button>
+
+</form>
+
+            <p id="loginError" role="alert"></p>
+            <p id="authSuccess" role="status"></p>
+
+        </div>
+
+        <div class="pa-footer">
+            <svg viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.6">
+                <path d="M12 3l8 4v5c0 5-8 9-8 9
+                    s-8-4-8-9V7z"/>
+                <path d="M9 12l2 2 4-4"/>
+            </svg>
+            Secure gym management
+        </div>
+
+        <p class="pa-copyright">
+            © 2026 GYM OS
+        </p>
+
+    </div>
+
 </section>
+
 
 <div id="workspace" hidden><aside id="sidebar"><div class="brand">GYM<span>OS.</span><small>OWNER WORKSPACE</small></div><nav id="nav"></nav><div class="sidefoot">PRIVATE WORKSPACE<br><small>Gym management system</small></div></aside><main><header><button id="menu" class="ghost" aria-label="Toggle menu">☰</button><span hidden><b id="crumb">Overview</b></span><div id="cloudSyncStatus" class="cloud-sync-status">
 
@@ -425,5 +441,6 @@
 <script src="/vendor/exceljs.min.js"></script>
 <script src="app.js"></script>
 <script src="mobile.js"></script>
-<script src="auth.js"></script>
-</body></html>
+<script src="auth.js?v=4"></script>
+</body>
+</html>

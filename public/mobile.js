@@ -447,42 +447,156 @@ function renderMobileReports() {
 
 </div>
 
-            <!-- REVENUE AND PENDING -->
+          <!-- REVENUE CARD -->
 
-            <section class="sa-card sa-finance">
+<section class="sa-card sa-finance">
 
-                <div class="sa-row">
-                    <span>Revenue · ${monthLabel(selected)}</span>
-                    ${icon("wallet")}
-                </div>
+    <div class="sa-row">
 
-                <strong class="sa-revenue"
-                    data-sa-count="${revenue}"
-                    data-currency="true">
-                    ${money(revenue)}
-                </strong>
+        <span>Total Revenue</span>
 
-                <div class="sa-divider"></div>
+        ${icon("wallet")}
 
-                <div class="sa-row">
+    </div>
 
-                    <div>
-                        <small>Pending Fees</small>
+    <strong class="sa-revenue"
+        data-sa-count="${revenue}"
+        data-currency="true">
 
-                        <strong class="sa-amount"
-                            data-sa-count="${pending}"
-                            data-currency="true">
-                            ${money(pending)}
-                        </strong>
+        ${money(revenue)}
 
-                        <small>Current outstanding fees</small>
-                    </div>
+    </strong>
 
-                    ${icon("clock")}
+    <!-- FLOATING SILVER COINS -->
 
-                </div>
+    <div class="sw-coins">
 
-            </section>
+        <svg viewBox="0 0 180 100"
+            xmlns="http://www.w3.org/2000/svg"
+            aria-hidden="true">
+
+            <defs>
+
+                <linearGradient
+                    id="swSilverCoin"
+                    x1="0%" y1="0%"
+                    x2="100%" y2="100%">
+
+                    <stop offset="0%"
+                        stop-color="#ffffff"/>
+
+                    <stop offset="45%"
+                        stop-color="#d7d8df"/>
+
+                    <stop offset="100%"
+                        stop-color="#a0a2ae"/>
+
+                </linearGradient>
+
+            </defs>
+
+            <!-- SHADOW -->
+
+            <ellipse cx="96" cy="89"
+                rx="69" ry="6"
+                fill="#a7a8b0"
+                opacity=".2"
+                stroke="none"/>
+
+            <!-- STACKED COINS -->
+
+            ${[0, 1, 2].map(i => `
+
+                <rect
+                    x="96"
+                    y="${64 - i * 13}"
+                    width="68"
+                    height="17"
+                    rx="8"
+                    fill="url(#swSilverCoin)"
+                    stroke="#ffffff"/>
+
+                <ellipse
+                    cx="130"
+                    cy="${65 - i * 13}"
+                    rx="34"
+                    ry="9"
+                    fill="url(#swSilverCoin)"
+                    stroke="#ffffff"/>
+
+            `).join("")}
+
+            <!-- FRONT RUPEE COIN -->
+
+            <circle
+                cx="65"
+                cy="49"
+                r="34"
+                fill="url(#swSilverCoin)"
+                stroke="#ffffff"
+                stroke-width="2"/>
+
+            <circle
+                cx="65"
+                cy="49"
+                r="27"
+                fill="none"
+                stroke="#ffffff"
+                stroke-width="1.5"
+                opacity=".7"/>
+
+            <text
+                x="65"
+                y="64"
+                font-size="43"
+                font-weight="700"
+                text-anchor="middle"
+                fill="#ffffff"
+                stroke="none">₹</text>
+
+        </svg>
+
+    </div>
+
+    <div class="sa-divider"></div>
+
+    <div class="sa-row">
+
+        <small>
+            Revenue · ${monthLabel(selected)}
+        </small>
+
+    </div>
+
+</section>
+
+<!-- SEPARATE PENDING FEES CARD -->
+
+<section class="sa-card sw-pending-card">
+
+    <div class="sa-row">
+
+        <div>
+
+            <small>Pending Fees</small>
+
+            <strong class="sa-amount"
+                data-sa-count="${pending}"
+                data-currency="true">
+
+                ${money(pending)}
+
+            </strong>
+
+            <small>Current outstanding fees</small>
+
+        </div>
+
+        ${icon("clock")}
+
+    </div>
+
+</section>
 
             <!-- MEMBER CARDS -->
 
@@ -956,313 +1070,282 @@ function renderMobileReports() {
        OVERVIEW PAGE
        ===================================== */
 
- function mobileOverview() {
+function mobileOverview() {
 
     const total = db.members.length;
 
-    const active = db.members.filter(m =>
-        ["Active", "Expiring"].includes(status(m))
+    const inactive = db.members.filter(m =>
+        ["Expired", "Frozen"].includes(status(m))
     ).length;
 
-    const expiring = db.members.filter(m =>
-        status(m) === "Expiring"
-    ).length;
+    const active = total - inactive;
 
-    const expired = db.members.filter(m =>
-        status(m) === "Expired"
-    ).length;
-
-    const joined = db.members.filter(m =>
-        firstJoin(m).startsWith(month())
-    ).length;
-const healthTotal = db.members.length;
-
-const healthInactive = db.members.filter(m =>
-    ["Expired", "Frozen"].includes(status(m))
-).length;
-
-const healthActive = healthTotal - healthInactive;
-
-const healthExpired = db.members.filter(m =>
-    status(m) === "Expired"
-).length;
-
-const healthPercent = healthTotal
-    ? Math.round((healthActive / healthTotal) * 100)
-    : 0;
-
-const healthCircle = 2 * Math.PI * 48;
-
-const healthOffset = healthCircle *
-    (1 - healthPercent / 100);
     $("#app").innerHTML = `
 
-        <div class="gym-mobile-only gm-v2-page gm-new-home">
+        <div class="gym-mobile-only gm-v2-page wk-home">
 
-           <!-- MEMBERSHIP HEALTH CARD -->
+            <section class="wk-overview wk-enter">
 
-<section class="gm-health-card">
+                <div class="wk-header">
 
-    <div class="gm-health-header">
-
-        <div>
-            <h2>Membership Health</h2>
-            <small>Live membership overview</small>
-        </div>
-
-        <button type="button"
-            class="gm-health-link"
-            onclick="go('Members')"
-            aria-label="View members">
-
-            ↗
-
-        </button>
-
-    </div>
-
-    <div class="gm-health-content">
-
-        <div class="gm-health-ring">
-
-            <svg viewBox="0 0 120 120">
-
-                <circle
-                    class="gm-health-track"
-                    cx="60"
-                    cy="60"
-                    r="48"/>
-
-                <circle
-                    class="gm-health-progress"
-                    cx="60"
-                    cy="60"
-                    r="48"
-                    stroke-dasharray="${healthCircle}"
-                    stroke-dashoffset="${healthOffset}"
-                    style="
-                        --ring-length:${healthCircle};
-                        --ring-offset:${healthOffset};
-                    "/>
-
-            </svg>
-
-            <div class="gm-health-percent">
-
-                <strong>${healthPercent}%</strong>
-                <small>Active</small>
-
-            </div>
-
-        </div>
-
-        <div class="gm-health-stats">
-
-            <div class="gm-health-stat">
-                <span>
-                    <i class="health-dot total"></i>
-                    Total Members
-                </span>
-                <strong>${healthTotal}</strong>
-            </div>
-
-            <div class="gm-health-stat">
-                <span>
-                    <i class="health-dot active"></i>
-                    Active
-                </span>
-                <strong>${healthActive}</strong>
-            </div>
-
-            <div class="gm-health-stat">
-                <span>
-                    <i class="health-dot inactive"></i>
-                    Inactive
-                </span>
-                <strong>${healthInactive}</strong>
-            </div>
-
-            <div class="gm-health-stat">
-                <span>
-                    <i class="health-dot expired"></i>
-                    Expired
-                </span>
-                <strong>${healthExpired}</strong>
-            </div>
-
-        </div>
-
-    </div>
-
-    <div class="gm-health-footer ${
-        healthTotal && healthInactive === 0
-        ? "healthy"
-        : "attention"
-    }">
-
-        <span class="gm-health-indicator"></span>
-
-        <span>
-            ${
-                healthTotal === 0
-                ? "Add your first gym member"
-                : healthInactive === 0
-                ? "All memberships are active"
-                : healthInactive + " inactive memberships"
-            }
-        </span>
-
-    </div>
-
-</section>
-            <section class="gm-quick-access">
-
-                <div class="gm-quick-grid">
+                    <h2>Membership Overview</h2>
 
                     <button type="button"
-                        class="gm-quick-card qa-members"
-                       data-quick-page="Members">
-
-                        <div class="gm-quick-top">
-                            <div class="gm-quick-icon">
-                                ${svg("users")}
-                            </div>
-                            <span>↗</span>
-                        </div>
-
-                        <strong>Members</strong>
-                        <small>Manage members</small>
-
+                        class="wk-link"
+                        onclick="go('Members')"
+                        aria-label="View members">
+                        ↗
                     </button>
 
+                </div>
+
+                <div class="wk-total-row">
+
+                    <div>
+
+                        <strong id="wkTotal"
+                            class="wk-total">${total}</strong>
+
+                        <small>Total Members</small>
+
+                    </div>
+
+                    <div class="wk-member-icon">
+
+                        <svg viewBox="0 0 120 110"
+                            xmlns="http://www.w3.org/2000/svg"
+                            aria-hidden="true">
+
+                            <defs>
+
+                                <linearGradient
+                                    id="tSilverFront"
+                                    x1="0%" y1="0%"
+                                    x2="100%" y2="100%">
+
+                                    <stop offset="0%"
+                                        stop-color="#f5f5f8"/>
+
+                                    <stop offset="45%"
+                                        stop-color="#d7d8df"/>
+
+                                    <stop offset="100%"
+                                        stop-color="#a8aab5"/>
+
+                                </linearGradient>
+
+                                <linearGradient
+                                    id="tSilverBack"
+                                    x1="0%" y1="0%"
+                                    x2="100%" y2="100%">
+
+                                    <stop offset="0%"
+                                        stop-color="#e5e6ec"/>
+
+                                    <stop offset="100%"
+                                        stop-color="#bfc1cb"/>
+
+                                </linearGradient>
+
+                            </defs>
+
+                            <ellipse cx="62" cy="99"
+                                rx="43" ry="6"
+                                fill="#c8c9d0"
+                                opacity=".35"
+                                stroke="none"/>
+
+                            <circle cx="36" cy="29"
+                                r="16"
+                                fill="url(#tSilverBack)"
+                                stroke="none"/>
+
+                            <path
+                                d="M8 79 V65 Q36 35 64 65
+                                   V79 Q36 89 8 79Z"
+                                fill="url(#tSilverBack)"
+                                stroke="none"/>
+
+                            <circle cx="76" cy="35"
+                                r="20"
+                                fill="url(#tSilverFront)"
+                                stroke="#ffffff"
+                                stroke-width="1.5"/>
+
+                            <path
+                                d="M39 88 V72 Q76 39 113 72
+                                   V88 Q76 101 39 88Z"
+                                fill="url(#tSilverFront)"
+                                stroke="#ffffff"
+                                stroke-width="1.5"/>
+
+                            <path
+                                d="M63 26 Q68 18 78 19"
+                                fill="none"
+                                stroke="#ffffff"
+                                stroke-width="3"
+                                stroke-linecap="round"
+                                opacity=".65"/>
+
+                        </svg>
+
+                    </div>
+
+                </div>
+
+                <div class="wk-stats">
+
+                    <div>
+                        <small>Active</small>
+                        <strong>${active}</strong>
+                    </div>
+
+                    <div>
+                        <small>Inactive</small>
+                        <strong>${inactive}</strong>
+                    </div>
+
+                </div>
+
+            </section>
+
+            <!-- ADD NEW MEMBER -->
+
+            <button type="button"
+                class="wk-add wk-enter"
+                id="gmHomeAddMember"
+                onclick="editMember()"
+                style="--wk-delay:100ms">
+
+                <div class="wk-add-text">
+
+                    <strong>Add New Member</strong>
+
+                    <small>Start a membership</small>
+
+                </div>
+
+                <span class="wk-plus">
+                    ${svg("plus")}
+                </span>
+
+            </button>
+
+            <!-- WORKSPACE CARDS -->
+
+            <div class="wk-grid">
+
+                ${[
+                    ["Members", "Member directory", "users"],
+                    ["Payments", "Manage fees", "wallet"],
+                    ["Reports", "Financial records", "chart"],
+                    ["Settings", "Workspace preferences", "settings"]
+                ].map(([name, description, symbol], i) => `
+
                     <button type="button"
-                        class="gm-quick-card qa-payments"
-                     data-quick-page="Payments">
+                        class="wk-tile wk-enter"
+                        data-quick-page="${name}"
+                        style="--wk-delay:${180 + i * 80}ms">
 
-                        <div class="gm-quick-top">
-                            <div class="gm-quick-icon">
-                                ${svg("wallet")}
-                            </div>
-                            <span>↗</span>
-                        </div>
+                        <span class="wk-icon">
 
-                        <strong>Payments</strong>
-                        <small>Manage fees</small>
-
-                    </button>
-
-                    <button type="button"
-                        class="gm-quick-card qa-reports"
-                       data-quick-page="Reports">
-
-                        <div class="gm-quick-top">
-                            <div class="gm-quick-icon">
-                                <svg viewBox="0 0 24 24"
-                                    fill="none"
-                                    stroke="currentColor"
-                                    stroke-width="1.8">
-                                    <rect x="3" y="13"
-                                        width="4" height="8" rx="1"/>
-                                    <rect x="10" y="3"
-                                        width="4" height="18" rx="1"/>
-                                    <rect x="17" y="8"
-                                        width="4" height="13" rx="1"/>
-                                </svg>
-                            </div>
-                            <span>↗</span>
-                        </div>
-
-                        <strong>Reports</strong>
-                        <small>Financial reports</small>
-
-                    </button>
-
-                    <button type="button"
-                        class="gm-quick-card qa-settings"
-                      data-quick-page="Settings">
-
-                        <div class="gm-quick-top">
-                            <div class="gm-quick-icon">
-                                <svg viewBox="0 0 24 24"
+                            ${symbol === "settings"
+                                ? `<svg viewBox="0 0 24 24"
                                     fill="none"
                                     stroke="currentColor"
                                     stroke-width="1.8"
                                     stroke-linecap="round">
-                                    <path d="M4 6h16M4 12h16M4 18h16"/>
-                                    <circle cx="8" cy="6" r="2"
-                                        fill="currentColor"/>
-                                    <circle cx="16" cy="12" r="2"
-                                        fill="currentColor"/>
-                                    <circle cx="10" cy="18" r="2"
-                                        fill="currentColor"/>
-                                </svg>
-                            </div>
-                            <span>↗</span>
+
+                                    <path d="M3 6h18
+                                             M3 12h18
+                                             M3 18h18"/>
+
+                                    <circle cx="8" cy="6" r="2"/>
+                                    <circle cx="16" cy="12" r="2"/>
+                                    <circle cx="10" cy="18" r="2"/>
+
+                                </svg>`
+                                : svg(symbol)}
+
+                        </span>
+
+                        <div class="wk-tile-text">
+
+                            <strong>${name}</strong>
+
+                            <small>${description}</small>
+
                         </div>
 
-                        <strong>Settings</strong>
-                        <small>Manage workspace</small>
+                        <span class="wk-arrow">↗</span>
 
                     </button>
 
-                </div>
-<button type="button"
-    class="gm-home-add-member"
-    id="gmHomeAddMember"
-    onclick="editMember()">
+                `).join("")}
 
-    <span class="gm-home-plus">
-        <svg viewBox="0 0 24 24"
-            width="22" height="22"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round">
-
-            <path d="M12 5v14M5 12h14"/>
-
-        </svg>
-    </span>
-
-    <span class="gm-home-add-text">
-        <strong>Add Member</strong>
-        <small>Register a new gym member</small>
-    </span>
-
-    <span class="gm-home-add-arrow">
-        <svg viewBox="0 0 24 24"
-            width="18" height="18"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round">
-
-            <path d="m9 6 6 6-6 6"/>
-
-        </svg>
-    </span>
-
-</button>
-            </section>
+            </div>
 
         </div>
+
     `;
 
-    document.querySelectorAll(
-        ".gm-new-home [data-quick-page]"
-    ).forEach(button => {
+    /* NAVIGATION */
 
-        button.addEventListener("click", () => {
+/* NAVIGATION */
 
-            go(button.dataset.quickPage);
+document.querySelectorAll(
+    ".wk-home [data-quick-page]"
+).forEach(button => {
 
-        });
+    button.onclick = () => {
 
-    });
+        go(button.dataset.quickPage);
+
+    };
+
+});
+
+    /* ANIMATED MEMBER COUNTER */
+
+    const counter = document.getElementById("wkTotal");
+
+    if (
+        counter &&
+        !window.matchMedia(
+            "(prefers-reduced-motion: reduce)"
+        ).matches
+    ) {
+
+        const start = performance.now();
+
+        function animateCount(now) {
+
+            if (!counter.isConnected) return;
+
+            const progress = Math.min(
+                (now - start) / 750,
+                1
+            );
+
+            const eased =
+                1 - Math.pow(1 - progress, 3);
+
+            counter.textContent =
+                Math.round(total * eased);
+
+            if (progress < 1) {
+
+                requestAnimationFrame(animateCount);
+
+            }
+
+        }
+
+        requestAnimationFrame(animateCount);
+
+    }
 
 }
-
     /* =====================================
        MEMBERS PAGE
        ===================================== */
@@ -1990,9 +2073,10 @@ const commandBalance = commandDue.reduce(
         <span>↗</span>
     </div>
 
-    <strong class="pc-amount">
-        ${money(commandBalance)}
-    </strong>
+    <strong class="pc-amount"
+    data-sw-amount="${commandBalance}">
+    ${money(commandBalance)}
+</strong>
 
     <small class="pc-pending">
         ● ${commandDue.length} payments require attention
@@ -2038,7 +2122,12 @@ const commandBalance = commandDue.reduce(
 
                 <strong>${label}</strong>
 
-                <small>View records</small>
+             <small>${{
+    Paid: "Confirmed payments",
+    Unpaid: "Outstanding fees",
+    Cash: "Cash collections",
+    UPI: "Digital payments"
+}[action]}</small>
 
             </button>
 
@@ -3265,13 +3354,6 @@ description: "Export your gym records to Excel",
                 panel: backupPanel
             },
 
-            {
-                title: "Account",
-                description: "Manage your account session",
-                icon: "shield",
-                panel: accountPanel
-            }
-
         ];
 
         settings.forEach(item => {
@@ -4006,14 +4088,67 @@ setupDownloadReports();
 
 function closeGymMobileMenu() {
 
-    document.getElementById("gmMenuOverlay")?.remove();
+    const overlay = document.getElementById("gmMenuOverlay");
+
+    if (!overlay) return;
+
+    if (overlay.classList.contains("gm-menu-closing")) return;
+
+    overlay.classList.add("gm-menu-closing");
 
     document.querySelector(".gm-menu-button")
         ?.setAttribute("aria-expanded", "false");
 
+    setTimeout(() => {
+        overlay.remove();
+    }, 300);
+
 }
 
+/* SMART MENU BACK NAVIGATION */
 
+let gmMenuHistory = [];
+
+function openGymMenuPage(nextPage) {
+
+    if (page !== nextPage) {
+
+        gmMenuHistory.push({
+            from: page,
+            to: nextPage
+        });
+
+    }
+
+    closeGymMobileMenu();
+
+    go(nextPage);
+
+}
+
+function getGymMenuBackPage() {
+
+    const last = gmMenuHistory[
+        gmMenuHistory.length - 1
+    ];
+
+    return last && last.to === page
+        ? last.from
+        : null;
+
+}
+
+function goBackFromGymMenu() {
+
+    const previousPage = getGymMenuBackPage();
+
+    if (!previousPage) return;
+
+    gmMenuHistory.pop();
+
+    go(previousPage);
+
+}
 function toggleGymMobileMenu() {
 
     if (document.getElementById("gmMenuOverlay")) {
@@ -4028,13 +4163,17 @@ function toggleGymMobileMenu() {
     }
 
 
-    const menuPages = [
+   const menuPages = [
 
     ["Settings",
-        '<circle cx="12" cy="12" r="4"/><path d="m9 3-1 3-3 1-2 3 2 2-1 3 2 2 3-1 2 4 3-1 1-3 3-1 2-3-2-2 1-3-3-1-1-3z"/>']
+        '<circle cx="12" cy="12" r="4"/><path d="m9 3-1 3-3 1-2 3 2 2-1 3 2 2 3-1 2 4 3-1 1-3 3-1 2-3-2-2 1-3-3-1-1-3z"/>'
+    ],
+
+    ["Account",
+        '<circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/>'
+    ]
 
 ];
-
 
     const overlay = document.createElement("div");
 
@@ -4080,7 +4219,7 @@ function toggleGymMobileMenu() {
                             ? 'aria-current="page"'
                             : ""}
 
-                        onclick="closeGymMobileMenu(); go('${name}')">
+                       onclick="openGymMenuPage('${name}')">
 
                         <svg viewBox="0 0 24 24"
                             width="22" height="22"
@@ -4109,7 +4248,46 @@ function toggleGymMobileMenu() {
 
                     </button>
 
-                `).join("")}
+                                `).join("")}
+
+            </div>
+
+            <!-- BOTTOM LOGOUT -->
+
+            <div class="gm-menu-bottom">
+
+                <button type="button"
+                    class="gm-menu-item gm-menu-logout"
+                    onclick="signOutOwner()">
+
+                    <svg viewBox="0 0 24 24"
+                        width="22"
+                        height="22"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.8"
+                        stroke-linecap="round"
+                        stroke-linejoin="round">
+
+                        <path d="M10 3H4v18h6"/>
+                        <path d="M10 12h11"/>
+                        <path d="m16 7 5 5-5 5"/>
+
+                    </svg>
+
+                    <span>Logout</span>
+
+                    <svg class="gm-menu-arrow"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.8">
+
+                        <path d="m9 6 6 6-6 6"/>
+
+                    </svg>
+
+                </button>
 
             </div>
 
@@ -4194,11 +4372,15 @@ window.matchMedia("(max-width: 767px)")
         !records.hidden;
 
 }
-    function allowed(target) {
+   function allowed(target) {
 
-        if (!mobile.matches || moving) return false;
-        if (workspace.hidden || workspace.inert) return false;
-        if (!swipePages.includes(page)) return false;
+    if (!mobile.matches || moving) return false;
+    if (workspace.hidden || workspace.inert) return false;
+
+    if (
+        !swipePages.includes(page) &&
+        !getGymMenuBackPage()
+    ) return false;
         if (document.querySelector("dialog[open]")) return false;
         if (document.getElementById("gmMenuOverlay")) return false;
         if (!target.closest("#app")) return false;
@@ -4294,11 +4476,13 @@ window.matchMedia("(max-width: 767px)")
 
         const edge = paymentRecordsOpen()
     ? dx < 0
-    : (
-        (index === 0 && dx > 0) ||
-        (index === swipePages.length - 1 && dx < 0)
-    );
-        offset = edge ? dx * .18 : dx;
+    : swipePages.includes(page)
+        ? (
+            (index === 0 && dx > 0) ||
+            (index === swipePages.length - 1 && dx < 0)
+        )
+        : dx < 0;
+         offset = edge ? dx * .18 : dx;
 
         if (!reduced.matches) {
 
@@ -4328,6 +4512,13 @@ window.matchMedia("(max-width: 767px)")
 
        const next = dx < 0 ? index + 1 : index - 1;
 
+const menuBackPage = swipePages.includes(page)
+    ? null
+    : getGymMenuBackPage();
+
+const backToMenuOrigin =
+    Boolean(menuBackPage) && dx > 0;
+
 const recordsOpen = paymentRecordsOpen();
 
 const backToPayments = recordsOpen && dx > 0;
@@ -4335,9 +4526,11 @@ const backToPayments = recordsOpen && dx > 0;
 const valid =
     Math.abs(dx) > Math.min(85, innerWidth * .22) &&
     (
-        recordsOpen
-            ? backToPayments
-            : next >= 0 && next < swipePages.length
+        menuBackPage
+            ? backToMenuOrigin
+            : recordsOpen
+                ? backToPayments
+                : next >= 0 && next < swipePages.length
     );
         if (e.cancelable) {
     e.preventDefault();
@@ -4386,6 +4579,10 @@ moving = true;
          if (backToPayments) {
 
     document.getElementById("pcBack")?.click();
+
+} else if (backToMenuOrigin) {
+
+    goBackFromGymMenu();
 
 } else {
 
@@ -5677,5 +5874,7660 @@ requestAnimationFrame(() => {
         dialog.scrollTop = 0;
 
     };
+
+})();
+/* ==========================================
+   SILVER PAYMENT AMOUNT COUNTER
+========================================== */
+
+(function () {
+
+    const app = document.getElementById("app");
+
+    if (!app) return;
+
+    const animated = new WeakSet();
+
+    function animateSilverAmount() {
+
+        if (!window.matchMedia(
+            "(max-width: 767px)"
+        ).matches) return;
+
+        if (window.matchMedia(
+            "(prefers-reduced-motion: reduce)"
+        ).matches) return;
+
+        const element = app.querySelector(
+            "[data-sw-amount]"
+        );
+
+        if (!element || animated.has(element)) return;
+
+        const amount = Number(
+            element.dataset.swAmount
+        );
+
+        if (!Number.isFinite(amount)) return;
+
+        animated.add(element);
+
+        const start = performance.now();
+
+        function tick(now) {
+
+            if (!element.isConnected) return;
+
+            const progress = Math.min(
+                (now - start) / 850,
+                1
+            );
+
+            const eased =
+                1 - Math.pow(1 - progress, 3);
+
+            element.textContent = money(
+                Math.round(amount * eased * 100) / 100
+            );
+
+            if (progress < 1) {
+
+                requestAnimationFrame(tick);
+
+            } else {
+
+                element.textContent = money(amount);
+
+            }
+
+        }
+
+        requestAnimationFrame(tick);
+
+    }
+
+    const observer = new MutationObserver(
+        animateSilverAmount
+    );
+
+    observer.observe(app, {
+        childList: true,
+        subtree: true
+    });
+
+    animateSilverAmount();
+
+})();
+/* ==========================================
+   GYM OS — MOBILE ACCOUNT PAGE
+========================================== */
+
+(function () {
+
+    const mobile = window.matchMedia(
+        "(max-width: 767px)"
+    );
+
+    function mobileAccount() {
+
+      /* ACCOUNT PROFILE */
+
+const profile = typeof ownerProfile !== "undefined"
+    ? ownerProfile || {}
+    : {};
+
+const accountName = String(
+    profile.name ||
+    [profile.firstName, profile.lastName]
+        .filter(Boolean).join(" ") ||
+    "Gym Owner"
+).trim();
+
+const initials = accountName
+    .split(/\s+/)
+    .slice(0, 2)
+    .map(word => word[0] || "")
+    .join("")
+    .toUpperCase();
+
+/* ACCOUNT ICONS */
+
+const accountIcons = {
+
+    share: `
+        <circle cx="18" cy="5" r="3"/>
+        <circle cx="6" cy="12" r="3"/>
+        <circle cx="18" cy="19" r="3"/>
+        <path d="m9 11 6-4M9 13l6 4"/>
+    `,
+
+    users: `
+        <circle cx="9" cy="7" r="4"/>
+        <path d="M2 21v-3a7 7 0 0 1 14 0v3
+        M17 4a4 4 0 0 1 0 8
+        M18 15a5 5 0 0 1 4 5"/>
+    `,
+
+    shield: `
+        <path d="M12 22s8-4 8-11V5l-8-3-8 3v6
+        c0 7 8 11 8 11z"/>
+        <path d="m9 12 2 2 4-4"/>
+    `,
+
+    device: `
+        <rect x="6" y="2" width="12"
+            height="20" rx="3"/>
+        <path d="M10 18h4"/>
+    `,
+
+    history: `
+        <circle cx="12" cy="12" r="9"/>
+        <path d="M12 6v6l4 2"/>
+    `,
+
+    lock: `
+        <rect x="4" y="10" width="16"
+            height="12" rx="3"/>
+        <path d="M8 10V6a4 4 0 0 1 8 0v4
+        M12 15v3"/>
+    `,
+
+    send: `
+        <path d="m22 2-7 20-4-9-9-4 20-7z
+        M22 2 11 13"/>
+    `,
+
+    sparkles: `
+        <path d="m12 3 2.5 6.5L21 12
+        l-6.5 2.5L12 21l-2.5-6.5L3 12
+        l6.5-2.5L12 3z"/>
+    `,
+
+    message: `
+        <path d="M21 11a9 9 0 0 1-9 9H3
+        l2-5a9 9 0 1 1 16-4z"/>
+        <path d="M8 9h8M8 13h5"/>
+    `,
+
+    support: `
+        <path d="M3 14v-2a9 9 0 0 1 18 0v2"/>
+        <rect x="3" y="12" width="4"
+            height="7" rx="2"/>
+        <rect x="17" y="12" width="4"
+            height="7" rx="2"/>
+        <path d="M19 19c0 3-3 3-7 3"/>
+    `,
+
+    user: `
+        <circle cx="12" cy="8" r="4"/>
+        <path d="M4 22v-2a8 8 0 0 1 16 0v2"/>
+    `,
+
+    database: `
+        <ellipse cx="12" cy="5" rx="8" ry="3"/>
+        <path d="M4 5v14c0 4 16 4 16 0V5
+        M4 12c0 4 16 4 16 0"/>
+    `,
+
+    document: `
+        <path d="M5 2h9l5 5v15H5z
+        M14 2v6h5M8 13h8M8 17h8"/>
+    `,
+
+    arrow: `
+        <path d="m9 6 6 6-6 6"/>
+    `
+
+};
+
+function accountIcon(name) {
+
+    return `
+        <svg viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.7"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true">
+
+            ${accountIcons[name] || accountIcons.user}
+
+        </svg>
+    `;
+
+}
+
+/* ACCOUNT SECTIONS */
+
+const accountSections = [
+
+    {
+        title: "Gym & Team",
+
+        items: [
+
+            [
+                "share-dashboard",
+                "Share Dashboard",
+                "Invite your gym trainers",
+                "share"
+            ],
+
+            [
+    "join-gym",
+    "Join a Gym",
+    "Find and connect to a gym",
+    "users"
+],
+
+
+            [
+                "manage-team",
+                "Manage Team",
+                "Manage trainer accounts",
+                "users"
+            ],
+
+            [
+                "permissions",
+                "Roles & Permissions",
+                "Control dashboard access",
+                "shield"
+            ]
+
+        ]
+
+    },
+
+    {
+        title: "Security",
+
+        items: [
+
+            [
+                "devices",
+                "Active Devices",
+                "Manage logged-in devices",
+                "device"
+            ],
+
+            [
+                "activity",
+                "Activity Logs",
+                "Track team activities",
+                "history"
+            ],
+
+            [
+                "security",
+                "Account Security",
+                "Password & security",
+                "lock"
+            ]
+
+        ]
+
+    },
+
+    {
+        title: "Community & Support",
+
+        items: [
+
+            [
+                "share-app",
+                "Share GYM OS",
+                "Invite other gym owners",
+                "send"
+            ],
+
+            [
+                "updates",
+                "What's New",
+                "Explore latest updates",
+                "sparkles"
+            ],
+
+            [
+                "feedback",
+                "Send Feedback",
+                "Help us improve",
+                "message"
+            ],
+
+            [
+                "support",
+                "Help & Support",
+                "Get assistance",
+                "support"
+            ]
+
+        ]
+
+    },
+
+    {
+        title: "Account & Privacy",
+
+        items: [
+
+            [
+                "information",
+                "Account Information",
+                "",
+                "user"
+            ],
+
+            [
+                "privacy",
+                "Data & Privacy",
+                "",
+                "database"
+            ],
+
+            [
+                "terms",
+                "Terms & Conditions",
+                "",
+                "document"
+            ]
+
+        ]
+
+    }
+
+];
+
+/* ACCOUNT PAGE RENDER */
+
+document.getElementById("app").innerHTML = `
+
+    <div class="gym-mobile-only
+        gm-v2-page gm-account-page">
+
+        <div id="gmAccountContent"
+            class="ga-dashboard">
+
+            <!-- OWNER PROFILE -->
+
+            <section class="ga-profile ga-enter"
+                style="--ga-delay:0ms">
+
+                <div class="ga-avatar"
+                    id="gaOwnerInitials"></div>
+
+                <div class="ga-profile-info">
+
+                    <strong id="gaOwnerName"></strong>
+
+                    <small>Gym Owner</small>
+
+                </div>
+
+                <div class="ga-owner-shield">
+
+                    ${accountIcon("shield")}
+
+                </div>
+
+            </section>
+
+            <!-- ACCOUNT OPTIONS -->
+
+            ${accountSections.map((section, index) => `
+
+                <section class="ga-section ga-enter"
+                    style="--ga-delay:${80 + index * 90}ms">
+
+                    <h3 class="ga-section-title">
+
+                        ${section.title}
+
+                    </h3>
+
+                    <div class="ga-group">
+
+                        ${section.items.map(item => `
+
+                            <button type="button"
+                                class="ga-item"
+                                data-ga-action="${item[0]}">
+
+                                <span class="ga-item-icon">
+
+                                    ${accountIcon(item[3])}
+
+                                </span>
+
+                                <span class="ga-item-info">
+
+                                    <strong>${item[1]}</strong>
+
+                                    ${item[2]
+                                        ? `<small>${item[2]}</small>`
+                                        : ""
+                                    }
+
+                                </span>
+
+                                <span class="ga-arrow">
+
+                                    ${accountIcon("arrow")}
+
+                                </span>
+
+                            </button>
+
+                        `).join("")}
+
+                    </div>
+
+                </section>
+
+            `).join("")}
+
+            <!-- BRAND FOOTER -->
+
+            <footer class="ga-footer ga-enter"
+                style="--ga-delay:440ms">
+
+                <strong>GYM OS</strong>
+
+                <small>Your Gym. Your Control.</small>
+
+            </footer>
+
+        </div>
+
+    </div>
+
+`;
+
+/* SET REAL OWNER DETAILS */
+
+document.getElementById("gaOwnerName")
+    .textContent = accountName;
+
+document.getElementById("gaOwnerInitials")
+    .textContent = initials;
+
+/* ACCOUNT ACTIONS */
+
+document.querySelectorAll("[data-ga-action]")
+    .forEach(button => {
+
+        button.onclick = async () => {
+
+            const action = button.dataset.gaAction;
+            if (action === "devices") {
+
+    go("Active Devices");
+
+    return;
+
+}
+            if (action === "manage-team") {
+
+    go("Manage Team");
+
+    return;
+
+}
+            if (action === "permissions") {
+
+    go("Roles & Permissions");
+
+    return;
+
+}
+            if (action === "join-gym") {
+
+    go("Join a Gym");
+
+    return;
+
+}
+if (action === "share-dashboard") {
+
+    go("Share Dashboard");
+
+    return;
+
+}
+            /* SHARE PUBLIC APP LINK */
+
+            if (action === "share-app") {
+
+                const url =
+                    "https://tight-truth-8605.aryandhiman6395.workers.dev/";
+
+                try {
+
+                    if (navigator.share) {
+
+                        await navigator.share({
+
+                            title: "GYM OS",
+
+                            text: "Manage your gym with GYM OS.",
+
+                            url: url
+
+                        });
+
+                    } else if (navigator.clipboard) {
+
+                        await navigator.clipboard.writeText(url);
+
+                        alert("GYM OS link copied!");
+
+                    } else {
+
+                        prompt("Copy GYM OS link:", url);
+
+                    }
+
+                } catch (error) {
+
+                    if (error.name !== "AbortError") {
+
+                        prompt("Copy GYM OS link:", url);
+
+                    }
+
+                }
+
+                return;
+
+            }
+
+            /* FEATURES TO BE CONNECTED NEXT */
+
+            const title = button
+                .querySelector(".ga-item-info strong")
+                .textContent;
+
+            alert(title + " — Coming soon.");
+
+        };
+
+    });
+
+        const crumb = document.getElementById("crumb");
+
+        if (crumb) {
+            crumb.textContent = "Account";
+        }
+
+        document.querySelectorAll(
+            "#gymMobileNav button, #nav button"
+        ).forEach(button => {
+            button.classList.remove("active");
+            button.removeAttribute("aria-current");
+        });
+
+    }
+
+    const previousRender = render;
+
+    render = function (...args) {
+
+        if (mobile.matches && page === "Account") {
+
+            mobileAccount();
+            return;
+
+        }
+
+        return previousRender.apply(this, args);
+
+    };
+
+    mobile.addEventListener("change", () => {
+
+        if (!mobile.matches && page === "Account") {
+            go("Overview");
+        }
+
+    });
+
+})();
+/* CLEAR MENU HISTORY ON NORMAL NAVIGATION */
+
+/* ==========================================
+   GYM OS — UNIVERSAL BACK NAVIGATION
+========================================== */
+
+(function () {
+
+    const mobile = matchMedia("(max-width: 767px)");
+    const app = document.getElementById("app");
+    const workspace = document.getElementById("workspace");
+
+    const previousGo = go;
+
+    let goingBack = false;
+
+    gmMenuHistory = [];
+
+    /* CHECK PAYMENT SUBPAGE */
+
+    function recordsOpen() {
+
+        const records = document.getElementById("pcRecords");
+
+        return page === "Payments" &&
+            records && !records.hidden;
+
+    }
+
+    /* TRACK PAGE NAVIGATION */
+
+    go = function (nextPage) {
+
+        const currentPage = page;
+
+        if (
+            mobile.matches &&
+            !workspace.hidden &&
+            !goingBack &&
+            currentPage !== nextPage
+        ) {
+
+            const last = gmMenuHistory[
+                gmMenuHistory.length - 1
+            ];
+
+            if (
+                !last ||
+                last.from !== currentPage ||
+                last.to !== nextPage
+            ) {
+
+                gmMenuHistory.push({
+                    from: currentPage,
+                    to: nextPage
+                });
+
+            }
+
+        }
+
+        if (nextPage === "Overview") {
+            gmMenuHistory = [];
+        }
+
+        const result = previousGo.apply(this, arguments);
+
+        updateBackButton();
+
+        return result;
+
+    };
+
+    /* MENU NAVIGATION */
+
+    openGymMenuPage = function (nextPage) {
+
+        closeGymMobileMenu();
+
+        go(nextPage);
+
+    };
+
+    /* UNIVERSAL BACK ACTION */
+
+    goBackFromGymMenu = function () {
+
+        if (recordsOpen()) {
+
+            document.getElementById("pcBack")?.click();
+
+            return;
+
+        }
+
+        const last = gmMenuHistory[
+            gmMenuHistory.length - 1
+        ];
+
+        const destination =
+            last && last.to === page
+                ? last.from
+                : "Overview";
+
+        if (last && last.to === page) {
+            gmMenuHistory.pop();
+        }
+
+        goingBack = true;
+
+        try {
+
+            go(destination);
+
+        } finally {
+
+            goingBack = false;
+
+        }
+
+    };
+
+    /* CREATE BACK BUTTON */
+
+    function updateBackButton() {
+
+        const existing =
+            document.getElementById("gmUniversalBack");
+
+        if (
+            !mobile.matches ||
+            workspace.hidden ||
+            page === "Overview" ||
+            recordsOpen()
+        ) {
+
+            existing?.remove();
+
+            return;
+
+        }
+
+        if (existing) {
+
+            const title = existing.querySelector("strong");
+
+            if (title.textContent !== page) {
+                title.textContent = page;
+            }
+
+            return;
+
+        }
+
+        const bar = document.createElement("div");
+
+        bar.id = "gmUniversalBack";
+        bar.className = "gm-universal-back";
+
+        bar.innerHTML = `
+
+            <button type="button"
+                class="gm-universal-back-button"
+                aria-label="Go back">
+
+                <svg viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round">
+
+                    <path d="m15 18-6-6 6-6"/>
+
+                </svg>
+
+            </button>
+
+            <strong></strong>
+
+        `;
+
+        bar.querySelector("strong").textContent = page;
+
+        bar.querySelector("button").onclick = () => {
+
+            goBackFromGymMenu();
+
+        };
+
+        app.prepend(bar);
+
+    }
+
+    /* RESTORE BUTTON AFTER PAGE RENDER */
+
+    const observer = new MutationObserver(() => {
+
+        if (workspace.hidden) {
+            gmMenuHistory = [];
+        }
+
+        updateBackButton();
+
+    });
+
+    observer.observe(workspace, {
+
+        childList: true,
+        subtree: true,
+        attributes: true,
+        attributeFilter: ["hidden"]
+
+    });
+
+    mobile.addEventListener("change", () => {
+
+        gmMenuHistory = [];
+
+        updateBackButton();
+
+    });
+
+    updateBackButton();
+
+})();
+/* ==========================================
+   GYM OS — FROSTED SILVER SHARE DASHBOARD
+   DESIGN K
+========================================== */
+
+(function () {
+
+    const mobile = matchMedia("(max-width: 767px)");
+
+    const icons = {
+
+        mail: `
+            <rect x="3" y="5" width="18"
+                height="14" rx="3"/>
+            <path d="m3 7 9 6 9-6"/>
+        `,
+
+        arrow: `
+            <path d="M5 12h14m-6-6 6 6-6 6"/>
+        `,
+
+        clock: `
+            <circle cx="12" cy="12" r="9"/>
+            <path d="M12 7v5l3 2"/>
+        `,
+
+        check: `
+            <circle cx="12" cy="12" r="9"/>
+            <path d="m8 12 3 3 5-6"/>
+        `,
+
+        expired: `
+            <rect x="3" y="5" width="18"
+                height="16" rx="3"/>
+            <path d="M7 3v4M17 3v4M3 10h18
+                m-12 4 6 5m0-5-6 5"/>
+        `,
+
+        shield: `
+            <path d="M12 22s8-4 8-11V5
+                l-8-3-8 3v6c0 7 8 11 8 11z"/>
+            <path d="m9 12 2 2 4-4"/>
+        `,
+
+        filter: `
+            <path d="M4 6h16M7 12h10M10 18h4"/>
+        `,
+
+        refresh: `
+            <path d="M20 7v5h-5"/>
+            <path d="M20 12a8 8 0 1 0-2 5"/>
+        `,
+
+        more: `
+            <circle cx="12" cy="5" r="1"/>
+            <circle cx="12" cy="12" r="1"/>
+            <circle cx="12" cy="19" r="1"/>
+        `
+
+    };
+
+    function icon(name) {
+
+        return `
+            <svg viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.7"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true">
+
+                ${icons[name] || icons.mail}
+
+            </svg>
+        `;
+
+    }
+
+    function mobileShareDashboard() {
+
+    const app = document.getElementById("app");
+
+    const session = captureSettingsSession();
+
+    app.innerHTML = `
+
+        <div id="gkSharePage"
+            class="gym-mobile-only gm-v2-page">
+
+            <section class="gi-section gi-enter">
+
+                <h2>Your Gym ID</h2>
+
+                <p>Share this ID with your trainers.</p>
+
+                <div class="gi-id-row">
+
+                    <strong id="giGymId">
+                        Loading...
+                    </strong>
+
+                    <button type="button"
+                        id="giCopy"
+                        disabled>
+
+                        <svg viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="1.8">
+
+                            <rect x="8" y="8"
+                                width="12" height="12"
+                                rx="2"/>
+
+                            <path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>
+
+                        </svg>
+
+                        <span>Copy</span>
+
+                    </button>
+
+                </div>
+
+                <small id="giMessage"
+                    role="status"></small>
+
+            </section>
+
+
+            <section class="gi-section gi-enter">
+
+                <div class="gi-heading">
+
+                    <h3>Join requests</h3>
+                    <button type="button" id="giRefresh">
+
+    Refresh
+
+</button>
+
+                </div>
+
+                <div class="gi-empty">
+
+                    <svg viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.5">
+
+                        <circle cx="9" cy="7" r="4"/>
+
+                        <path d="M2 21v-3a7 7 0 0 1 14 0v3M19 8v8M15 12h8"/>
+
+                    </svg>
+
+                    <span>Join requests coming soon</span>
+
+               <div id="giJoinRequests">
+
+    <div class="gi-empty">
+
+        Loading requests...
+
+    </div>
+
+</div>
+
+            </section>
+
+
+            <section class="gi-section gi-enter">
+
+                <h3>Connected trainers</h3>
+
+                <div class="gi-empty">
+
+                    <svg viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.5">
+
+                        <circle cx="9" cy="7" r="4"/>
+
+                        <path d="M2 21v-3a7 7 0 0 1 14 0v3M17 3a4 4 0 0 1 0 8M22 21v-3a6 6 0 0 0-4-6"/>
+
+                    </svg>
+
+                    <span>Trainer connections coming soon</span>
+
+             <div id="giConnectedTrainers">
+
+    <div class="gi-empty">
+
+        Loading trainers...
+
+    </div>
+
+</div>
+
+            </section>
+
+
+            <footer class="gi-footer">
+
+                G Y M &nbsp; O S
+
+            </footer>
+
+        </div>
+
+    `;
+
+    const root = document.getElementById("gkSharePage");
+
+    const idText = root.querySelector("#giGymId");
+
+    const copyButton = root.querySelector("#giCopy");
+
+    const message = root.querySelector("#giMessage");
+
+    let gymId = "";
+
+    function valid() {
+
+        return root.isConnected &&
+            page === "Share Dashboard" &&
+            isSettingsSessionValid(session);
+
+    }
+
+    async function loadGymId() {
+
+        try {
+
+            const result = await secureRequest(
+                "/api/team/gym-id"
+            );
+
+            if (!valid()) return;
+
+            if (!result.success || !result.gymId) {
+
+                throw new Error("Gym ID unavailable.");
+
+            }
+
+            gymId = result.gymId;
+
+            idText.textContent = gymId;
+
+            copyButton.disabled = false;
+
+        } catch (error) {
+
+            if (!valid()) return;
+
+            idText.textContent = "Unavailable";
+
+            message.textContent =
+                "Unable to load Gym ID. Reopen this page.";
+
+        }
+
+    }
+
+    copyButton.onclick = async () => {
+
+        if (!gymId || !valid()) return;
+
+        try {
+
+            await navigator.clipboard.writeText(gymId);
+
+            if (!valid()) return;
+
+            copyButton.querySelector("span")
+                .textContent = "Copied";
+
+            message.textContent = "Gym ID copied.";
+
+            setTimeout(() => {
+
+                if (!valid()) return;
+
+                copyButton.querySelector("span")
+                    .textContent = "Copy";
+
+                message.textContent = "";
+
+            }, 2000);
+
+        } catch {
+
+            if (valid()) {
+
+                prompt("Copy your Gym ID:", gymId);
+
+            }
+
+        }
+
+    };
+
+
+    /* HEADER AND NAVIGATION */
+
+    const crumb = document.getElementById("crumb");
+
+    if (crumb) crumb.textContent = "Share Dashboard";
+
+    document.querySelectorAll(
+        "#gymMobileNav button, #nav button"
+    ).forEach(button => {
+
+        button.classList.remove("active");
+
+        button.removeAttribute("aria-current");
+
+    });
+/* ==========================================
+   LOAD AND MANAGE TRAINER REQUESTS
+========================================== */
+
+const requestsList =
+    root.querySelector("#giJoinRequests");
+
+const trainersList =
+    root.querySelector("#giConnectedTrainers");
+
+const refreshButton =
+    root.querySelector("#giRefresh");
+
+let teamWorking = false;
+
+
+/* EMPTY STATE */
+
+function teamEmpty(container, text) {
+
+    const empty = document.createElement("div");
+
+    empty.className = "gi-empty";
+
+    empty.textContent = text;
+
+    container.replaceChildren(empty);
+
+}
+
+
+/* APPROVE / REJECT / REMOVE */
+
+async function updateTrainer(record, action) {
+
+    if (!valid() || teamWorking) return;
+
+    const confirmation = {
+
+        approve:
+            "Approve " + record.name + " as a trainer?",
+
+        reject:
+            "Reject this join request?",
+
+        revoke:
+            "Remove access for " + record.name + "?"
+
+    }[action];
+
+    if (!confirm(confirmation)) return;
+
+    if (!valid()) return;
+
+    teamWorking = true;
+
+    root.querySelectorAll("[data-team-action]")
+        .forEach(button => {
+
+            button.disabled = true;
+
+        });
+
+    try {
+
+        const result = await secureRequest(
+
+            "/api/team/requests/" +
+            encodeURIComponent(record.id),
+
+            "PATCH",
+
+            { action }
+
+        );
+
+        if (!valid()) return;
+
+        if (!result.success) {
+
+            throw new Error("Unable to update request.");
+
+        }
+
+        message.textContent = {
+
+            approve: "Trainer approved successfully.",
+
+            reject: "Join request rejected.",
+
+            revoke: "Trainer access removed."
+
+        }[action];
+
+        await loadTeam();
+
+    } catch (error) {
+
+        if (!valid()) return;
+
+        message.textContent = error.message;
+
+        await loadTeam();
+
+    } finally {
+
+        teamWorking = false;
+
+        if (valid()) {
+
+            root.querySelectorAll("[data-team-action]")
+                .forEach(button => {
+
+                    button.disabled = false;
+
+                });
+
+        }
+
+    }
+
+}
+
+
+/* CREATE TRAINER ROW */
+
+function createTeamRow(record, connected = false) {
+
+    const row = document.createElement("div");
+
+    row.className = "gi-team-record";
+
+    const header = document.createElement("div");
+
+    header.className = "gi-team-header";
+
+    const info = document.createElement("div");
+
+    info.className = "gi-team-info";
+
+    const name = document.createElement("strong");
+
+    name.textContent = record.name || "Trainer";
+
+    const email = document.createElement("small");
+
+    email.textContent = record.email || "";
+
+    info.append(name, email);
+
+    const status = document.createElement("span");
+
+    status.className =
+
+    "gi-team-status " +
+
+    (
+        record.status === "suspended"
+
+            ? "suspended"
+
+            : connected
+
+                ? "approved"
+
+                : "pending"
+    );
+
+
+status.textContent = ({
+
+    approved: "Approved",
+
+    suspended: "Suspended",
+
+    pending: "Pending"
+
+})[record.status] || "Unavailable";
+
+    header.append(info, status);
+
+    row.append(header);
+
+
+    /* ACTION BUTTONS */
+
+    const actions = document.createElement("div");
+
+    actions.className = "gi-team-actions";
+
+    if (connected) {
+
+        const remove = document.createElement("button");
+
+        remove.type = "button";
+
+        remove.className = "gi-remove";
+
+        remove.dataset.teamAction = "revoke";
+
+        remove.textContent = "Remove Access";
+
+        remove.onclick = () => {
+
+            updateTrainer(record, "revoke");
+
+        };
+
+        actions.append(remove);
+
+    } else {
+
+        const reject = document.createElement("button");
+
+        reject.type = "button";
+
+        reject.className = "gi-reject";
+
+        reject.dataset.teamAction = "reject";
+
+        reject.textContent = "Reject";
+
+        reject.onclick = () => {
+
+            updateTrainer(record, "reject");
+
+        };
+
+
+        const approve = document.createElement("button");
+
+        approve.type = "button";
+
+        approve.className = "gi-approve";
+
+        approve.dataset.teamAction = "approve";
+
+        approve.textContent = "Approve";
+
+        approve.onclick = () => {
+
+            updateTrainer(record, "approve");
+
+        };
+
+        actions.append(reject, approve);
+
+    }
+
+    row.append(actions);
+
+    return row;
+
+}
+
+
+/* FETCH TEAM RECORDS */
+
+let teamLoading = false;
+
+async function loadTeam() {
+
+    if (!valid() || teamLoading) return;
+
+    teamLoading = true;
+
+    refreshButton.disabled = true;
+
+    refreshButton.textContent = "Loading...";
+
+    try {
+
+        const result = await secureRequest(
+            "/api/team/requests"
+        );
+
+        if (!valid()) return;
+
+        const records = result.requests || [];
+
+        const pending = records.filter(
+            record => record.status === "pending"
+        );
+
+        const approved = records.filter(
+
+    record =>
+
+        ["approved", "suspended"]
+            .includes(record.status)
+
+);
+
+
+        /* JOIN REQUESTS */
+
+        requestsList.replaceChildren();
+
+        if (!pending.length) {
+
+            teamEmpty(
+                requestsList,
+                "No pending requests"
+            );
+
+        } else {
+
+            pending.forEach(record => {
+
+                requestsList.append(
+                    createTeamRow(record)
+                );
+
+            });
+
+        }
+
+
+        /* CONNECTED TRAINERS */
+
+        trainersList.replaceChildren();
+
+        if (!approved.length) {
+
+            teamEmpty(
+                trainersList,
+                "No connected trainers"
+            );
+
+        } else {
+
+            approved.forEach(record => {
+
+                trainersList.append(
+                    createTeamRow(record, true)
+                );
+
+            });
+
+        }
+
+    } catch (error) {
+
+        if (!valid()) return;
+
+        teamEmpty(
+            requestsList,
+            "Unable to load requests. Tap Refresh."
+        );
+
+        teamEmpty(
+            trainersList,
+            "Unable to load trainers."
+        );
+
+    } finally {
+
+        teamLoading = false;
+
+        if (valid()) {
+
+            refreshButton.disabled = false;
+
+            refreshButton.textContent = "Refresh";
+
+        }
+
+    }
+
+}
+
+refreshButton.onclick = () => {
+
+    if (!teamWorking) loadTeam();
+
+};
+
+loadTeam();
+    loadGymId();
+
+}
+
+    /* CONNECT NEW PAGE */
+
+    const previousRender = render;
+
+    render = function (...args) {
+
+        if (
+            mobile.matches &&
+            page === "Share Dashboard"
+        ) {
+
+            mobileShareDashboard();
+
+            return;
+
+        }
+
+        return previousRender.apply(this, args);
+
+    };
+
+    mobile.addEventListener("change", () => {
+
+        if (
+            !mobile.matches &&
+            page === "Share Dashboard"
+        ) {
+
+            go("Overview");
+
+        }
+
+    });
+
+})();
+/* ==========================================
+   GYM OS — JOIN A GYM INTERFACE
+========================================== */
+
+(function () {
+
+    const mobile = window.matchMedia(
+        "(max-width: 767px)"
+    );
+
+    function mobileJoinGym() {
+
+        const session = captureSettingsSession();
+
+        document.getElementById("app").innerHTML = `
+
+            <div id="gjPage"
+                class="gym-mobile-only gm-v2-page">
+
+                <section class="gj-section">
+
+                    <h2>Find your gym</h2>
+
+                    <form id="gjForm">
+
+                        <label for="gjCode">
+                            Gym ID
+                        </label>
+
+                        <input
+                            id="gjCode"
+                            type="text"
+                            placeholder="GYM-XXXXXXXX"
+                            maxlength="12"
+                            autocomplete="off"
+                            spellcheck="false"
+                            required>
+
+                        <button type="submit"
+                            id="gjFind">
+
+                            Find Dashboard
+
+                        </button>
+
+                    </form>
+
+                    <small id="gjMessage"
+                        role="status"></small>
+
+                    <div id="gjResult" hidden>
+
+                        <div class="gj-gym-info">
+
+                            <div class="gj-gym-icon">
+
+                                <svg viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    stroke-width="1.8">
+
+                                    <path d="M3 9v6M7 5v14M17 5v14M21 9v6M7 12h10"/>
+
+                                </svg>
+
+                            </div>
+
+                            <div class="gj-gym-details">
+
+                                <strong id="gjGymName"></strong>
+
+                                <small id="gjOwner"></small>
+
+                                <small id="gjGymCode"></small>
+
+                            </div>
+
+                        </div>
+
+                        <button type="button"
+                            id="gjRequest">
+
+                            Request to Join
+
+                        </button>
+
+                    </div>
+
+                </section>
+
+                <section class="gj-section">
+
+                    <div class="gj-heading">
+
+                        <h3>My workspaces</h3>
+
+                        <button type="button"
+                            id="gjRefresh">
+
+                            Refresh
+
+                        </button>
+
+                    </div>
+
+                    <div id="gjWorkspaces">
+
+                        <p>Loading workspaces...</p>
+
+                    </div>
+
+                </section>
+
+                <footer class="gj-footer">
+
+                    G Y M &nbsp; O S
+
+                </footer>
+
+            </div>
+
+        `;
+
+        const root = document.getElementById("gjPage");
+
+        const form = root.querySelector("#gjForm");
+
+        const input = root.querySelector("#gjCode");
+
+        const find = root.querySelector("#gjFind");
+
+        const message = root.querySelector("#gjMessage");
+
+        const resultBox = root.querySelector("#gjResult");
+
+        const request = root.querySelector("#gjRequest");
+
+        let selectedGym = null;
+
+        function valid() {
+
+            return root.isConnected &&
+                page === "Join a Gym" &&
+                isSettingsSessionValid(session);
+
+        }
+
+        input.oninput = () => {
+
+            input.value = input.value.toUpperCase();
+
+            selectedGym = null;
+
+            resultBox.hidden = true;
+
+            message.textContent = "";
+
+        };
+
+
+        /* LOAD CONNECTED WORKSPACES */
+
+        async function loadWorkspaces() {
+
+            try {
+
+                const result = await secureRequest(
+                    "/api/team/my-workspaces"
+                );
+
+                if (!valid()) return;
+
+                const list = root.querySelector(
+                    "#gjWorkspaces"
+                );
+
+                list.replaceChildren();
+
+                const workspaces = result.workspaces || [];
+
+                if (!workspaces.length) {
+
+                    const empty = document.createElement("p");
+
+                    empty.className = "gj-empty";
+
+                    empty.textContent =
+                        "No connected workspaces";
+
+                    list.append(empty);
+
+                    return;
+
+                }
+
+                workspaces.forEach(gym => {
+
+                    const row = document.createElement("div");
+
+                    row.className = "gj-record";
+
+                    const info = document.createElement("div");
+
+                    const name = document.createElement("strong");
+
+                    name.textContent = gym.name;
+
+                    const code = document.createElement("small");
+
+                    code.textContent = gym.code;
+
+                    info.append(name, code);
+
+                    const status = document.createElement("span");
+
+                    status.className = "gj-status";
+
+                   status.textContent = ({
+
+    pending: "Pending",
+
+    approved: "Approved",
+
+    suspended: "Suspended",
+
+    rejected: "Rejected",
+
+    revoked: "Removed"
+
+})[gym.status] || "Unavailable";
+
+
+status.classList.toggle(
+
+    "suspended",
+
+    gym.status === "suspended"
+
+);
+                    status.classList.toggle(
+                        "approved",
+                        gym.status === "approved"
+                    );
+
+                    row.append(info, status);
+
+if (gym.status === "approved") {
+
+    const openButton = document.createElement("button");
+
+    openButton.type = "button";
+
+    openButton.className = "gj-open-workspace";
+
+    openButton.textContent = "Open Dashboard";
+
+    openButton.onclick = () => {
+
+        if (!valid()) return;
+
+        openTrainerWorkspace(gym.code);
+
+    };
+
+    const wrapper = document.createElement("div");
+
+    wrapper.className = "gj-workspace-wrapper";
+
+    wrapper.append(row, openButton);
+
+    list.append(wrapper);
+
+} else if (gym.status === "suspended") {
+
+    const wrapper = document.createElement("div");
+
+    wrapper.className = "gj-workspace-wrapper";
+
+    const notice = document.createElement("p");
+
+    notice.className = "gj-suspended-notice";
+
+    notice.textContent =
+
+        "Your dashboard access is temporarily suspended. Contact your gym owner.";
+
+    wrapper.append(row, notice);
+
+    list.append(wrapper);
+
+} else {
+
+    list.append(row);
+
+}
+                });
+
+            } catch {
+
+                if (!valid()) return;
+
+                root.querySelector("#gjWorkspaces")
+                    .textContent =
+                    "Unable to load workspaces.";
+
+            }
+
+        }
+
+
+        /* FIND DASHBOARD */
+
+        form.onsubmit = async event => {
+
+            event.preventDefault();
+
+            if (!valid() || find.disabled) return;
+
+            const code = input.value.trim().toUpperCase();
+
+            if (!/^GYM-[A-F0-9]{8}$/.test(code)) {
+
+                message.textContent = "Enter a valid Gym ID.";
+
+                return;
+
+            }
+
+            find.disabled = true;
+
+            find.textContent = "Finding...";
+
+            selectedGym = null;
+
+            resultBox.hidden = true;
+
+            message.textContent = "";
+
+            try {
+
+                const result = await secureRequest(
+                    "/api/team/find/" +
+                    encodeURIComponent(code)
+                );
+
+                if (!valid() || input.value.trim() !== code) {
+                    return;
+                }
+
+                if (!result.found) {
+
+                    message.textContent = result.ownGym
+                        ? "This is your own gym."
+                        : "Gym not found.";
+
+                    return;
+
+                }
+
+                selectedGym = result.gym;
+
+                root.querySelector("#gjGymName")
+                    .textContent = selectedGym.name;
+
+                root.querySelector("#gjOwner")
+                    .textContent =
+                    "Owner: " + selectedGym.ownerName;
+
+                root.querySelector("#gjGymCode")
+                    .textContent = selectedGym.code;
+
+                request.disabled = false;
+
+                request.textContent = "Request to Join";
+
+                resultBox.hidden = false;
+
+            } catch {
+
+                if (valid()) {
+
+                    message.textContent =
+                        "Unable to find dashboard. Try again.";
+
+                }
+
+            } finally {
+
+                if (valid()) {
+
+                    find.disabled = false;
+
+                    find.textContent = "Find Dashboard";
+
+                }
+
+            }
+
+        };
+
+
+        /* REQUEST TO JOIN */
+
+        request.onclick = async () => {
+
+            if (!selectedGym || !valid() || request.disabled) {
+                return;
+            }
+
+            const code = selectedGym.code;
+
+            request.disabled = true;
+
+            request.textContent = "Sending...";
+
+            try {
+
+                const result = await secureRequest(
+                    "/api/team/join",
+                    "POST",
+                    { code }
+                );
+
+                if (!valid()) return;
+
+                if (!result.success) {
+
+                    throw new Error("Request failed.");
+
+                }
+
+                if (selectedGym?.code === code) {
+
+                    request.textContent = ({
+                        pending: "Approval Pending",
+                        approved: "Already Approved",
+                        rejected: "Request Rejected",
+                        revoked: "Access Removed"
+                    })[result.status] || "Request recorded";
+
+                }
+
+                await loadWorkspaces();
+
+            } catch {
+
+                if (!valid()) return;
+
+                request.disabled = false;
+
+                request.textContent = "Request to Join";
+
+                message.textContent =
+                    "Unable to send request. Try again.";
+
+            }
+
+        };
+
+        root.querySelector("#gjRefresh").onclick =
+            loadWorkspaces;
+
+        const crumb = document.getElementById("crumb");
+
+        if (crumb) crumb.textContent = "Join a Gym";
+
+        document.querySelectorAll(
+            "#gymMobileNav button, #nav button"
+        ).forEach(button => {
+
+            button.classList.remove("active");
+
+            button.removeAttribute("aria-current");
+
+        });
+
+        loadWorkspaces();
+
+    }
+
+
+    /* CONNECT JOIN GYM PAGE */
+
+    const previousRender = render;
+
+    render = function (...args) {
+
+        if (mobile.matches && page === "Join a Gym") {
+
+            mobileJoinGym();
+
+            return;
+
+        }
+
+        return previousRender.apply(this, args);
+
+    };
+
+    mobile.addEventListener("change", () => {
+
+        if (!mobile.matches && page === "Join a Gym") {
+
+            go("Overview");
+
+        }
+
+    });
+
+})();
+/* ==========================================
+   GYM OS — TRAINER WORKSPACE ENGINE
+========================================== */
+
+(function () {
+
+    let trainerSession = null;
+
+    let trainerTimer = null;
+
+    let trainerGeneration = 0;
+
+    let trainerLoading = false;
+
+    let trainerPage = "Overview";
+
+    let trainerSearch = "";
+
+
+    /* SECURITY SESSION CHECK */
+
+    function trainerSessionValid(session) {
+
+        return Boolean(
+
+            session &&
+
+            trainerSession === session &&
+
+            session.generation === trainerGeneration &&
+
+            activeUID === session.uid &&
+
+            firebaseAuth?.currentUser?.uid === session.uid &&
+
+            firebaseAuth.currentUser.emailVerified &&
+
+            sessionGeneration === session.authGeneration &&
+
+            !workspace.hidden
+
+        );
+
+    }
+
+
+    /* CLOSE TRAINER WORKSPACE */
+
+    window.closeTrainerWorkspace = function () {
+
+        trainerGeneration++;
+
+        trainerSession = null;
+
+        trainerLoading = false;
+
+        clearInterval(trainerTimer);
+
+        trainerTimer = null;
+
+        const screen = document.getElementById(
+            "gtWorkspace"
+        );
+
+        if (screen?.open) {
+
+            screen.close();
+
+        }
+
+        screen?.remove();
+
+    };
+
+
+    /* OPEN APPROVED WORKSPACE */
+
+    window.openTrainerWorkspace = async function (code) {
+
+        if (
+            !activeUID ||
+            busy ||
+            authWorking ||
+            workspace.hidden
+        ) return;
+
+        closeTrainerWorkspace();
+
+        const session = {
+
+            uid: activeUID,
+
+            authGeneration: sessionGeneration,
+
+            generation: trainerGeneration,
+
+            code,
+
+            gym: null,
+
+            members: []
+
+        };
+
+        trainerSession = session;
+
+        trainerPage = "Overview";
+
+        trainerSearch = "";
+        trainerReportMonth = "";
+        const screen = document.createElement("dialog");
+
+        screen.id = "gtWorkspace";
+
+        screen.innerHTML = `
+
+            <div class="gt-loading">
+
+                <div class="gt-spinner"></div>
+
+                <strong>Opening dashboard...</strong>
+
+                <button type="button"
+                    id="gtCancel">
+
+                    Cancel
+
+                </button>
+
+            </div>
+
+        `;
+
+        document.body.append(screen);
+
+        screen.addEventListener("cancel", event => {
+
+            event.preventDefault();
+
+            closeTrainerWorkspace();
+
+        });
+
+        screen.showModal();
+
+        screen.querySelector("#gtCancel").onclick =
+            closeTrainerWorkspace;
+
+        await refreshTrainerWorkspace(true);
+
+        if (!trainerSessionValid(session)) return;
+
+        trainerTimer = setInterval(() => {
+
+            refreshTrainerWorkspace();
+
+        }, 10000);
+
+    };
+
+
+    /* FETCH PERMITTED GYM DATA */
+
+    async function refreshTrainerWorkspace(initial = false) {
+
+        const session = trainerSession;
+
+        if (!trainerSessionValid(session)) {
+
+            closeTrainerWorkspace();
+
+            return;
+
+        }
+
+        if (trainerLoading) return;
+
+        trainerLoading = true;
+
+        try {
+
+            const result = await secureRequest(
+
+                "/api/team/workspace/" +
+
+                encodeURIComponent(session.code)
+
+            );
+
+            if (!trainerSessionValid(session)) return;
+
+            if (
+                !result.success ||
+                result.permissions?.viewMembers !== true ||
+                !Array.isArray(result.members)
+            ) {
+
+                throw new Error("Access denied.");
+
+            }
+
+          const previous = JSON.stringify([
+
+    session.members,
+
+    session.permissions,
+
+    session.pendingPayments,
+
+    session.qrImage,
+
+    session.financialReport
+
+]);
+
+            session.gym = result.gym;
+
+            session.members = result.members;
+            session.permissions = result.permissions || {};
+            session.pendingPayments =
+    Array.isArray(result.pendingPayments)
+        ? result.pendingPayments
+        : [];
+
+session.qrImage = result.qrImage || "";
+session.financialReport =
+
+    session.permissions.viewRevenue === true
+
+        ? result.financialReport || null
+
+        : null;
+if (
+    session.permissions.collectPayments !== true
+) {
+
+    document.getElementById(
+        "gtPaymentEditor"
+    )?.remove();
+
+}
+            if (initial) {
+
+                renderTrainerWorkspace();
+
+            } else {
+
+                const title = document.getElementById(
+                    "gtGymName"
+                );
+
+                if (title) {
+
+                    title.textContent = session.gym.name;
+
+                }
+
+             if (
+    previous !== JSON.stringify([
+
+        session.members,
+
+        session.permissions,
+
+        session.pendingPayments,
+
+        session.qrImage,
+
+        session.financialReport
+
+    ])
+) {
+
+    renderTrainerContent();
+
+}
+
+            }
+
+        } catch (error) {
+
+            if (!trainerSessionValid(session)) return;
+
+            closeTrainerWorkspace();
+
+            alert(
+
+                error.message === "Access denied."
+
+                    ? "Your access to this gym is unavailable."
+
+                    : "Unable to verify gym access. Please reopen the dashboard."
+
+            );
+
+        } finally {
+
+            if (trainerSession === session) {
+
+                trainerLoading = false;
+
+            }
+
+        }
+
+    }
+
+
+    /* TRAINER MAIN INTERFACE */
+
+    function renderTrainerWorkspace() {
+
+        const session = trainerSession;
+
+        if (!trainerSessionValid(session)) return;
+
+        const screen = document.getElementById(
+            "gtWorkspace"
+        );
+
+        if (!screen) return;
+
+        screen.innerHTML = `
+
+            <header class="gt-header">
+
+                <div class="gt-brand">
+
+                    <div class="gt-logo">
+
+                        <svg viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2">
+
+                            <path d="M3 9v6M7 5v14M17 5v14M21 9v6M7 12h10"/>
+
+                        </svg>
+
+                    </div>
+
+                    <div>
+
+                        <strong id="gtGymName"></strong>
+
+                        <small>Trainer workspace</small>
+
+                    </div>
+
+                </div>
+
+                <button type="button"
+                    id="gtMenuButton"
+                    aria-label="Workspace menu">
+
+                    <svg viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2">
+
+                        <path d="M4 6h16M4 12h16M4 18h16"/>
+
+                    </svg>
+
+                </button>
+
+            </header>
+
+
+            <div id="gtMenu" hidden>
+
+                <strong>Workspace</strong>
+
+                <small id="gtWorkspaceCode"></small>
+
+                <button type="button"
+                    id="gtSwitch">
+
+                    Switch to My Workspace
+
+                </button>
+
+                <button type="button"
+                    id="gtRefresh">
+
+                    Refresh Dashboard
+
+                </button>
+
+            </div>
+
+
+            <main id="gtContent"></main>
+
+
+            <nav class="gt-navigation">
+
+                <button data-gt-page="Overview">
+
+                    <svg viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.8">
+
+                        <path d="m3 10 9-7 9 7v10h-6v-7H9v7H3z"/>
+
+                    </svg>
+
+                    <span>Overview</span>
+
+                </button>
+
+                <button data-gt-page="Members">
+
+                    <svg viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.8">
+
+                        <circle cx="9" cy="7" r="4"/>
+
+                        <path d="M2 21v-3a7 7 0 0 1 14 0v3M17 3a4 4 0 0 1 0 8M22 21v-3a6 6 0 0 0-4-6"/>
+
+                    </svg>
+
+                    <span>Members</span>
+
+                </button>
+
+                <button data-gt-page="Payments">
+
+                    <svg viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.8">
+
+                        <rect x="3" y="5"
+                            width="18" height="15" rx="3"/>
+
+                        <path d="M21 11h-6v5h6"/>
+
+                    </svg>
+
+                    <span>Payments</span>
+
+                </button>
+
+                <button data-gt-page="Reports">
+
+                    <svg viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.8">
+
+                        <path d="M4 20V12M12 20V4M20 20V8"/>
+
+                    </svg>
+
+                    <span>Reports</span>
+
+                </button>
+
+            </nav>
+
+        `;
+
+        screen.querySelector("#gtGymName")
+            .textContent = session.gym.name;
+
+        screen.querySelector("#gtWorkspaceCode")
+            .textContent = session.code;
+
+        screen.querySelector("#gtMenuButton")
+            .onclick = () => {
+
+                const menu = screen.querySelector(
+                    "#gtMenu"
+                );
+
+                menu.hidden = !menu.hidden;
+
+            };
+
+        screen.querySelector("#gtSwitch")
+            .onclick = closeTrainerWorkspace;
+
+        screen.querySelector("#gtRefresh")
+            .onclick = () => {
+
+                refreshTrainerWorkspace();
+
+            };
+
+        screen.querySelectorAll("[data-gt-page]")
+            .forEach(button => {
+
+                button.onclick = () => {
+
+                    trainerPage = button.dataset.gtPage;
+
+                    trainerSearch = "";
+
+                    screen.querySelector("#gtMenu")
+                        .hidden = true;
+
+                    renderTrainerContent();
+
+                };
+
+            });
+
+        renderTrainerContent();
+
+    }
+
+
+    /* PAGE CONTENT */
+
+    function renderTrainerContent() {
+
+        const session = trainerSession;
+
+        if (!trainerSessionValid(session)) return;
+
+        const content = document.getElementById(
+            "gtContent"
+        );
+
+        if (!content) return;
+
+        document.querySelectorAll("[data-gt-page]")
+            .forEach(button => {
+
+                button.classList.toggle(
+
+                    "active",
+
+                    button.dataset.gtPage === trainerPage
+
+                );
+
+            });
+
+        const members = session.members;
+
+
+        /* OVERVIEW */
+
+        if (trainerPage === "Overview") {
+
+            const active = members.filter(m =>
+
+                ["Active", "Expiring"].includes(status(m))
+
+            ).length;
+
+            const inactive = members.length - active;
+
+            content.innerHTML = `
+
+                <h1>Overview</h1>
+
+                <p class="gt-muted">
+                    Gym membership overview
+                </p>
+
+                <div class="gt-stats">
+
+                    <div class="gt-card">
+
+                        <small>Active Members</small>
+
+                        <strong>${active}</strong>
+
+                    </div>
+
+                    <div class="gt-card">
+
+                        <small>Inactive Members</small>
+
+                        <strong>${inactive}</strong>
+
+                    </div>
+
+                </div>
+
+                <h2>Quick access</h2>
+
+                <button type="button"
+                    class="gt-quick"
+                    id="gtViewMembers">
+
+                    <span>View all members</span>
+
+                    <strong>${members.length} →</strong>
+
+                </button>
+
+                <h2>Recent members</h2>
+
+                <div id="gtMemberList"></div>
+
+            `;
+
+            content.querySelector("#gtViewMembers")
+                .onclick = () => {
+
+                    trainerPage = "Members";
+
+                    renderTrainerContent();
+
+                };
+
+            renderTrainerMembers(
+
+                members.slice(-5).reverse()
+
+            );
+
+            return;
+
+        }
+
+       /* MEMBERS */
+
+if (trainerPage === "Members") {
+
+    const permissions = session.permissions || {};
+
+    const existingSearch =
+        content.querySelector("#gtSearch");
+
+    if (existingSearch) {
+
+        const addButton = content.querySelector(
+            "#gtAddMember"
+        );
+
+        if (addButton) {
+
+            addButton.hidden =
+                permissions.addMembers !== true;
+
+        }
+
+        renderTrainerMembers(
+            filterTrainerMembers()
+        );
+
+        return;
+
+    }
+
+    content.innerHTML = `
+
+        <div class="gt-members-heading">
+
+            <h1>Members</h1>
+
+            <button type="button"
+                id="gtAddMember"
+                class="gt-action-button">
+
+                + Add Member
+
+            </button>
+
+        </div>
+
+        <input type="search"
+            id="gtSearch"
+            placeholder="Search members..."
+            autocomplete="off">
+
+        <div id="gtMemberList"></div>
+
+    `;
+
+    const addButton = content.querySelector(
+        "#gtAddMember"
+    );
+
+    addButton.hidden =
+        permissions.addMembers !== true;
+
+    addButton.onclick = () => {
+
+        openTrainerMemberEditor();
+
+    };
+
+    const search = content.querySelector(
+        "#gtSearch"
+    );
+
+    search.value = trainerSearch;
+
+    search.oninput = () => {
+
+        trainerSearch = search.value;
+
+        renderTrainerMembers(
+            filterTrainerMembers()
+        );
+
+    };
+
+    renderTrainerMembers(
+        filterTrainerMembers()
+    );
+
+    return;
+
+}
+/* TRAINER PAYMENTS */
+
+if (
+    trainerPage === "Payments" &&
+    session.permissions?.collectPayments === true
+) {
+
+    renderTrainerPayments(content);
+
+    return;
+
+}
+/* TRAINER FINANCIAL REPORTS */
+
+if (
+    trainerPage === "Reports" &&
+    session.permissions?.viewRevenue === true &&
+    session.financialReport
+) {
+
+    renderTrainerReports(content);
+
+    return;
+
+}
+        /* RESTRICTED PAGES */
+
+        content.innerHTML = `
+
+            <h1>${trainerPage}</h1>
+
+            <div class="gt-restricted">
+
+                <svg viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.5">
+
+                    <rect x="4" y="10"
+                        width="16" height="12" rx="3"/>
+
+                    <path d="M8 10V6a4 4 0 0 1 8 0v4"/>
+
+                </svg>
+
+                <h2>Restricted access</h2>
+
+                <p>
+                    Permission required from gym owner.
+                </p>
+
+            </div>
+
+        `;
+
+    }
+
+
+    /* SEARCH MEMBERS */
+
+    function filterTrainerMembers() {
+
+        const term = trainerSearch
+            .trim()
+            .toLowerCase();
+
+        return trainerSession.members.filter(m =>
+
+            String(m.name).toLowerCase().includes(term) ||
+
+            String(m.phone).includes(term)
+
+        );
+
+    }
+
+
+    /* READ-ONLY MEMBER LIST */
+
+    function renderTrainerMembers(members) {
+
+        const list = document.getElementById(
+            "gtMemberList"
+        );
+
+        if (!list) return;
+
+        list.replaceChildren();
+
+        if (!members.length) {
+
+            const empty = document.createElement("p");
+
+            empty.className = "gt-empty";
+
+            empty.textContent = "No members found.";
+
+            list.append(empty);
+
+            return;
+
+        }
+
+        members.forEach(m => {
+
+            const row = document.createElement("div");
+
+            row.className = "gt-member";
+
+            const avatar = document.createElement("div");
+
+            avatar.className = "gt-avatar";
+
+            avatar.textContent =
+
+                String(m.name || "M")
+                    .charAt(0)
+                    .toUpperCase();
+
+            const info = document.createElement("div");
+
+            info.className = "gt-member-info";
+
+            const name = document.createElement("strong");
+
+            name.textContent = m.name;
+
+            const phone = document.createElement("small");
+
+            phone.textContent = m.phone;
+
+            const expiry = document.createElement("small");
+
+            expiry.textContent = "Expiry: " + m.end;
+
+            info.append(name, phone, expiry);
+
+            const state = document.createElement("span");
+
+            const memberStatus = status(m);
+
+            state.className =
+
+                "gt-status " +
+
+                memberStatus.toLowerCase();
+
+            state.textContent = memberStatus;
+
+            row.append(avatar, info, state);
+          if (trainerPage === "Members") {
+
+    const permissions =
+        trainerSession.permissions || {};
+
+    const actions = document.createElement("div");
+
+    actions.className = "gt-member-actions";
+
+    if (permissions.editMembers === true) {
+
+        const edit = document.createElement("button");
+
+        edit.type = "button";
+
+        edit.setAttribute("aria-label", "Edit member");
+
+        edit.innerHTML = `
+
+            <svg viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.7">
+
+                <path d="m14 5 5 5M4 20l5-1L21 7l-5-5L4 14z"/>
+
+            </svg>
+
+        `;
+
+        edit.onclick = () => {
+
+            openTrainerMemberEditor(m.id);
+
+        };
+
+        actions.append(edit);
+
+    }
+
+    if (permissions.deleteMembers === true) {
+
+        const remove = document.createElement("button");
+
+        remove.type = "button";
+
+        remove.className = "gt-delete-member";
+
+        remove.setAttribute("aria-label", "Delete member");
+
+        remove.innerHTML = `
+
+            <svg viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.7">
+
+                <path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7M14 10v7"/>
+
+            </svg>
+
+        `;
+
+        remove.onclick = () => {
+
+            deleteTrainerMember(m.id);
+
+        };
+
+        actions.append(remove);
+
+    }
+
+    if (actions.children.length) {
+
+        row.append(actions);
+
+    }
+
+}
+            list.append(row);
+
+        });
+
+    }
+
+/* ==========================================
+   TRAINER MEMBER EDITOR
+========================================== */
+
+let trainerMemberSaving = false;
+
+
+function openTrainerMemberEditor(memberId = null) {
+
+    const session = trainerSession;
+
+    if (
+        !trainerSessionValid(session) ||
+        trainerMemberSaving
+    ) return;
+
+    const editing = Boolean(memberId);
+
+    const permission = editing
+        ? "editMembers"
+        : "addMembers";
+
+    if (
+        session.permissions?.[permission] !== true
+    ) {
+
+        alert("Permission required.");
+
+        return;
+
+    }
+
+    const member = editing
+
+        ? session.members.find(m => m.id === memberId)
+
+        : null;
+
+    if (editing && !member) return;
+
+    const newMemberId = editing
+        ? memberId
+        : crypto.randomUUID();
+
+    const screen = document.getElementById(
+        "gtWorkspace"
+    );
+
+    if (!screen) return;
+
+    screen.querySelector("#gtMemberEditor")?.remove();
+
+    const overlay = document.createElement("div");
+
+    overlay.id = "gtMemberEditor";
+
+    overlay.innerHTML = `
+
+        <form class="gt-editor-panel">
+
+            <div class="gt-editor-heading">
+
+                <h2>
+                    ${editing ? "Edit Member" : "Add Member"}
+                </h2>
+
+                <button type="button"
+                    id="gtEditorClose"
+                    aria-label="Close">
+
+                    ✕
+
+                </button>
+
+            </div>
+
+            <label>
+
+                Full Name
+
+                <input name="name"
+                    maxlength="100"
+                    placeholder="Enter full name"
+                    required>
+
+            </label>
+
+            <label>
+
+                Mobile Number
+
+                <input name="phone"
+                    type="tel"
+                    inputmode="numeric"
+                    pattern="[0-9]{10}"
+                    maxlength="10"
+                    placeholder="Enter mobile number"
+                    required>
+
+            </label>
+
+            <label>
+
+                Monthly Membership Fee (₹)
+
+                <input name="fee"
+                    type="number"
+                    min="0.01"
+                    max="1000000"
+                    step="any"
+                    placeholder="Enter amount"
+                    required>
+
+            </label>
+
+            <div class="gt-editor-duration">
+
+                <span>Membership duration</span>
+
+                <strong>30 Days</strong>
+
+            </div>
+
+            <p id="gtEditorMessage"
+                role="status">
+            </p>
+
+            <button type="submit"
+                class="gt-action-button"
+                id="gtEditorSave">
+
+                ${editing ? "Save Changes" : "Add Member"}
+
+            </button>
+
+        </form>
+
+    `;
+
+    screen.append(overlay);
+
+    const form = overlay.querySelector("form");
+
+    const saveButton = overlay.querySelector(
+        "#gtEditorSave"
+    );
+
+    const message = overlay.querySelector(
+        "#gtEditorMessage"
+    );
+
+    form.elements.name.value = member?.name || "";
+
+    form.elements.phone.value = member?.phone || "";
+
+    form.elements.fee.value = member?.fee || "";
+
+
+    overlay.querySelector("#gtEditorClose")
+        .onclick = () => {
+
+            if (!trainerMemberSaving) {
+
+                overlay.remove();
+
+            }
+
+        };
+
+
+    form.onsubmit = async event => {
+
+        event.preventDefault();
+
+        if (
+            !trainerSessionValid(session) ||
+            trainerMemberSaving ||
+            session.permissions?.[permission] !== true
+        ) return;
+
+        const values = Object.fromEntries(
+            new FormData(form)
+        );
+
+        const payload = {
+
+            name: values.name.trim(),
+
+            phone: values.phone.trim(),
+
+            fee: Number(values.fee)
+
+        };
+
+        if (editing) {
+
+            payload.expected = {
+
+                name: member.name,
+
+                phone: member.phone,
+
+                fee: Number(member.fee || 0),
+
+                start: member.start,
+
+                end: member.end
+
+            };
+
+        } else {
+
+            payload.memberId = newMemberId;
+
+        }
+
+        trainerMemberSaving = true;
+
+        saveButton.disabled = true;
+
+        saveButton.textContent = "Saving...";
+
+        message.textContent = "";
+
+        try {
+
+            const base =
+
+                "/api/team/workspace/" +
+
+                encodeURIComponent(session.code) +
+
+                "/members";
+
+            const result = await secureRequest(
+
+                editing
+
+                    ? base + "/" +
+                        encodeURIComponent(memberId)
+
+                    : base,
+
+                editing ? "PATCH" : "POST",
+
+                payload
+
+            );
+
+            if (!trainerSessionValid(session)) return;
+
+            if (!result.success) {
+
+                throw new Error(
+                    "Unable to save member."
+                );
+
+            }
+
+            overlay.remove();
+
+            trainerPage = "Members";
+
+            trainerSearch = "";
+
+            await refreshTrainerWorkspace();
+
+            if (trainerSessionValid(session)) {
+
+                renderTrainerContent();
+
+            }
+
+        } catch (error) {
+
+            if (
+                trainerSessionValid(session) &&
+                overlay.isConnected
+            ) {
+
+                message.textContent =
+
+                    error.message ||
+
+                    "Unable to save member.";
+
+            }
+
+        } finally {
+
+            trainerMemberSaving = false;
+
+            if (overlay.isConnected) {
+
+                saveButton.disabled = false;
+
+                saveButton.textContent = editing
+
+                    ? "Save Changes"
+
+                    : "Add Member";
+
+            }
+
+        }
+
+    };
+
+}
+
+
+/* ==========================================
+   TRAINER DELETE MEMBER
+========================================== */
+
+async function deleteTrainerMember(memberId) {
+
+    const session = trainerSession;
+
+    if (
+        !trainerSessionValid(session) ||
+        trainerMemberSaving ||
+        session.permissions?.deleteMembers !== true
+    ) return;
+
+    const member = session.members.find(
+
+        m => m.id === memberId
+
+    );
+
+    if (!member) return;
+
+    const confirmed = confirm(
+
+        `Delete ${member.name}?\n\n` +
+
+        "Confirmed payments will remain in financial reports.\n" +
+
+        "Pending fees will be removed."
+
+    );
+
+    if (!confirmed) return;
+
+    if (!trainerSessionValid(session)) return;
+
+    trainerMemberSaving = true;
+
+    try {
+
+        const result = await secureRequest(
+
+            "/api/team/workspace/" +
+
+            encodeURIComponent(session.code) +
+
+            "/members/" +
+
+            encodeURIComponent(memberId),
+
+            "DELETE"
+
+        );
+
+        if (!trainerSessionValid(session)) return;
+
+        if (!result.success) {
+
+            throw new Error(
+                "Unable to delete member."
+            );
+
+        }
+
+        await refreshTrainerWorkspace();
+
+    } catch (error) {
+
+        if (trainerSessionValid(session)) {
+
+            alert(error.message);
+
+        }
+
+    } finally {
+
+        trainerMemberSaving = false;
+
+    }
+
+}
+/* ==========================================
+   TRAINER PAYMENT MANAGEMENT
+========================================== */
+
+let trainerPaymentSaving = false;
+
+
+function trainerMoney(amount) {
+
+    return new Intl.NumberFormat("en-IN", {
+
+        style: "currency",
+        currency: "INR",
+        maximumFractionDigits: 2
+
+    }).format(Number(amount || 0));
+
+}
+
+
+/* PAYMENT DASHBOARD */
+
+function renderTrainerPayments(content) {
+
+    const session = trainerSession;
+
+    if (
+        !trainerSessionValid(session) ||
+        session.permissions?.collectPayments !== true
+    ) return;
+
+    const payments = session.pendingPayments || [];
+
+    const total = payments.reduce(
+
+        (sum, p) => sum + Number(p.dueAmount),
+
+        0
+
+    );
+
+    content.innerHTML = `
+
+        <h1>Payments</h1>
+
+        <section class="gt-payment-balance">
+
+            <span>Outstanding Balance</span>
+
+            <strong id="gtPendingTotal"></strong>
+
+            <small id="gtPendingCount"></small>
+
+        </section>
+
+        <h2 class="gt-payment-title">
+
+            Collect Payments
+
+        </h2>
+
+        <div id="gtPaymentList"></div>
+
+    `;
+
+    content.querySelector("#gtPendingTotal")
+        .textContent = trainerMoney(total);
+
+    content.querySelector("#gtPendingCount")
+        .textContent =
+            payments.length + " pending payments";
+
+    const list = content.querySelector(
+        "#gtPaymentList"
+    );
+
+    if (!payments.length) {
+
+        list.innerHTML = `
+
+            <div class="gt-payment-empty">
+
+                <strong>All payments cleared</strong>
+
+                <small>No pending payments.</small>
+
+            </div>
+
+        `;
+
+        return;
+
+    }
+
+    payments.forEach(payment => {
+
+        const member = session.members.find(
+
+            m => m.id === payment.memberId
+
+        );
+
+        if (!member) return;
+
+        const row = document.createElement("div");
+
+        row.className = "gt-payment-row";
+
+        row.innerHTML = `
+
+            <div class="gt-payment-avatar"></div>
+
+            <div class="gt-payment-info">
+
+                <strong></strong>
+
+                <small></small>
+
+            </div>
+
+            <button type="button"
+                class="gt-action-button">
+
+                Pay Now
+
+            </button>
+
+        `;
+
+        row.querySelector(".gt-payment-avatar")
+            .textContent =
+
+            String(member.name || "M")
+                .charAt(0)
+                .toUpperCase();
+
+        row.querySelector(".gt-payment-info strong")
+            .textContent = member.name;
+
+        row.querySelector(".gt-payment-info small")
+            .textContent =
+
+            "Pending · " +
+            trainerMoney(payment.dueAmount);
+
+        row.querySelector("button").onclick = () => {
+
+            openTrainerPayment(payment.id);
+
+        };
+
+        list.append(row);
+
+    });
+
+}
+
+
+/* PAYMENT COLLECTION POPUP */
+
+function openTrainerPayment(paymentId) {
+
+    const session = trainerSession;
+
+    if (
+        !trainerSessionValid(session) ||
+        trainerPaymentSaving ||
+        session.permissions?.collectPayments !== true
+    ) return;
+
+    const payment = session.pendingPayments.find(
+
+        p => p.id === paymentId
+
+    );
+
+    if (!payment) return;
+
+    const member = session.members.find(
+
+        m => m.id === payment.memberId
+
+    );
+
+    if (!member) return;
+
+    const screen = document.getElementById(
+        "gtWorkspace"
+    );
+
+    if (!screen) return;
+
+    screen.querySelector("#gtPaymentEditor")?.remove();
+
+    const overlay = document.createElement("div");
+
+    overlay.id = "gtPaymentEditor";
+
+    overlay.innerHTML = `
+
+        <form class="gt-editor-panel">
+
+            <div class="gt-editor-heading">
+
+                <h2>Collect Payment</h2>
+
+                <button type="button"
+                    id="gtPaymentClose"
+                    aria-label="Close">
+
+                    ✕
+
+                </button>
+
+            </div>
+
+            <div class="gt-payment-summary">
+
+                <span id="gtPayMember"></span>
+
+                <strong id="gtPayAmount"></strong>
+
+                <small>Membership Fee</small>
+
+            </div>
+
+            <div class="gt-payment-methods">
+
+                <button type="button"
+                    data-method="Cash"
+                    class="active">
+
+                    Cash
+
+                </button>
+
+                <button type="button"
+                    data-method="UPI">
+
+                    UPI
+
+                </button>
+
+            </div>
+
+            <div id="gtPayQRSection" hidden>
+
+                <img id="gtPayQR"
+                    alt="Gym owner's UPI QR code"
+                    hidden>
+
+                <p id="gtQRMessage"></p>
+
+                <label>
+
+                    UPI Reference (Optional)
+
+                    <input name="reference"
+                        maxlength="100"
+                        placeholder="Transaction reference">
+
+                </label>
+
+            </div>
+
+            <label class="gt-payment-confirm">
+
+                <input type="checkbox"
+                    name="confirmed"
+                    required>
+
+                <span id="gtConfirmText">
+
+                    I have received the cash payment.
+
+                </span>
+
+            </label>
+
+            <p id="gtPayMessage"
+                role="status"></p>
+
+            <button type="submit"
+                id="gtConfirmPayment"
+                class="gt-action-button">
+
+                Confirm Payment
+
+            </button>
+
+        </form>
+
+    `;
+
+    screen.append(overlay);
+
+    let method = "Cash";
+
+    const form = overlay.querySelector("form");
+
+    const find = selector =>
+        overlay.querySelector(selector);
+
+    const submit = find("#gtConfirmPayment");
+
+    const message = find("#gtPayMessage");
+
+    const qrSection = find("#gtPayQRSection");
+
+    const qr = find("#gtPayQR");
+
+    find("#gtPayMember").textContent =
+        member.name;
+
+    find("#gtPayAmount").textContent =
+        trainerMoney(payment.dueAmount);
+
+    const originalQR = session.qrImage;
+
+    const hasQR =
+
+        typeof originalQR === "string" &&
+
+        /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/]+={0,2}$/
+            .test(originalQR);
+
+    if (hasQR) {
+
+        qr.src = originalQR;
+
+        qr.hidden = false;
+
+        find("#gtQRMessage").textContent =
+            "Scan the gym owner's QR code.";
+
+    } else {
+
+        find("#gtQRMessage").textContent =
+            "Owner has not uploaded a valid UPI QR.";
+
+    }
+
+
+    /* SELECT PAYMENT METHOD */
+
+    overlay.querySelectorAll("[data-method]")
+        .forEach(button => {
+
+            button.onclick = () => {
+
+                if (trainerPaymentSaving) return;
+
+                method = button.dataset.method;
+
+                overlay.querySelectorAll("[data-method]")
+                    .forEach(item => {
+
+                        item.classList.toggle(
+
+                            "active",
+
+                            item === button
+
+                        );
+
+                    });
+
+                qrSection.hidden = method !== "UPI";
+
+                form.elements.confirmed.checked = false;
+
+                find("#gtConfirmText").textContent =
+
+                    method === "Cash"
+
+                        ? "I have received the cash payment."
+
+                        : "I verified the UPI payment in the receiving account.";
+
+                submit.disabled =
+                    method === "UPI" && !hasQR;
+
+                message.textContent = "";
+
+            };
+
+        });
+
+
+    /* CLOSE POPUP */
+
+    find("#gtPaymentClose").onclick = () => {
+
+        if (!trainerPaymentSaving) {
+
+            overlay.remove();
+
+        }
+
+    };
+
+
+    /* CONFIRM PAYMENT */
+
+    form.onsubmit = async event => {
+
+        event.preventDefault();
+
+        if (
+            !trainerSessionValid(session) ||
+            trainerPaymentSaving ||
+            session.permissions?.collectPayments !== true ||
+            !form.elements.confirmed.checked
+        ) return;
+
+        if (
+            method === "UPI" &&
+            (!hasQR || session.qrImage !== originalQR)
+        ) {
+
+            message.textContent =
+                "QR unavailable or changed. Reopen payment.";
+
+            return;
+
+        }
+
+        trainerPaymentSaving = true;
+
+        submit.disabled = true;
+
+        submit.textContent = "Processing...";
+
+        message.textContent = "";
+
+        overlay.querySelectorAll("[data-method]")
+            .forEach(button => {
+
+                button.disabled = true;
+
+            });
+
+        try {
+
+            const result = await secureRequest(
+
+                "/api/team/workspace/" +
+
+                encodeURIComponent(session.code) +
+
+                "/payments/" +
+
+                encodeURIComponent(paymentId) +
+
+                "/collect",
+
+                "POST",
+
+                {
+
+                    method,
+
+                    expectedAmount:
+                        Number(payment.dueAmount),
+
+                    confirmed: true,
+
+                    reference: method === "UPI"
+
+                        ? form.elements.reference.value.trim()
+
+                        : ""
+
+                }
+
+            );
+
+            if (!trainerSessionValid(session)) return;
+
+            if (!result.success) {
+
+                throw new Error(
+                    "Unable to record payment."
+                );
+
+            }
+
+            // Remove confirmed payment locally.
+
+            session.pendingPayments =
+                session.pendingPayments.filter(
+
+                    p => p.id !== paymentId
+
+                );
+
+            overlay.remove();
+
+            trainerPage = "Payments";
+
+            renderTrainerContent();
+
+            await refreshTrainerWorkspace();
+
+            if (trainerSessionValid(session)) {
+
+                alert("Payment recorded successfully.");
+
+            }
+
+        } catch (error) {
+
+            if (
+                trainerSessionValid(session) &&
+                overlay.isConnected
+            ) {
+
+                message.textContent =
+
+                    error.message ||
+
+                    "Unable to record payment.";
+
+            }
+
+        } finally {
+
+            trainerPaymentSaving = false;
+
+            if (overlay.isConnected) {
+
+                submit.disabled =
+                    method === "UPI" && !hasQR;
+
+                submit.textContent =
+                    "Confirm Payment";
+
+                overlay.querySelectorAll("[data-method]")
+                    .forEach(button => {
+
+                        button.disabled = false;
+
+                    });
+
+            }
+
+        }
+
+    };
+
+}
+
+/* ==========================================
+   GYM OS — TRAINER FINANCIAL REPORTS UI
+========================================== */
+
+let trainerReportMonth = "";
+
+
+/* MONTH CALCULATION */
+
+function trainerReportMonthKey(base, offset) {
+
+    const date = new Date(
+        base + "-01T12:00:00Z"
+    );
+
+    date.setUTCMonth(
+        date.getUTCMonth() + offset
+    );
+
+    return date.toISOString().slice(0, 7);
+
+}
+
+
+/* MONTH LABEL */
+
+function trainerReportMonthLabel(key) {
+
+    return new Date(
+        key + "-01T12:00:00Z"
+    ).toLocaleDateString("en-GB", {
+
+        month: "short",
+
+        timeZone: "UTC"
+
+    });
+
+}
+
+
+/* RENDER REPORTS */
+
+function renderTrainerReports(content) {
+
+    const session = trainerSession;
+
+    if (
+        !trainerSessionValid(session) ||
+        session.permissions?.viewRevenue !== true ||
+        !session.financialReport
+    ) return;
+
+    const report = session.financialReport;
+
+    const selected =
+
+        /^\d{4}-(0[1-9]|1[0-2])$/
+            .test(trainerReportMonth)
+
+            ? trainerReportMonth
+
+            : report.currentMonth;
+
+    const monthly = report.monthly || {};
+
+    const current = monthly[selected] || {
+
+        revenue: 0,
+
+        cash: 0,
+
+        upi: 0,
+
+        other: 0,
+
+        transactions: 0
+
+    };
+
+    const membership = report.membership;
+
+    const months = Array.from(
+
+        { length: 6 },
+
+        (_, i) => {
+
+            const key = trainerReportMonthKey(
+
+                selected,
+
+                i - 5
+
+            );
+
+            return {
+
+                key,
+
+                label: trainerReportMonthLabel(key),
+
+                value: Number(
+                    monthly[key]?.revenue || 0
+                )
+
+            };
+
+        }
+
+    );
+
+    const highest = Math.max(
+
+        1,
+
+        ...months.map(m => m.value)
+
+    );
+
+
+    /* REPORT DASHBOARD */
+
+    content.innerHTML = `
+
+        <div class="gt-report-heading">
+
+            <h1>Reports</h1>
+
+            <input type="month"
+                id="gtReportMonth"
+                aria-label="Select report month">
+
+        </div>
+
+        <section class="gt-report-revenue">
+
+            <span>Total Revenue</span>
+
+            <strong id="gtReportRevenue"></strong>
+
+            <small id="gtReportTransactions"></small>
+
+        </section>
+
+        <section class="gt-report-pending">
+
+            <div>
+
+                <span>Pending Fees</span>
+
+                <strong id="gtReportPending"></strong>
+
+                <small>Current outstanding fees</small>
+
+            </div>
+
+            <svg viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.6">
+
+                <circle cx="12" cy="12" r="9"/>
+
+                <path d="M12 6v6l4 2"/>
+
+            </svg>
+
+        </section>
+
+        <div class="gt-report-grid">
+
+            <section class="gt-report-card">
+
+                <span>Cash Revenue</span>
+
+                <strong id="gtReportCash"></strong>
+
+            </section>
+
+            <section class="gt-report-card">
+
+                <span>UPI Revenue</span>
+
+                <strong id="gtReportUPI"></strong>
+
+            </section>
+
+            <section class="gt-report-card">
+
+                <span>Total Members</span>
+
+                <strong id="gtReportMembers"></strong>
+
+            </section>
+
+            <section class="gt-report-card">
+
+                <span>Expired Members</span>
+
+                <strong id="gtReportExpired"></strong>
+
+            </section>
+
+        </div>
+
+        <section class="gt-report-card gt-chart-card">
+
+            <h2>Revenue Performance</h2>
+
+            <small>Last 6 months</small>
+
+            <div id="gtRevenueChart"></div>
+
+        </section>
+
+        <section class="gt-report-card">
+
+            <h2>Membership Overview</h2>
+
+            <small>Current membership status</small>
+
+            <div id="gtMembershipBar"></div>
+
+            <div id="gtMembershipRows"></div>
+
+        </section>
+
+        <p class="gt-report-footer">
+
+            Read-only financial reports
+
+        </p>
+
+    `;
+
+    const find = selector =>
+        content.querySelector(selector);
+
+    find("#gtReportRevenue").textContent =
+        trainerMoney(current.revenue);
+
+    find("#gtReportTransactions").textContent =
+
+        current.transactions +
+
+        " confirmed payments";
+
+    find("#gtReportPending").textContent =
+        trainerMoney(report.pending);
+
+    find("#gtReportCash").textContent =
+        trainerMoney(current.cash);
+
+    find("#gtReportUPI").textContent =
+        trainerMoney(current.upi);
+
+    find("#gtReportMembers").textContent =
+        membership.total;
+
+    find("#gtReportExpired").textContent =
+        membership.expired;
+
+
+    /* SHOW OTHER PAYMENT METHODS IF PRESENT */
+
+    if (current.other > 0) {
+
+        const note = document.createElement("small");
+
+        note.textContent =
+
+            "Other payments: " +
+
+            trainerMoney(current.other);
+
+        find(".gt-report-revenue").append(note);
+
+    }
+
+
+    /* MONTH FILTER */
+
+    const monthInput = find("#gtReportMonth");
+
+    monthInput.value = selected;
+
+    monthInput.max = report.currentMonth;
+
+    monthInput.onchange = () => {
+
+        if (!trainerSessionValid(session)) return;
+
+        trainerReportMonth =
+
+            monthInput.value ||
+
+            report.currentMonth;
+
+        renderTrainerReports(content);
+
+    };
+
+
+    /* REVENUE BAR CHART */
+
+    const chart = find("#gtRevenueChart");
+
+    months.forEach((record, index) => {
+
+        const column = document.createElement("div");
+
+        column.className = "gt-chart-column";
+
+        const amount = document.createElement("small");
+
+        amount.className = "gt-chart-amount";
+
+        amount.textContent = new Intl.NumberFormat(
+
+            "en-IN",
+
+            {
+
+                notation: "compact",
+
+                maximumFractionDigits: 1
+
+            }
+
+        ).format(record.value);
+
+        const track = document.createElement("div");
+
+        track.className = "gt-chart-track";
+
+        const bar = document.createElement("div");
+
+        bar.className = "gt-chart-bar";
+
+        if (index === months.length - 1) {
+
+            bar.classList.add("selected");
+
+        }
+
+        bar.style.height =
+
+            (record.value / highest * 100) + "%";
+
+        bar.title =
+
+            record.key + ": " +
+
+            trainerMoney(record.value);
+
+        track.append(bar);
+
+        const label = document.createElement("small");
+
+        label.textContent = record.label;
+
+        column.append(amount, track, label);
+
+        chart.append(column);
+
+    });
+
+
+    /* MEMBERSHIP STATUS */
+
+    const rows = [
+
+        ["Active Members", membership.active, "active"],
+
+        ["Expiring Soon", membership.expiring, "expiring"],
+
+        ["Expired Members", membership.expired, "expired"],
+
+        ["Frozen Members", membership.frozen, "frozen"]
+
+    ];
+
+    const membershipBar = find("#gtMembershipBar");
+
+    const membershipRows = find("#gtMembershipRows");
+
+    rows.forEach(([label, count, tone]) => {
+
+        const segment = document.createElement("div");
+
+        segment.className =
+
+            "gt-membership-segment " + tone;
+
+        segment.style.width =
+
+            (
+
+                membership.total
+
+                    ? count / membership.total * 100
+
+                    : 0
+
+            ) + "%";
+
+        membershipBar.append(segment);
+
+        const row = document.createElement("div");
+
+        row.className = "gt-membership-row";
+
+        const dot = document.createElement("i");
+
+        dot.className =
+
+            "gt-membership-dot " + tone;
+
+        const name = document.createElement("span");
+
+        name.textContent = label;
+
+        const value = document.createElement("strong");
+
+        value.textContent = count;
+
+        row.append(dot, name, value);
+
+        membershipRows.append(row);
+
+    });
+
+}
+    /* CLOSE ON ACCOUNT SESSION CHANGE */
+
+    const observer = new MutationObserver(() => {
+
+        if (
+            trainerSession &&
+            !trainerSessionValid(trainerSession)
+        ) {
+
+            closeTrainerWorkspace();
+
+        }
+
+    });
+
+    observer.observe(workspace, {
+
+        attributes: true,
+
+        attributeFilter: ["hidden"]
+
+    });
+
+    document.addEventListener(
+        "visibilitychange",
+        () => {
+
+            if (!document.hidden && trainerSession) {
+
+                refreshTrainerWorkspace();
+
+            }
+
+        }
+    );
+
+})();
+/* ==========================================
+   GYM OS — MOBILE ROLES & PERMISSIONS
+========================================== */
+
+(function () {
+
+    const mobile = matchMedia("(max-width: 767px)");
+
+    const permissionOptions = [
+
+        [
+            "viewMembers",
+            "View Members",
+            "View member records and status"
+        ],
+
+        [
+            "addMembers",
+            "Add Members",
+            "Register new gym members"
+        ],
+
+        [
+            "editMembers",
+            "Edit Members",
+            "Update member information"
+        ],
+
+        [
+            "collectPayments",
+            "Collect Payments",
+            "Record cash and UPI payments"
+        ],
+
+        [
+            "viewRevenue",
+            "View Reports",
+            "Access financial reports"
+        ],
+
+        [
+            "deleteMembers",
+            "Delete Members",
+            "Remove member records"
+        ]
+
+    ];
+
+
+    function mobileRolesPermissions() {
+
+        const app = document.getElementById("app");
+
+        const session = captureSettingsSession();
+
+        let trainers = [];
+
+        let selected = null;
+
+        let saving = false;
+
+        let loading = false;
+
+
+        app.innerHTML = `
+
+            <div id="gpPage"
+                class="gym-mobile-only">
+
+                <section class="gp-section">
+
+                    <div class="gp-heading">
+
+                        <h2>Connected trainers</h2>
+
+                        <button type="button"
+                            id="gpRefresh">
+
+                            Refresh
+
+                        </button>
+
+                    </div>
+
+                    <div id="gpTrainers">
+
+                        <p class="gp-empty">
+                            Loading trainers...
+                        </p>
+
+                    </div>
+
+                </section>
+
+
+                <section id="gpEditor"
+                    class="gp-section"
+                    hidden>
+
+                    <div class="gp-selected">
+
+                        <div id="gpAvatar"
+                            class="gp-avatar">
+                        </div>
+
+                        <div class="gp-person">
+
+                            <strong id="gpName"></strong>
+
+                            <small id="gpEmail"></small>
+
+                        </div>
+
+                        <span class="gp-role">
+                            Trainer
+                        </span>
+
+                    </div>
+
+                    <h2>Manage permissions</h2>
+
+                    <div id="gpPermissions"></div>
+
+                    <div class="gp-owner-note">
+
+                        Owner settings and team management
+                        remain restricted.
+
+                    </div>
+
+                    <button type="button"
+                        id="gpSave">
+
+                        Save Permissions
+
+                    </button>
+
+                </section>
+
+                <p id="gpMessage"
+                    role="status">
+                </p>
+
+                <footer class="gp-footer">
+
+                    GYM OS
+
+                </footer>
+
+            </div>
+
+        `;
+
+
+        const root = document.getElementById("gpPage");
+
+        const find = selector =>
+            root.querySelector(selector);
+
+        const editor = find("#gpEditor");
+
+        const list = find("#gpTrainers");
+
+        const message = find("#gpMessage");
+
+        const saveButton = find("#gpSave");
+
+
+        function valid() {
+
+            return root.isConnected &&
+
+                page === "Roles & Permissions" &&
+
+                !workspace.hidden &&
+
+                isSettingsSessionValid(session);
+
+        }
+
+
+        function showMessage(text, error = false) {
+
+            if (!valid()) return;
+
+            message.textContent = text;
+
+            message.classList.toggle(
+                "gp-error",
+                error
+            );
+
+        }
+
+
+        /* CREATE TRAINER LIST */
+
+        function renderTrainers() {
+
+            if (!valid()) return;
+
+            list.replaceChildren();
+
+            if (!trainers.length) {
+
+                const empty = document.createElement("p");
+
+                empty.className = "gp-empty";
+
+                empty.textContent =
+                    "No connected trainers.";
+
+                list.append(empty);
+
+                return;
+
+            }
+
+            trainers.forEach(trainer => {
+
+                const button =
+                    document.createElement("button");
+
+                button.type = "button";
+
+                button.className = "gp-trainer";
+
+                button.disabled = saving;
+
+                button.classList.toggle(
+
+                    "active",
+
+                    selected?.id === trainer.id
+
+                );
+
+                button.innerHTML = `
+
+                    <div class="gp-avatar"></div>
+
+                    <div class="gp-person">
+
+                        <strong></strong>
+
+                        <small></small>
+
+                    </div>
+
+                    <svg viewBox="0 0 24 24"
+                        width="18"
+                        height="18"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.8">
+
+                        <path d="m9 5 7 7-7 7"/>
+
+                    </svg>
+
+                `;
+
+                button.querySelector(".gp-avatar")
+                    .textContent =
+
+                    String(trainer.name || "T")
+                        .charAt(0)
+                        .toUpperCase();
+
+                button.querySelector("strong")
+                    .textContent =
+                        trainer.name || "Trainer";
+
+                button.querySelector("small")
+                    .textContent =
+                        trainer.email || "";
+
+                button.onclick = () => {
+
+                    if (!valid() || saving || loading) return;
+
+                    selectTrainer(trainer);
+
+                };
+
+                list.append(button);
+
+            });
+
+        }
+
+
+        /* SELECT TRAINER */
+
+        function selectTrainer(trainer) {
+
+            if (!valid()) return;
+
+            selected = trainer;
+
+            editor.hidden = false;
+
+            find("#gpName").textContent =
+                trainer.name || "Trainer";
+
+            find("#gpEmail").textContent =
+                trainer.email || "";
+
+            find("#gpAvatar").textContent =
+
+                String(trainer.name || "T")
+                    .charAt(0)
+                    .toUpperCase();
+
+            const container = find("#gpPermissions");
+
+            container.replaceChildren();
+
+            permissionOptions.forEach(
+                ([key, title, description]) => {
+
+                    const row =
+                        document.createElement("label");
+
+                    row.className = "gp-permission";
+
+                    row.innerHTML = `
+
+                        <div class="gp-permission-info">
+
+                            <strong></strong>
+
+                            <small></small>
+
+                        </div>
+
+                        <div class="gp-toggle">
+
+                            <input type="checkbox">
+
+                            <span></span>
+
+                        </div>
+
+                    `;
+
+                    row.querySelector("strong")
+                        .textContent = title;
+
+                    row.querySelector("small")
+                        .textContent = description;
+
+                    const input =
+                        row.querySelector("input");
+
+                    input.dataset.permission = key;
+
+                    input.checked =
+
+                        trainer.permissions?.[key] === true;
+
+                    input.onchange = () => {
+
+                        enforceDependencies();
+
+                        showMessage("");
+
+                    };
+
+                    container.append(row);
+
+                }
+            );
+
+            enforceDependencies();
+
+            renderTrainers();
+
+            showMessage("");
+
+        }
+
+
+        /* PERMISSION DEPENDENCIES */
+
+        function enforceDependencies() {
+
+            const view = find(
+                '[data-permission="viewMembers"]'
+            );
+
+            if (!view) return;
+
+            root.querySelectorAll("[data-permission]")
+                .forEach(input => {
+
+                    if (
+                        input.dataset.permission ===
+                        "viewMembers"
+                    ) return;
+
+                    input.disabled = !view.checked;
+
+                    if (!view.checked) {
+
+                        input.checked = false;
+
+                    }
+
+                });
+
+        }
+
+
+        /* LOAD APPROVED TRAINERS */
+
+        async function loadTrainers() {
+
+            if (!valid() || saving || loading) return;
+
+            loading = true;
+
+            find("#gpRefresh").disabled = true;
+
+            saveButton.disabled = true;
+
+            root.querySelectorAll(".gp-trainer")
+                .forEach(button => {
+
+                    button.disabled = true;
+
+                });
+
+            try {
+
+                const result = await secureRequest(
+
+                    "/api/team/requests"
+
+                );
+
+                if (!valid()) return;
+
+                if (!Array.isArray(result.requests)) {
+
+                    throw new Error(
+                        "Invalid trainer records."
+                    );
+
+                }
+
+                trainers = result.requests.filter(
+
+                    trainer =>
+                        trainer.status === "approved"
+
+                );
+
+                const current = trainers.find(
+
+                    trainer =>
+                        trainer.id === selected?.id
+
+                );
+
+                if (current) {
+
+                    selectTrainer(current);
+
+                } else {
+
+                    selected = null;
+
+                    editor.hidden = true;
+
+                }
+
+                renderTrainers();
+
+            } catch (error) {
+
+                if (!valid()) return;
+
+                trainers = [];
+
+                selected = null;
+
+                editor.hidden = true;
+
+                renderTrainers();
+
+                showMessage(error.message, true);
+
+            } finally {
+
+                loading = false;
+
+                if (valid()) {
+
+                    find("#gpRefresh").disabled = false;
+
+                    saveButton.disabled = false;
+
+                }
+
+            }
+
+        }
+
+
+        /* SAVE TRAINER PERMISSIONS */
+
+        saveButton.onclick = async () => {
+
+            if (
+                !valid() ||
+                !selected ||
+                saving ||
+                loading
+            ) return;
+
+            const trainerId = selected.id;
+
+            const permissions = {};
+
+            root.querySelectorAll("[data-permission]")
+                .forEach(input => {
+
+                    permissions[input.dataset.permission] =
+                        input.checked;
+
+                });
+
+            if (
+                permissions.deleteMembers &&
+                !confirm(
+                    "Allow this trainer to delete members?"
+                )
+            ) return;
+
+            if (!valid()) return;
+
+            saving = true;
+
+            saveButton.disabled = true;
+
+            saveButton.textContent = "Saving...";
+
+            find("#gpRefresh").disabled = true;
+
+            root.querySelectorAll(
+                "[data-permission], .gp-trainer"
+            ).forEach(element => {
+
+                element.disabled = true;
+
+            });
+
+            try {
+
+                const result = await secureRequest(
+
+                    "/api/team/permissions/" +
+
+                    encodeURIComponent(trainerId),
+
+                    "PATCH",
+
+                    { permissions }
+
+                );
+
+                if (!valid()) return;
+
+                if (!result.success) {
+
+                    throw new Error(
+                        "Unable to save permissions."
+                    );
+
+                }
+
+                selected.permissions =
+                    result.permissions;
+
+                showMessage(
+                    "Permissions saved successfully."
+                );
+
+            } catch (error) {
+
+                showMessage(error.message, true);
+
+            } finally {
+
+                saving = false;
+
+                if (valid()) {
+
+                    saveButton.disabled = false;
+
+                    saveButton.textContent =
+                        "Save Permissions";
+
+                    find("#gpRefresh").disabled = false;
+
+                    root.querySelectorAll(
+                        "[data-permission], .gp-trainer"
+                    ).forEach(element => {
+
+                        element.disabled = false;
+
+                    });
+
+                    enforceDependencies();
+
+                }
+
+            }
+
+        };
+
+
+        find("#gpRefresh").onclick = loadTrainers;
+
+
+        const crumb = document.getElementById("crumb");
+
+        if (crumb) {
+
+            crumb.textContent = "Roles & Permissions";
+
+        }
+
+        document.querySelectorAll(
+            "#gymMobileNav button, #nav button"
+        ).forEach(button => {
+
+            button.classList.remove("active");
+
+            button.removeAttribute("aria-current");
+
+        });
+
+        loadTrainers();
+
+    }
+
+
+    /* CONNECT NEW PAGE */
+
+    const previousRender = render;
+
+    render = function (...args) {
+
+        if (
+            mobile.matches &&
+            page === "Roles & Permissions"
+        ) {
+
+            mobileRolesPermissions();
+
+            return;
+
+        }
+
+        return previousRender.apply(this, args);
+
+    };
+
+
+    mobile.addEventListener("change", () => {
+
+        if (
+            !mobile.matches &&
+            page === "Roles & Permissions"
+        ) {
+
+            go("Overview");
+
+        }
+
+    });
+
+})();
+/* ==========================================
+   GYM OS — MANAGE TEAM
+   MODERN MINIMAL DESIGN
+========================================== */
+
+(function () {
+
+    const mobile = window.matchMedia(
+        "(max-width: 767px)"
+    );
+
+    function mobileManageTeam() {
+
+        const app = document.getElementById("app");
+
+        const session = captureSettingsSession();
+
+        let trainers = [];
+
+        let selectedFilter = "All";
+
+        let loading = false;
+
+
+        app.innerHTML = `
+
+            <div id="mtPage"
+                class="gym-mobile-only">
+
+                <div id="mtDirectory">
+
+                    <div class="mt-heading">
+
+                        <h1>Manage Team</h1>
+
+                        <p>Your people, one workspace.</p>
+
+                    </div>
+
+                    <!-- TEAM STATISTICS -->
+
+                    <section class="mt-statistics">
+
+                        <div>
+
+                            <strong id="mtTotal">—</strong>
+
+                            <span>Total Staff</span>
+
+                        </div>
+
+                        <div>
+
+                            <strong id="mtActive">—</strong>
+
+                            <span>Active</span>
+
+                        </div>
+
+                        <div>
+
+                            <strong id="mtSuspended">—</strong>
+
+                            <span>Suspended</span>
+
+                        </div>
+
+                    </section>
+
+                    <!-- SEARCH -->
+
+                    <div class="mt-search">
+
+                        <svg viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="1.8">
+
+                            <circle cx="10.5"
+                                cy="10.5" r="6.5"/>
+
+                            <path d="m16 16 5 5"/>
+
+                        </svg>
+
+                        <input type="search"
+                            id="mtSearch"
+                            placeholder="Search team members"
+                            aria-label="Search team members">
+
+                    </div>
+
+                    <!-- FILTERS -->
+
+                    <div class="mt-filters">
+
+                        <button type="button"
+                            class="active"
+                            data-mt-filter="All">
+
+                            All
+
+                        </button>
+
+                        <button type="button"
+                            data-mt-filter="Active">
+
+                            Active
+
+                        </button>
+
+                        <button type="button"
+                            data-mt-filter="Suspended">
+
+                            Suspended
+
+                        </button>
+
+                    </div>
+
+                    <!-- DIRECTORY -->
+
+                    <div class="mt-section-heading">
+
+                        <h2>Team Members</h2>
+
+                        <button type="button"
+                            id="mtRefresh"
+                            aria-label="Refresh team">
+
+                            <svg viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="1.8">
+
+                                <path d="M20 7v5h-5"/>
+
+                                <path d="M4 17v-5h5"/>
+
+                                <path d="M5 8a8 8 0 0 1 13-3l2 7"/>
+
+                                <path d="M19 16a8 8 0 0 1-13 3l-2-7"/>
+
+                            </svg>
+
+                        </button>
+
+                    </div>
+
+                    <div id="mtTeamList"></div>
+
+                    <p id="mtMessage"
+                        role="status"></p>
+
+                </div>
+
+                <!-- STAFF PROFILE -->
+
+                <div id="mtProfile" hidden></div>
+
+            </div>
+
+        `;
+
+
+        const root = document.getElementById("mtPage");
+
+        const find = selector =>
+            root.querySelector(selector);
+
+
+        function valid() {
+
+            return root.isConnected &&
+
+                page === "Manage Team" &&
+
+                !workspace.hidden &&
+
+                isSettingsSessionValid(session);
+
+        }
+
+
+        function initials(name) {
+
+            return String(name || "Trainer")
+
+                .trim()
+
+                .split(/\s+/)
+
+                .slice(0, 2)
+
+                .map(word => word[0] || "")
+
+                .join("")
+
+                .toUpperCase();
+
+        }
+
+
+        function staffStatus(trainer) {
+
+            return trainer.status === "suspended"
+
+                ? "Suspended"
+
+                : "Active";
+
+        }
+
+
+        function staffRole(trainer) {
+
+            return trainer.staffRole || "Trainer";
+
+        }
+
+
+        /* CREATE SAFE TEXT ELEMENT */
+
+        function element(tag, className, text) {
+
+            const node = document.createElement(tag);
+
+            if (className) {
+
+                node.className = className;
+
+            }
+
+            if (text !== undefined) {
+
+                node.textContent = text;
+
+            }
+
+            return node;
+
+        }
+
+
+        /* UPDATE STATISTICS */
+
+        function updateStatistics() {
+
+            find("#mtTotal").textContent =
+                trainers.length;
+
+            find("#mtActive").textContent =
+
+                trainers.filter(t =>
+                    t.status === "approved"
+                ).length;
+
+            find("#mtSuspended").textContent =
+
+                trainers.filter(t =>
+                    t.status === "suspended"
+                ).length;
+
+        }
+
+
+        /* RENDER TEAM DIRECTORY */
+
+        function renderDirectory() {
+
+            if (!valid()) return;
+
+            const list = find("#mtTeamList");
+
+            list.replaceChildren();
+
+            const search = find("#mtSearch")
+
+                .value.trim().toLowerCase();
+
+            const records = trainers.filter(trainer => {
+
+                const matchesSearch =
+
+                    String(trainer.name || "")
+                        .toLowerCase().includes(search) ||
+
+                    String(trainer.email || "")
+                        .toLowerCase().includes(search);
+
+                const matchesFilter =
+
+                    selectedFilter === "All" ||
+
+                    staffStatus(trainer) === selectedFilter;
+
+                return matchesSearch && matchesFilter;
+
+            });
+
+
+            if (!records.length) {
+
+                const empty = element(
+                    "div",
+                    "mt-empty"
+                );
+
+                empty.append(
+
+                    element(
+                        "strong",
+                        "",
+                        "No team members found"
+                    ),
+
+                    element(
+                        "p",
+                        "",
+                        trainers.length
+
+                            ? "Try another search or filter."
+
+                            : "Approve trainers from Share Dashboard."
+
+                    )
+
+                );
+
+                list.append(empty);
+
+                return;
+
+            }
+
+
+            records.forEach(trainer => {
+
+                const row = element(
+                    "button",
+                    "mt-staff-row"
+                );
+
+                row.type = "button";
+
+                const avatar = element(
+
+                    "div",
+
+                    "mt-avatar",
+
+                    initials(trainer.name)
+
+                );
+
+                const info = element(
+                    "div",
+                    "mt-staff-info"
+                );
+
+                const state = element(
+
+                    "span",
+
+                    "mt-status " +
+
+                    staffStatus(trainer).toLowerCase(),
+
+                    staffStatus(trainer)
+
+                );
+
+                info.append(
+
+                    element(
+                        "strong",
+                        "",
+                        trainer.name || "Trainer"
+                    ),
+
+                    element(
+                        "small",
+                        "",
+                        staffRole(trainer)
+                    ),
+
+                    state
+
+                );
+
+                const arrow = element(
+                    "span",
+                    "mt-chevron",
+                    "›"
+                );
+
+                row.append(avatar, info, arrow);
+
+                row.onclick = () => {
+
+                    if (valid()) {
+
+                        openStaffProfile(trainer);
+
+                    }
+
+                };
+
+                list.append(row);
+
+            });
+
+        }
+
+
+        /* STAFF PROFILE */
+
+        function openStaffProfile(trainer) {
+
+            if (!valid()) return;
+
+            find("#mtDirectory").hidden = true;
+
+            const profile = find("#mtProfile");
+
+            profile.hidden = false;
+
+            profile.innerHTML = `
+
+                <button type="button"
+                    id="mtProfileBack"
+                    class="mt-back">
+
+                    ← Manage Team
+
+                </button>
+
+                <section class="mt-profile-header">
+
+                    <div id="mtProfileAvatar"
+                        class="mt-profile-avatar"></div>
+
+                    <h2 id="mtProfileName"></h2>
+
+                    <p id="mtProfileRole"></p>
+
+                    <span id="mtProfileStatus"></span>
+
+                </section>
+
+                <section class="mt-profile-stats">
+
+                   <section class="mt-profile-stats">
+
+    <div>
+
+        <strong id="mtMembersAdded">—</strong>
+
+        <small>Members Added</small>
+
+    </div>
+
+    <div>
+
+        <strong id="mtFeesCollected">—</strong>
+
+        <small>Fees Collected</small>
+
+    </div>
+
+</section>
+
+<section class="mt-performance-breakdown">
+
+    <div class="mt-performance-row">
+
+        <span>Cash Collection</span>
+
+        <strong id="mtCashCollection">—</strong>
+
+    </div>
+
+    <div class="mt-performance-row">
+
+        <span>UPI Collection</span>
+
+        <strong id="mtUPICollection">—</strong>
+
+    </div>
+
+    <div class="mt-performance-row">
+
+        <span>Payment Transactions</span>
+
+        <strong id="mtTransactions">—</strong>
+
+    </div>
+
+</section>
+
+<p id="mtPerformanceMessage"
+    class="mt-note"
+    role="status">
+
+    Loading staff performance...
+
+</p>
+
+                        <strong>—</strong>
+
+                        <small>Members Added</small>
+
+                    </div>
+
+                    <div>
+
+                        <strong>—</strong>
+
+                        <small>Fees Collected</small>
+
+                    </div>
+
+                </section>
+
+                <p class="mt-note">
+
+                    Staff performance tracking
+                    is not enabled yet.
+
+                </p>
+
+                <div class="mt-group-title">
+
+                    STAFF INFORMATION
+
+                </div>
+
+                <div class="mt-detail-row">
+
+                    <span>Email</span>
+
+                    <strong id="mtProfileEmail"></strong>
+
+                </div>
+
+                <div class="mt-detail-row">
+
+                    <span>Role</span>
+
+                    <strong id="mtRoleValue"></strong>
+
+                </div>
+
+                <div class="mt-detail-row">
+
+                    <span>Request Date</span>
+
+                    <strong id="mtJoinedDate"></strong>
+
+                </div>
+
+                <div class="mt-group-title">
+
+                    STAFF MANAGEMENT
+
+                </div>
+                     
+                <button type="button"
+    class="mt-action-row"
+    id="mtEditRole">
+
+    <span>Edit Staff Role</span>
+
+    <span>›</span>
+
+</button>
+
+<div id="mtRoleEditor" hidden>
+
+    <label for="mtRoleSelect">
+        Staff Role
+    </label>
+
+    <select id="mtRoleSelect">
+
+        <option value="Trainer">
+            Trainer
+        </option>
+
+        <option value="Senior Trainer">
+            Senior Trainer
+        </option>
+
+        <option value="Manager">
+            Manager
+        </option>
+
+    </select>
+
+    <div class="mt-editor-buttons">
+
+        <button type="button"
+            id="mtCancelRole">
+
+            Cancel
+
+        </button>
+
+        <button type="button"
+            id="mtSaveRole">
+
+            Save Changes
+
+        </button>
+
+    </div>
+
+</div>
+
+                <button type="button"
+                    class="mt-action-row"
+                    id="mtPermissions">
+
+                    <span>Roles & Permissions</span>
+
+                    <span>›</span>
+
+
+                </button>
+<button type="button"
+    class="mt-action-row"
+    id="mtActivityHistory">
+
+    <span>Activity History</span>
+
+    <span>›</span>
+
+</button>
+                <div class="mt-group-title">
+
+                    ACCESS CONTROL
+
+                </div>
+                      
+                <button type="button"
+    class="mt-action-row"
+    id="mtToggleAccess">
+
+    <span id="mtAccessLabel"></span>
+
+    <span>›</span>
+
+</button>
+
+                <button type="button"
+                    class="mt-action-row mt-danger"
+                    id="mtRemoveTrainer">
+
+                    <span>Remove from Team</span>
+
+                    <span>›</span>
+
+                </button>
+
+                <p id="mtProfileMessage"
+                    role="status"></p>
+
+            `;
+
+/* ==========================================
+   MT.4 — LOAD STAFF PERFORMANCE
+========================================== */
+
+async function loadStaffPerformance() {
+
+    if (!valid()) return;
+
+    const message =
+        find("#mtPerformanceMessage");
+
+    try {
+
+        const result = await secureRequest(
+
+            "/api/team/staff/" +
+
+            encodeURIComponent(trainer.id) +
+
+            "/performance"
+
+        );
+
+        if (
+            !valid() ||
+            !message.isConnected ||
+            profile.hidden
+        ) {
+
+            return;
+
+        }
+
+        if (
+            !result.success ||
+            !result.performance
+        ) {
+
+            throw new Error(
+                "Unable to load performance."
+            );
+
+        }
+
+        const stats = result.performance;
+
+        const currency = value =>
+
+            Number(value || 0).toLocaleString(
+
+                "en-IN",
+
+                {
+
+                    style: "currency",
+
+                    currency: "INR",
+
+                    maximumFractionDigits: 2,
+
+                    minimumFractionDigits: 0
+
+                }
+
+            );
+
+
+        find("#mtMembersAdded").textContent =
+            stats.membersAdded;
+
+        find("#mtFeesCollected").textContent =
+            currency(stats.feesCollected);
+
+        find("#mtCashCollection").textContent =
+            currency(stats.cashCollection);
+
+        find("#mtUPICollection").textContent =
+            currency(stats.upiCollection);
+
+        find("#mtTransactions").textContent =
+            stats.transactions;
+
+        message.textContent =
+
+            "Tracked payments and currently retained member records.";
+
+    } catch (error) {
+
+        if (valid() && message.isConnected) {
+
+            message.textContent =
+
+                error.message ||
+
+                "Unable to load performance.";
+
+        }
+
+    }
+
+}
+
+loadStaffPerformance();
+
+            find("#mtProfileAvatar").textContent =
+                initials(trainer.name);
+
+            find("#mtProfileName").textContent =
+                trainer.name || "Trainer";
+
+            find("#mtProfileRole").textContent =
+                staffRole(trainer);
+
+            find("#mtProfileStatus").textContent =
+                staffStatus(trainer);
+
+            find("#mtProfileStatus").className =
+
+                "mt-status " +
+
+                staffStatus(trainer).toLowerCase();
+
+            find("#mtProfileEmail").textContent =
+                trainer.email || "Unavailable";
+
+            find("#mtRoleValue").textContent =
+                staffRole(trainer);
+
+
+            const joined = new Date(trainer.createdAt);
+
+            find("#mtJoinedDate").textContent =
+
+                Number.isFinite(joined.getTime())
+
+                    ? joined.toLocaleDateString("en-IN", {
+
+                        day: "numeric",
+
+                        month: "short",
+
+                        year: "numeric"
+
+                    })
+
+                    : "Unavailable";
+
+
+            find("#mtProfileBack").onclick = () => {
+
+                profile.hidden = true;
+
+                profile.replaceChildren();
+
+                find("#mtDirectory").hidden = false;
+
+            };
+
+find("#mtActivityHistory").onclick = () => {
+
+    if (!valid()) return;
+
+    openActivityHistory(trainer);
+
+};
+            find("#mtPermissions").onclick = () => {
+
+                if (valid()) {
+
+                    go("Roles & Permissions");
+
+                }
+
+            };
+
+/* ==========================================
+   MT.2 — STAFF ROLE AND ACCESS CONTROL
+========================================== */
+
+let staffUpdating = false;
+
+const roleEditor = find("#mtRoleEditor");
+
+const roleSelect = find("#mtRoleSelect");
+
+const editRoleButton = find("#mtEditRole");
+
+const accessButton = find("#mtToggleAccess");
+
+const permissionsButton = find("#mtPermissions");
+
+roleSelect.value = staffRole(trainer);
+
+find("#mtAccessLabel").textContent =
+
+    trainer.status === "suspended"
+
+        ? "Reactivate Access"
+
+        : "Suspend Access";
+
+permissionsButton.disabled =
+    trainer.status !== "approved";
+
+
+/* OPEN ROLE EDITOR */
+
+editRoleButton.onclick = () => {
+
+    if (!valid() || staffUpdating) return;
+
+    roleEditor.hidden = !roleEditor.hidden;
+
+    roleSelect.value = staffRole(trainer);
+
+};
+
+
+find("#mtCancelRole").onclick = () => {
+
+    if (staffUpdating) return;
+
+    roleEditor.hidden = true;
+
+};
+
+
+/* SECURE STAFF UPDATE */
+
+async function updateStaff(action, extra = {}) {
+
+    if (!valid() || staffUpdating) return;
+
+    staffUpdating = true;
+
+    const message = find("#mtProfileMessage");
+
+    const controls = Array.from(
+        profile.querySelectorAll("button, select")
+    );
+
+    const previousStates = controls.map(
+        control => control.disabled
+    );
+
+    controls.forEach(control => {
+
+        control.disabled = true;
+
+    });
+
+    message.textContent = "Updating staff...";
+
+    try {
+
+        const result = await secureRequest(
+
+            "/api/team/staff/" +
+                encodeURIComponent(trainer.id),
+
+            "PATCH",
+
+            {
+
+                action,
+
+                ...extra
+
+            }
+
+        );
+
+        if (!valid() || !message.isConnected) return;
+
+        if (!result.success) {
+
+            throw new Error(
+                "Unable to update staff."
+            );
+
+        }
+
+        trainer.status = result.status;
+
+        trainer.staffRole = result.staffRole;
+
+        trainers = trainers.map(item =>
+
+            item.id === trainer.id
+
+                ? {
+
+                    ...item,
+
+                    status: result.status,
+
+                    staffRole: result.staffRole
+
+                }
+
+                : item
+
+        );
+
+        updateStatistics();
+
+        renderDirectory();
+
+        openStaffProfile(trainer);
+
+        find("#mtProfileMessage").textContent =
+
+            action === "role"
+
+                ? "Staff role updated successfully."
+
+                : action === "suspend"
+
+                    ? "Trainer access suspended."
+
+                    : "Trainer access restored.";
+
+    } catch (error) {
+
+        if (valid() && message.isConnected) {
+
+            message.textContent =
+
+                error.message ||
+                "Unable to update staff.";
+
+        }
+
+    } finally {
+
+        staffUpdating = false;
+
+        controls.forEach((control, index) => {
+
+            if (control.isConnected) {
+
+                control.disabled =
+                    previousStates[index];
+
+            }
+
+        });
+
+    }
+
+}
+
+
+/* SAVE STAFF ROLE */
+
+find("#mtSaveRole").onclick = async () => {
+
+    const selectedRole = roleSelect.value;
+
+    if (
+        !["Trainer", "Senior Trainer", "Manager"]
+            .includes(selectedRole)
+    ) return;
+
+    await updateStaff("role", {
+
+        staffRole: selectedRole
+
+    });
+
+};
+
+
+/* SUSPEND OR REACTIVATE ACCESS */
+
+accessButton.onclick = async () => {
+
+    if (!valid() || staffUpdating) return;
+
+    const suspended =
+        trainer.status === "suspended";
+
+    const confirmed = confirm(
+
+        suspended
+
+            ? "Restore this trainer's dashboard access?"
+
+            : "Suspend this trainer's dashboard access? Their existing permissions will be preserved."
+
+    );
+
+    if (!confirmed) return;
+
+    await updateStaff(
+
+        suspended
+
+            ? "reactivate"
+
+            : "suspend"
+
+    );
+
+};
+
+            /* REMOVE TRAINER */
+
+            const removeButton = find("#mtRemoveTrainer");
+
+            removeButton.disabled =
+
+    !["approved", "suspended"]
+        .includes(trainer.status);
+            removeButton.onclick = async () => {
+
+                if (!valid() || removeButton.disabled) return;
+
+                const confirmed = confirm(
+
+                    "Remove " +
+
+                    (trainer.name || "this trainer") +
+
+                    " from your gym team? " +
+
+                    "Their dashboard access will be revoked."
+
+                );
+
+                if (!confirmed) return;
+
+                removeButton.disabled = true;
+
+                const message = find("#mtProfileMessage");
+
+                try {
+
+                    message.textContent =
+                        "Removing trainer...";
+
+                    const result = await secureRequest(
+
+                        "/api/team/requests/" +
+
+                        encodeURIComponent(trainer.id),
+
+                        "PATCH",
+
+                        {
+
+                            action: "revoke"
+
+                        }
+
+                    );
+
+                    if (!valid()) return;
+
+                    if (!result.success) {
+
+                        throw new Error(
+                            "Unable to remove trainer."
+                        );
+
+                    }
+
+                    trainers = trainers.filter(
+
+                        t => t.id !== trainer.id
+
+                    );
+
+                    profile.hidden = true;
+
+                    profile.replaceChildren();
+
+                    find("#mtDirectory").hidden = false;
+
+                    updateStatistics();
+
+                    renderDirectory();
+
+                    await loadTeam();
+
+                } catch (error) {
+
+                    if (valid() && message.isConnected) {
+
+                        message.textContent =
+
+                            error.message ||
+
+                            "Unable to remove trainer.";
+
+                    }
+
+                } finally {
+
+                    if (removeButton.isConnected) {
+
+                        removeButton.disabled = false;
+
+                    }
+
+                }
+
+            };
+
+        }
+/* ==========================================
+   MT.5 — STAFF ACTIVITY HISTORY
+========================================== */
+
+async function openActivityHistory(trainer) {
+
+    if (!valid()) return;
+
+    const profile = find("#mtProfile");
+
+    profile.innerHTML = `
+
+        <button type="button"
+            class="mt-back"
+            id="mtActivityBack">
+
+            ← Staff Profile
+
+        </button>
+
+        <div class="mt-heading">
+
+            <h1>Activity History</h1>
+
+            <p>Track staff operations and updates.</p>
+
+        </div>
+
+        <section class="mt-activity-person">
+
+            <div class="mt-avatar"
+                id="mtActivityAvatar"></div>
+
+            <div>
+
+                <strong id="mtActivityName"></strong>
+
+                <small id="mtActivityRole"></small>
+
+                <small id="mtLastActive">
+
+                    Loading last activity...
+
+                </small>
+
+            </div>
+
+        </section>
+
+        <div class="mt-filters">
+
+            <button type="button"
+                class="active"
+                data-mt-activity="All">All</button>
+
+            <button type="button"
+                data-mt-activity="Members">Members</button>
+
+            <button type="button"
+                data-mt-activity="Payments">Payments</button>
+
+            <button type="button"
+                data-mt-activity="Access">Access</button>
+
+        </div>
+
+        <div class="mt-section-heading">
+
+            <h2>Recent Activity</h2>
+
+            <small id="mtActivityCount"></small>
+
+        </div>
+
+        <div id="mtActivityList"></div>
+
+        <p class="mt-note"
+            id="mtActivityMessage"
+            role="status">
+
+            Loading activity history...
+
+        </p>
+
+    `;
+
+    const list = find("#mtActivityList");
+
+    let activities = [];
+
+    let selected = "All";
+
+    find("#mtActivityAvatar").textContent =
+        initials(trainer.name);
+
+    find("#mtActivityName").textContent =
+        trainer.name || "Trainer";
+
+    find("#mtActivityRole").textContent =
+        staffRole(trainer);
+
+    find("#mtActivityBack").onclick = () => {
+
+        if (valid()) {
+
+            openStaffProfile(trainer);
+
+        }
+
+    };
+
+    function activityValid() {
+
+        return valid() && list.isConnected;
+
+    }
+
+    function formatDate(value) {
+
+        if (!value) return "Not recorded yet";
+
+        const date = new Date(value);
+
+        if (!Number.isFinite(date.getTime())) {
+            return "Unavailable";
+        }
+
+        return date.toLocaleString("en-IN", {
+
+            day: "numeric",
+            month: "short",
+            year: "numeric",
+            hour: "numeric",
+            minute: "2-digit",
+            timeZone: "Asia/Kolkata"
+
+        });
+
+    }
+
+    const activityInfo = {
+
+        member_added: {
+            title: "Member Added",
+            category: "Members",
+            symbol: "+"
+        },
+
+        member_updated: {
+            title: "Member Updated",
+            category: "Members",
+            symbol: "↻"
+        },
+
+        member_deleted: {
+            title: "Member Deleted",
+            category: "Members",
+            symbol: "−"
+        },
+
+        payment_collected: {
+            title: "Payment Collected",
+            category: "Payments",
+            symbol: "₹"
+        },
+
+        role_updated: {
+            title: "Staff Role Updated",
+            category: "Access",
+            symbol: "✓"
+        },
+
+        access_suspended: {
+            title: "Access Suspended",
+            category: "Access",
+            symbol: "Ⅱ"
+        },
+
+        access_reactivated: {
+            title: "Access Reactivated",
+            category: "Access",
+            symbol: "✓"
+        }
+
+    };
+
+    function renderActivities() {
+
+        if (!activityValid()) return;
+
+        list.replaceChildren();
+
+        const records = activities.filter(activity =>
+
+            selected === "All" ||
+
+            activityInfo[activity.type]?.category === selected
+
+        );
+
+        find("#mtActivityCount").textContent =
+            records.length + " records";
+
+        if (!records.length) {
+
+            list.append(
+                element(
+                    "p",
+                    "mt-empty",
+                    "No activity recorded."
+                )
+            );
+
+            return;
+
+        }
+
+        records.forEach(activity => {
+
+            const info = activityInfo[activity.type] || {
+                title: "Staff Activity",
+                symbol: "•"
+            };
+
+            const details = activity.details || {};
+
+            let title = info.title;
+
+            let description = details.memberName || "";
+
+            if (activity.type === "payment_collected") {
+
+                title = details.method === "UPI"
+                    ? "UPI Payment Collected"
+                    : "Cash Payment Collected";
+
+                description =
+
+                    Number(details.amount || 0)
+                        .toLocaleString("en-IN", {
+                            style: "currency",
+                            currency: "INR"
+                        }) +
+
+                    (
+                        details.memberName
+                            ? " · " + details.memberName
+                            : ""
+                    );
+
+            }
+
+            if (activity.type === "role_updated") {
+
+                description =
+
+                    (details.previousRole || "Trainer") +
+
+                    " → " +
+
+                    (details.newRole || "Trainer");
+
+            }
+
+            const row = element(
+                "div",
+                "mt-activity-row"
+            );
+
+            const symbol = element(
+                "div",
+                "mt-activity-icon",
+                info.symbol
+            );
+
+            const content = element(
+                "div",
+                "mt-activity-content"
+            );
+
+            content.append(
+                element("strong", "", title)
+            );
+
+            if (description) {
+
+                content.append(
+                    element("small", "", description)
+                );
+
+            }
+
+            content.append(
+
+                element(
+                    "small",
+                    "mt-activity-time",
+                    formatDate(activity.createdAt)
+                )
+
+            );
+
+            row.append(symbol, content);
+
+            list.append(row);
+
+        });
+
+    }
+
+    profile.querySelectorAll("[data-mt-activity]")
+        .forEach(button => {
+
+            button.onclick = () => {
+
+                selected = button.dataset.mtActivity;
+
+                profile.querySelectorAll(
+                    "[data-mt-activity]"
+                ).forEach(item => {
+
+                    item.classList.toggle(
+                        "active",
+                        item === button
+                    );
+
+                });
+
+                renderActivities();
+
+            };
+
+        });
+
+    try {
+
+        const result = await secureRequest(
+
+            "/api/team/staff/" +
+
+            encodeURIComponent(trainer.id) +
+
+            "/activity"
+
+        );
+
+        if (!activityValid()) return;
+
+        if (
+            !result.success ||
+            !Array.isArray(result.activities)
+        ) {
+
+            throw new Error(
+                "Unable to load activity history."
+            );
+
+        }
+
+        activities = result.activities;
+
+        find("#mtLastActive").textContent =
+
+            "Last recorded activity: " +
+
+            formatDate(result.lastActiveAt);
+
+        find("#mtActivityMessage").textContent =
+
+            "Showing up to 100 recent recorded activities.";
+
+        renderActivities();
+
+    } catch (error) {
+
+        if (activityValid()) {
+
+            find("#mtActivityMessage").textContent =
+
+                error.message ||
+
+                "Unable to load activity history.";
+
+        }
+
+    }
+
+}
+
+        /* LOAD REAL TEAM RECORDS */
+
+        async function loadTeam() {
+
+            if (!valid() || loading) return;
+
+            loading = true;
+
+            find("#mtRefresh").disabled = true;
+
+            find("#mtMessage").textContent =
+                "Loading team...";
+
+            try {
+
+                const result = await secureRequest(
+                    "/api/team/requests"
+                );
+
+                if (!valid()) return;
+
+                if (
+                    !result.success ||
+                    !Array.isArray(result.requests)
+                ) {
+
+                    throw new Error(
+                        "Unable to load team."
+                    );
+
+                }
+
+                trainers = result.requests.filter(
+
+                    trainer =>
+
+                        ["approved", "suspended"]
+
+                            .includes(trainer.status)
+
+                );
+
+                updateStatistics();
+
+                renderDirectory();
+
+                find("#mtMessage").textContent = "";
+
+            } catch (error) {
+
+                if (valid()) {
+
+                    trainers = [];
+
+                    find("#mtTotal").textContent = "—";
+
+                    find("#mtActive").textContent = "—";
+
+                    find("#mtSuspended").textContent = "—";
+
+                    find("#mtTeamList").replaceChildren();
+
+                    find("#mtMessage").textContent =
+
+                        error.message ||
+
+                        "Unable to load team.";
+
+                }
+
+            } finally {
+
+                loading = false;
+
+                if (valid()) {
+
+                    find("#mtRefresh").disabled = false;
+
+                }
+
+            }
+
+        }
+
+
+        /* SEARCH AND FILTER EVENTS */
+
+        find("#mtSearch").oninput = renderDirectory;
+
+        root.querySelectorAll("[data-mt-filter]")
+
+            .forEach(button => {
+
+                button.onclick = () => {
+
+                    selectedFilter =
+                        button.dataset.mtFilter;
+
+                    root.querySelectorAll(
+                        "[data-mt-filter]"
+                    ).forEach(item => {
+
+                        item.classList.toggle(
+
+                            "active",
+
+                            item === button
+
+                        );
+
+                    });
+
+                    renderDirectory();
+
+                };
+
+            });
+
+
+        find("#mtRefresh").onclick = loadTeam;
+
+
+        const crumb = document.getElementById("crumb");
+
+        if (crumb) {
+
+            crumb.textContent = "Manage Team";
+
+        }
+
+
+        document.querySelectorAll(
+
+            "#gymMobileNav button, #nav button"
+
+        ).forEach(button => {
+
+            button.classList.remove("active");
+
+            button.removeAttribute("aria-current");
+
+        });
+
+
+        loadTeam();
+
+    }
+
+
+    /* CONNECT MANAGE TEAM PAGE */
+
+    const previousRender = render;
+
+    render = function (...args) {
+
+        if (
+
+            mobile.matches &&
+
+            page === "Manage Team"
+
+        ) {
+
+            mobileManageTeam();
+
+            return;
+
+        }
+
+        return previousRender.apply(this, args);
+
+    };
+
+
+    mobile.addEventListener("change", () => {
+
+        if (
+
+            !mobile.matches &&
+
+            page === "Manage Team"
+
+        ) {
+
+            go("Overview");
+
+        }
+
+    });
+
+})();
+/* ==========================================
+   AD.2 — ACTIVE DEVICES PAGE
+========================================== */
+
+(function () {
+
+    const mobile = window.matchMedia(
+        "(max-width: 767px)"
+    );
+
+    function mobileActiveDevices() {
+
+        const app = document.getElementById("app");
+
+        const session = captureSettingsSession();
+
+        let loading = false;
+
+        const icons = {
+
+            laptop: `
+                <rect x="4" y="3" width="16"
+                    height="14" rx="2"/>
+                <path d="M2 21h20M4 17l-2 4M20 17l2 4"/>
+            `,
+
+            phone: `
+                <rect x="6" y="2" width="12"
+                    height="20" rx="3"/>
+                <path d="M11 18h2"/>
+            `,
+
+            shield: `
+                <path d="M12 2 3 6v6c0 5 9 10 9 10
+                    s9-5 9-10V6z"/>
+                <path d="m8 12 3 3 5-6"/>
+            `,
+
+            refresh: `
+                <path d="M20 7v5h-5M4 17v-5h5"/>
+                <path d="M5 8a8 8 0 0 1 13-3l2 3
+                    M4 16l2 3a8 8 0 0 0 13-3"/>
+            `,
+
+            chevron: `
+                <path d="m9 6 6 6-6 6"/>
+            `
+
+        };
+
+        function icon(name) {
+
+            return `
+                <svg viewBox="0 0 24 24"
+                    width="24"
+                    height="24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.7"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true">
+
+                    ${icons[name] || icons.laptop}
+
+                </svg>
+            `;
+
+        }
+
+        app.innerHTML = `
+
+            <div id="adPage"
+                class="gym-mobile-only">
+
+                <div class="ad-heading">
+
+                    <h1>Active Devices</h1>
+
+                    <p>Manage your account sessions.</p>
+
+                </div>
+
+                <section class="ad-summary">
+
+                    <div>
+
+                        <span>Registered Sessions</span>
+
+                        <strong id="adTotal">—</strong>
+
+                        <small>Across your devices</small>
+
+                    </div>
+
+                    <div class="ad-summary-icon">
+
+                        ${icon("laptop")}
+
+                    </div>
+
+                </section>
+
+                <div class="ad-section-heading">
+
+                    <span>THIS DEVICE</span>
+
+                    <button type="button"
+                        id="adRefresh"
+                        aria-label="Refresh devices">
+
+                        ${icon("refresh")}
+
+                    </button>
+
+                </div>
+
+                <div id="adCurrent"></div>
+
+                <div class="ad-section-heading">
+
+                    <span>OTHER DEVICES</span>
+
+                </div>
+
+                <div id="adOthers"></div>
+<button type="button"
+    id="adLogoutOthers"
+    class="ad-logout-all"
+    disabled>
+
+    Sign Out All Other Devices
+
+</button>
+                <p id="adMessage"
+                    class="ad-message"
+                    role="status">
+
+                    Loading your devices...
+
+                </p>
+
+                <div class="ad-security-note">
+
+                    ${icon("shield")}
+
+                    <p>
+                        Review your registered devices
+                        regularly to keep your account secure.
+                    </p>
+
+                </div>
+
+                <dialog id="adDetails">
+
+                    <div class="ad-details-heading">
+
+                        <h2>Device Information</h2>
+
+                        <button type="button"
+                            id="adClose"
+                            aria-label="Close details">
+
+                            ×
+
+                        </button>
+
+                    </div>
+
+                    <div id="adDetailsContent"></div>
+
+                </dialog>
+
+            </div>
+
+        `;
+
+        const root = document.getElementById("adPage");
+
+        const find = selector =>
+            root.querySelector(selector);
+
+        function valid() {
+
+            return root.isConnected &&
+
+                page === "Active Devices" &&
+
+                !workspace.hidden &&
+
+                isSettingsSessionValid(session);
+
+        }
+
+        function element(tag, className, text) {
+
+            const node = document.createElement(tag);
+
+            if (className) {
+                node.className = className;
+            }
+
+            if (text !== undefined) {
+                node.textContent = text;
+            }
+
+            return node;
+
+        }
+
+        function formatDate(value) {
+
+            if (!value) return "Unavailable";
+
+            const date = new Date(value);
+
+            if (!Number.isFinite(date.getTime())) {
+                return "Unavailable";
+            }
+
+            return date.toLocaleString("en-IN", {
+
+                day: "numeric",
+                month: "short",
+                year: "numeric",
+                hour: "numeric",
+                minute: "2-digit",
+                timeZone: "Asia/Kolkata"
+
+            });
+
+        }
+
+        function lastActive(value) {
+
+            if (!Number.isFinite(value)) {
+                return "Unavailable";
+            }
+
+            const minutes = Math.max(
+                0,
+                Math.floor((Date.now() - value) / 60000)
+            );
+
+            if (minutes < 1) {
+                return "Just now";
+            }
+
+            if (minutes < 60) {
+                return minutes + " min ago";
+            }
+
+            if (minutes < 1440) {
+                return Math.floor(minutes / 60) +
+                    " hours ago";
+            }
+
+            return formatDate(value);
+
+        }
+
+        function deviceIcon(device) {
+
+            return ["Android", "iOS"].includes(device.os)
+                ? "phone"
+                : "laptop";
+
+        }
+/* AD.3 — REMOTE DEVICE LOGOUT */
+
+let deviceActionWorking = false;
+
+async function revokeDevice(device) {
+
+    if (!valid() || deviceActionWorking) return;
+
+    if (device?.current) return;
+
+    const all = !device;
+
+    const confirmed = confirm(
+
+        all
+
+            ? "Sign out all other devices?"
+
+            : "Sign out " + device.device + "?"
+
+    );
+
+    if (!confirmed) return;
+
+    deviceActionWorking = true;
+
+    const message = find("#adMessage");
+
+    const buttons = root.querySelectorAll("button");
+
+    buttons.forEach(button => {
+        button.disabled = true;
+    });
+
+    try {
+
+        const result = await secureRequest(
+
+            all
+                ? "/api/devices/revoke-others"
+                : "/api/devices/revoke",
+
+            "POST",
+
+            all ? {} : { id: device.id }
+
+        );
+
+        if (!valid()) return;
+
+        if (!result.success) {
+
+            throw new Error(
+                "Unable to sign out device."
+            );
+
+        }
+
+        const dialog = find("#adDetails");
+
+        if (dialog.open) dialog.close();
+
+        await loadDevices();
+
+        if (valid()) {
+
+            message.textContent = all
+
+                ? "Other devices signed out."
+
+                : "Device signed out successfully.";
+
+        }
+
+    } catch (error) {
+
+        if (valid()) {
+
+            message.textContent = error.message;
+
+        }
+
+    } finally {
+
+        deviceActionWorking = false;
+
+        if (valid()) {
+
+            buttons.forEach(button => {
+
+                button.disabled = false;
+
+            });
+
+            find("#adLogoutOthers").disabled =
+                !find("#adOthers")
+                    .querySelector(".ad-device-row");
+
+        }
+
+    }
+
+}
+        /* DEVICE DETAILS POPUP */
+
+        function openDeviceDetails(device) {
+
+            if (!valid()) return;
+
+            const dialog = find("#adDetails");
+
+            const content = find("#adDetailsContent");
+
+            content.replaceChildren();
+
+            const avatar = element(
+                "div",
+                "ad-detail-avatar"
+            );
+
+            avatar.innerHTML = icon(deviceIcon(device));
+
+            content.append(avatar);
+
+            content.append(
+
+                element(
+                    "h3",
+                    "ad-detail-name",
+                    device.device
+                )
+
+            );
+
+            const information = [
+
+                ["Device", device.device],
+
+                ["Operating System", device.os],
+
+                ["Browser", device.browser],
+
+                ["Registered At",
+                    formatDate(device.loginAt)],
+
+                ["Last Activity",
+                    formatDate(device.lastActiveAt)],
+
+                ["Session",
+                    device.current
+                        ? "Current session"
+                        : "Registered session"]
+
+            ];
+
+            information.forEach(([label, value]) => {
+
+                const row = element(
+                    "div",
+                    "ad-detail-row"
+                );
+
+                row.append(
+
+                    element("span", "", label),
+
+                    element("strong", "", value)
+
+                );
+
+                content.append(row);
+
+            });
+if (!device.current) {
+
+    const logout = element(
+
+        "button",
+
+        "ad-device-logout",
+
+        "Sign Out This Device"
+
+    );
+
+    logout.type = "button";
+
+    logout.onclick = () => {
+
+        revokeDevice(device);
+
+    };
+
+    content.append(logout);
+
+}
+            if (!dialog.open) {
+
+                dialog.showModal();
+
+            }
+
+        }
+
+        find("#adClose").onclick = () => {
+
+            find("#adDetails").close();
+
+        };
+
+        /* DEVICE LIST ROW */
+
+        function createDeviceRow(device) {
+
+            const row = element(
+                "button",
+                "ad-device-row"
+            );
+
+            row.type = "button";
+
+            const symbol = element(
+                "div",
+                "ad-device-icon"
+            );
+
+            symbol.innerHTML = icon(
+                deviceIcon(device)
+            );
+
+            const content = element(
+                "div",
+                "ad-device-content"
+            );
+
+            content.append(
+
+                element(
+                    "strong",
+                    "",
+                    device.device
+                ),
+
+                element(
+                    "small",
+                    "",
+                    device.browser + " · " + device.os
+                )
+
+            );
+
+            if (device.current) {
+
+                content.append(
+
+                    element(
+                        "span",
+                        "ad-current-label",
+                        "● Current session"
+                    )
+
+                );
+
+            }
+
+            content.append(
+
+                element(
+                    "small",
+                    "",
+                    "Last active: " +
+                    lastActive(device.lastActiveAt)
+                )
+
+            );
+
+            const arrow = element(
+                "div",
+                "ad-device-arrow"
+            );
+
+            arrow.innerHTML = icon(
+                device.current ? "shield" : "chevron"
+            );
+
+            row.append(symbol, content, arrow);
+
+            row.onclick = () => {
+
+                openDeviceDetails(device);
+
+            };
+
+            return row;
+
+        }
+
+        /* LOAD REAL FIREBASE DEVICES */
+
+        async function loadDevices() {
+
+            if (!valid() || loading) return;
+
+            loading = true;
+
+            const refresh = find("#adRefresh");
+
+            const message = find("#adMessage");
+
+            refresh.disabled = true;
+
+            message.textContent =
+                "Loading your devices...";
+
+            try {
+
+                const result = await secureRequest(
+                    "/api/devices"
+                );
+
+                if (!valid()) return;
+
+                if (
+                    !result.success ||
+                    !Array.isArray(result.devices)
+                ) {
+
+                    throw new Error(
+                        "Unable to load devices."
+                    );
+
+                }
+
+                const devices = result.devices;
+
+                find("#adTotal").textContent =
+                    String(devices.length).padStart(2, "0");
+
+                const current = find("#adCurrent");
+
+                const others = find("#adOthers");
+
+                current.replaceChildren();
+
+                others.replaceChildren();
+
+                devices.forEach(device => {
+
+                    const row = createDeviceRow(device);
+
+                    if (device.current) {
+
+                        current.append(row);
+
+                    } else {
+
+                        others.append(row);
+
+                    }
+
+                });
+
+                if (!current.children.length) {
+
+                    current.append(
+
+                        element(
+                            "p",
+                            "ad-empty",
+                            "Current session unavailable."
+                        )
+
+                    );
+
+                }
+
+                if (!others.children.length) {
+
+                    others.append(
+
+                        element(
+                            "p",
+                            "ad-empty",
+                            "No other registered devices."
+                        )
+
+                    );
+
+                }
+find("#adLogoutOthers").disabled =
+    !devices.some(device => !device.current);
+                message.textContent =
+                    "Device information updated.";
+
+            } catch (error) {
+
+                if (valid()) {
+
+                    message.textContent =
+                        error.message ||
+                        "Unable to load devices.";
+
+                }
+
+            } finally {
+
+                loading = false;
+
+                if (valid()) {
+
+                    refresh.disabled = false;
+
+                }
+
+            }
+
+        }
+
+        find("#adRefresh").onclick = loadDevices;
+find("#adLogoutOthers").onclick = () => {
+
+    revokeDevice(null);
+
+};
+        const crumb = document.getElementById("crumb");
+
+        if (crumb) {
+
+            crumb.textContent = "Active Devices";
+
+        }
+
+        document.querySelectorAll(
+            "#gymMobileNav button, #nav button"
+        ).forEach(button => {
+
+            button.classList.remove("active");
+
+            button.removeAttribute("aria-current");
+
+        });
+
+        loadDevices();
+
+    }
+
+    /* CONNECT ACTIVE DEVICES PAGE */
+
+    const previousRender = render;
+
+    render = function (...args) {
+
+        if (
+
+            mobile.matches &&
+
+            page === "Active Devices"
+
+        ) {
+
+            mobileActiveDevices();
+
+            return;
+
+        }
+
+        return previousRender.apply(this, args);
+
+    };
+
+    mobile.addEventListener("change", () => {
+
+        if (
+
+            !mobile.matches &&
+
+            page === "Active Devices"
+
+        ) {
+
+            go("Overview");
+
+        }
+
+    });
 
 })();

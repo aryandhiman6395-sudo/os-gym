@@ -17,6 +17,65 @@ let ownerAccountEmail = "";
 let firebaseAuth = null;
 let authWorking = false;
 let activeUID = null;
+let deviceLogoutWorking = false;
+/* ==========================================
+   AD.1 — PERSISTENT DEVICE SESSION
+========================================== */
+
+function getGymDeviceSession(uid, authTime) {
+
+    const storageKey =
+        "gymos_device_session_" + uid;
+
+    let saved = null;
+
+    try {
+
+        saved = JSON.parse(
+            localStorage.getItem(storageKey) || "null"
+        );
+
+    } catch {}
+
+    if (
+        saved &&
+        saved.authTime === authTime &&
+        /^[a-f0-9]{64}$/.test(saved.key)
+    ) {
+
+        return saved.key;
+
+    }
+
+    const bytes = new Uint8Array(32);
+
+    window.crypto.getRandomValues(bytes);
+
+    const sessionKey = Array.from(bytes)
+
+        .map(byte =>
+            byte.toString(16).padStart(2, "0")
+        )
+
+        .join("");
+
+    localStorage.setItem(
+
+        storageKey,
+
+        JSON.stringify({
+
+            key: sessionKey,
+
+            authTime
+
+        })
+
+    );
+
+    return sessionKey;
+
+}
 // GYM OS 6.1 — Session protection
 
 let sessionGeneration = 0;
@@ -110,14 +169,24 @@ function friendlyAuthError(error) {
 
 function showAuthView(view) {
 
-    document.getElementById("login").hidden =
-        view !== "login";
+    const forms = {
+        login: "login",
+        register: "register",
+        reset: "resetPassword",
+        googleSetup: "googleSetup"
+    };
 
-    document.getElementById("register").hidden =
-        view !== "register";
+    if (!forms[view]) return;
 
-    document.getElementById("resetPassword").hidden =
-        view !== "reset";
+    Object.entries(forms).forEach(([key, id]) => {
+
+        const form = document.getElementById(id);
+
+        if (form) {
+            form.hidden = key !== view;
+        }
+
+    });
 
     document.getElementById("loginTab")
         .classList.toggle("active", view === "login");
@@ -125,28 +194,44 @@ function showAuthView(view) {
     document.getElementById("registerTab")
         .classList.toggle("active", view === "register");
 
+    document.querySelector("#gate .pa-tabs").hidden =
+        view === "googleSetup" || view === "reset";
+
     authMessage("");
 
 }
 
+async function handleInvalidDeviceSession() {
 
-document.getElementById("loginTab").onclick =
-    () => showAuthView("login");
+    if (deviceLogoutWorking) return;
 
-document.getElementById("registerTab").onclick =
-    () => showAuthView("register");
+    deviceLogoutWorking = true;
 
-document.getElementById("forgotPassword").onclick =
-    () => showAuthView("reset");
+    clearWorkspace();
 
-document.getElementById("backToLogin").onclick =
-    () => showAuthView("login");
+    try {
 
+        await firebaseAuth.signOut();
 
-/* =====================================================
-   SECURE API REQUESTS
-   ===================================================== */
+        showAuthView("login");
 
+        authMessage(
+            "Your device session has ended. Please sign in again."
+        );
+
+    } catch (error) {
+
+        authMessage(
+            "Session ended. Please reload and sign in again."
+        );
+
+    } finally {
+
+        deviceLogoutWorking = false;
+
+    }
+
+}
 async function secureRequest(
 
     url,
@@ -177,11 +262,21 @@ async function secureRequest(
         ? undefined
         : JSON.stringify(body);
 
-    const requestToken = await user.getIdToken();
+    const tokenResult = await user.getIdTokenResult();
 
-    assertSession(requestUID, generation);
+const requestToken = tokenResult.token;
 
-    token = requestToken;
+assertSession(requestUID, generation);
+
+const deviceSession = getGymDeviceSession(
+
+    requestUID,
+
+    tokenResult.claims.auth_time
+
+);
+
+token = requestToken;
 
     const response = await fetch(url, {
 
@@ -191,21 +286,33 @@ async function secureRequest(
 
         headers: {
 
-            Authorization: "Bearer " + requestToken,
+    Authorization: "Bearer " + requestToken,
 
-            "Content-Type": "application/json"
+    "Content-Type": "application/json",
 
-        },
+    "X-Gym-Session": deviceSession
 
+},
         body: requestBody
 
     });
 
     assertSession(requestUID, generation);
 
-    if (response.status === 401) {
-        throw new Error("Session invalid. Please sign in again.");
-    }
+   if (response.status === 401) {
+
+    const failure = await response.json()
+        .catch(() => ({}));
+
+    assertSession(requestUID, generation);
+
+    await handleInvalidDeviceSession();
+
+    throw new Error(
+        "Session invalid. Please sign in again."
+    );
+
+}
 
     if (response.status === 403) {
         throw new Error("Access denied.");
@@ -266,6 +373,11 @@ function updateOwnerHeader() {
    ===================================================== */
 
 function clearWorkspace() {
+    if (typeof window.closeTrainerWorkspace === "function") {
+
+    window.closeTrainerWorkspace();
+
+}
     invalidateSession();
 
 workspace.hidden = true;
@@ -320,32 +432,27 @@ workspace.inert = true;
    ===================================================== */
 
 
-async function openOwnerWorkspace(user) {
+async function openOwnerWorkspace(user, startup) {
 
     const uid = user.uid;
     const generation = sessionGeneration;
 
     if (!user.emailVerified) {
-        throw new Error("Verify your email address first.");
+
+        throw new Error(
+            "Verify your email address first."
+        );
+
     }
 
     assertSession(uid, generation);
 
-    const freshToken = await user.getIdToken(true);
-
-    assertSession(uid, generation);
-
-    const profile = await profileAPI();
-
-    assertSession(uid, generation);
-
-    const cloud = await api("GET");
+    const { profile, cloud } =
+        startup || await secureRequest("/api/bootstrap");
 
     assertSession(uid, generation);
 
     ownerAccountEmail = user.email;
-
-    token = freshToken;
 
     ownerProfile = profile;
 
@@ -367,7 +474,8 @@ async function openOwnerWorkspace(user) {
 
     workspace.inert = false;
     workspace.hidden = false;
-    playGymIntro(user.uid);
+
+
     gate.hidden = true;
 
     authMessage("");
@@ -486,7 +594,7 @@ function setFormLoading(form, loading) {
 
 async function initializeNewAccount(user, name, gymName, details = {}) {
 
-    const idToken = await user.getIdToken(true);
+   const idToken = await user.getIdToken();
 
     const response = await fetch(
         "/api/account/initialize",
@@ -618,7 +726,7 @@ await initializeNewAccount(
 );
 
         await user.sendEmailVerification();
-        playGymIntro(user.uid, true);
+        
 
         await firebaseAuth.signOut();
 
@@ -665,40 +773,343 @@ await initializeNewAccount(
    LOAD OR RECOVER PERMANENT OWNER PROFILE
    ===================================================== */
 
-async function initializeOwnerProfile(user) {
+/* ==========================================
+   LG.2 — GOOGLE AUTHENTICATION
+========================================== */
 
-    await user.getIdToken(true);
+function isGoogleAccount(user) {
 
-    const profile = await profileAPI();
+    return user.providerData.some(
+        provider => provider.providerId === "google.com"
+    );
 
-    const key = "gym-registration-" + user.uid;
+}
 
+function openGoogleSetup(user) {
 
-    // Existing account — preserve saved profile.
+    const form =
+        document.getElementById("googleSetup");
 
-    if (profile.name) {
+    form.reset();
 
-        localStorage.removeItem(key);
+    const fullName = String(
+        user.displayName || ""
+    ).trim();
+
+    const parts = fullName.split(/\s+/);
+
+    form.firstName.value =
+        (parts.shift() || "").slice(0, 40);
+
+    form.lastName.value =
+        parts.join(" ").slice(0, 39);
+
+    document.getElementById("googleAccountName")
+        .textContent = fullName || "Google Account";
+
+    document.getElementById("googleAccountEmail")
+        .textContent = user.email || "";
+
+    document.getElementById("googleAvatar")
+        .textContent =
+            (fullName.charAt(0) || "G").toUpperCase();
+
+    form.dataset.uid = user.uid;
+
+    showAuthView("googleSetup");
+
+}
+
+async function continueGoogleAccount(user) {
+
+    if (!user.emailVerified) {
+
+        throw new Error(
+            "Please use a verified Google account."
+        );
+
+    }
+
+    const startup = await secureRequest(
+        "/api/bootstrap"
+    );
+
+    if (startup.profile.name) {
+
+        await openOwnerWorkspace(user, startup);
 
         return;
 
     }
 
+    openGoogleSetup(user);
 
-    // Recover registration details from older accounts.
+}
+
+async function signInWithGoogle() {
+
+    if (!firebaseAuth || authWorking) return;
+
+    authMessage("");
+
+    authWorking = true;
+
+    const buttons =
+        document.querySelectorAll("#gate button");
+
+    buttons.forEach(button => {
+        button.disabled = true;
+    });
+
+    try {
+
+        const provider =
+            new firebase.auth.GoogleAuthProvider();
+
+        provider.setCustomParameters({
+
+            prompt: "select_account"
+
+        });
+
+        const result =
+            await firebaseAuth.signInWithPopup(provider);
+
+        await result.user.reload();
+
+        await continueGoogleAccount(result.user);
+
+    } catch (error) {
+
+        if (firebaseAuth.currentUser && !activeUID) {
+
+            clearWorkspace();
+
+            await firebaseAuth.signOut()
+                .catch(() => {});
+
+        }
+
+        showAuthView("login");
+
+        if (
+            error.code ===
+            "auth/account-exists-with-different-credential"
+        ) {
+
+            authMessage(
+                "An account already exists. " +
+                "Please sign in using your original method."
+            );
+
+        } else if (
+            error.code === "auth/popup-closed-by-user"
+        ) {
+
+            authMessage("Google sign-in cancelled.");
+
+        } else {
+
+            authMessage(friendlyAuthError(error));
+
+        }
+
+    } finally {
+
+        authWorking = false;
+
+        buttons.forEach(button => {
+            button.disabled = false;
+        });
+
+    }
+
+}
+
+document.getElementById("googleLogin").onclick =
+    signInWithGoogle;
+
+document.getElementById("googleRegister").onclick =
+    signInWithGoogle;
+
+
+/* GOOGLE PROFILE FORM */
+
+document.getElementById("googleSetup").onsubmit =
+async function (event) {
+
+    event.preventDefault();
+
+    if (authWorking) return;
+
+    const form = event.currentTarget;
+
+    const user = firebaseAuth?.currentUser;
+
+    if (
+        !user ||
+        !user.emailVerified ||
+        !isGoogleAccount(user) ||
+        user.uid !== form.dataset.uid
+    ) {
+
+        return authMessage(
+            "Please sign in with Google again."
+        );
+
+    }
+
+    const generation = sessionGeneration;
+
+    const firstName = form.firstName.value.trim();
+    const lastName = form.lastName.value.trim();
+
+    const name = `${firstName} ${lastName}`.trim();
+
+    const gymName = form.gymName.value.trim();
+    const contact = form.contact.value.trim();
+    const state = form.state.value.trim();
+    const city = form.city.value.trim();
+
+    if (
+        !firstName ||
+        !lastName ||
+        !gymName ||
+        !state ||
+        !city
+    ) {
+
+        return authMessage(
+            "Please complete all profile details."
+        );
+
+    }
+
+    if (!/^[6-9][0-9]{9}$/.test(contact)) {
+
+        return authMessage(
+            "Enter a valid 10-digit mobile number."
+        );
+
+    }
+
+    setFormLoading(form, true);
+
+    authMessage("");
+
+    try {
+
+        assertSession(user.uid, generation);
+
+        // Confirm the session is still authorized.
+
+        const existing = await profileAPI();
+
+        assertSession(user.uid, generation);
+
+        if (!existing.name) {
+
+            await initializeNewAccount(
+
+                user,
+
+                name,
+
+                gymName,
+
+                {
+                    firstName,
+                    lastName,
+                    contact,
+                    state,
+                    city
+                }
+
+            );
+
+        }
+
+        assertSession(user.uid, generation);
+
+        await openOwnerWorkspace(user);
+
+        form.reset();
+
+    } catch (error) {
+
+        authMessage(friendlyAuthError(error));
+
+    } finally {
+
+        setFormLoading(form, false);
+
+    }
+
+};
+
+
+/* CANCEL GOOGLE SETUP */
+
+document.getElementById("googleSetupCancel").onclick =
+async function () {
+
+    if (authWorking) return;
+
+    authWorking = true;
+
+    try {
+
+        clearWorkspace();
+
+        await firebaseAuth.signOut();
+
+        document.getElementById("googleSetup").reset();
+
+        showAuthView("login");
+
+    } catch (error) {
+
+        authMessage(friendlyAuthError(error));
+
+    } finally {
+
+        authWorking = false;
+
+    }
+
+};
+
+async function initializeOwnerProfile(user) {
+
+    const startup = await secureRequest(
+        "/api/bootstrap"
+    );
+
+    const profile = startup.profile;
+
+    const key = "gym-registration-" + user.uid;
+
+    // Existing owner account
+
+    if (profile.name) {
+
+        localStorage.removeItem(key);
+
+        return startup;
+
+    }
+
+    // Recover older account details
 
     let registration = {};
 
     try {
 
         registration = JSON.parse(
-
             localStorage.getItem(key) || "{}"
-
         );
 
     } catch {}
-
 
     const name = String(
 
@@ -708,43 +1119,40 @@ async function initializeOwnerProfile(user) {
 
     ).trim().slice(0, 80);
 
-
     const gymName = String(
 
         registration.gymName || ""
 
     ).trim().slice(0, 100);
 
-
-    // Initialize missing cloud records.
-
     await initializeNewAccount(
 
         user,
-
         name,
-
         gymName
 
     );
 
+    const recovered = await secureRequest(
+        "/api/bootstrap"
+    );
 
-    // Recover an existing but incomplete profile.
-
-    const savedProfile = await profileAPI();
+    const savedProfile = recovered.profile;
 
     if (!savedProfile.name) {
 
-    throw new Error(
-        "Your owner profile is incomplete. " +
-        "Please contact support."
-    );
+        throw new Error(
 
-}
+            "Your owner profile is incomplete. " +
+            "Please contact support."
 
-    // Remove obsolete temporary registration data.
+        );
+
+    }
 
     localStorage.removeItem(key);
+
+    return recovered;
 
 }
 
@@ -815,15 +1223,9 @@ async function (event) {
 
         }
 
-        await initializeOwnerProfile(user);
+       const startup = await initializeOwnerProfile(user);
 
-try {
-    sessionStorage.removeItem(
-        "gymos_intro_seen_" + user.uid
-    );
-} catch {}
-
-await openOwnerWorkspace(user);
+await openOwnerWorkspace(user, startup);
 
 form.reset();
     } catch (error) {
@@ -903,9 +1305,13 @@ async function (event) {
 
 async function signOutOwner() {
 
+    if (deviceLogoutWorking) return;
+
     if (busy) {
 
-        return alert("Please wait until saving is complete.");
+        return alert(
+            "Please wait until saving is complete."
+        );
 
     }
 
@@ -915,22 +1321,77 @@ async function signOutOwner() {
 
     }
 
+    deviceLogoutWorking = true;
+
+    let cloudClosed = false;
+
     try {
 
-        await firebaseAuth.signOut();
+        if (navigator.onLine && activeUID) {
+
+            try {
+
+                const result = await secureRequest(
+
+                    "/api/devices/logout",
+
+                    "POST"
+
+                );
+
+                cloudClosed =
+                    result.success === true;
+
+            } catch (error) {
+
+                console.warn(
+                    "Cloud logout unavailable:",
+                    error.message
+                );
+
+            }
+
+        }
+
+        if (!cloudClosed) {
+
+            const proceed = confirm(
+
+                "Cloud session could not be closed. " +
+
+                "Sign out locally anyway?\n\n" +
+
+                "You may need to remove this device " +
+
+                "from Active Devices later."
+
+            );
+
+            if (!proceed) return;
+
+        }
 
         clearWorkspace();
+
+        await firebaseAuth.signOut();
 
         location.reload();
 
     } catch (error) {
 
-        alert(friendlyAuthError(error));
+        clearWorkspace();
+
+        authMessage(
+            "Unable to complete sign out. Please try again."
+        );
+
+    } finally {
+
+        deviceLogoutWorking = false;
 
     }
 
 }
-
 
 /* =====================================================
    FIREBASE INITIALIZATION & AUTO LOGIN
@@ -954,11 +1415,13 @@ async function startFirebaseAuth() {
 
         const config = await response.json();
 
-        firebase.initializeApp({
+       firebase.initializeApp({
 
-            apiKey: config.apiKey
+    apiKey: config.apiKey,
 
-        });
+    authDomain: config.authDomain
+
+});
 
         firebaseAuth = firebase.auth();
 
@@ -984,13 +1447,13 @@ async function startFirebaseAuth() {
 
 }
 
-            if (!user) {
+           if (!user) {
 
-                clearWorkspace();
+    clearWorkspace();
 
-                return;
+    return;
 
-            }
+}
 
             if (activeUID === user.uid) return;
 
@@ -1010,10 +1473,17 @@ async function startFirebaseAuth() {
 
                 }
 
-                await initializeOwnerProfile(user);
+              if (isGoogleAccount(user)) {
 
-                await openOwnerWorkspace(user);
+    await continueGoogleAccount(user);
 
+} else {
+
+    const startup = await initializeOwnerProfile(user);
+
+    await openOwnerWorkspace(user, startup);
+
+}
             } catch (error) {
 
                 clearWorkspace();
@@ -1343,7 +1813,7 @@ function playGymIntro(uid, force = false) {
 
         gymIntroPlaying = false;
 
-    }, reducedMotion ? 200 : 2400);
+    }, reducedMotion ? 100 : 400);
 
 }
 /* =====================================
@@ -1402,3 +1872,114 @@ function playGymIntro(uid, force = false) {
     });
 
 })();
+/* ==========================================
+   AD.1 — DEVICE ACTIVITY HEARTBEAT
+========================================== */
+
+let deviceHeartbeatWorking = false;
+
+async function updateDeviceHeartbeat() {
+
+    if (
+
+       deviceHeartbeatWorking ||
+
+deviceLogoutWorking ||
+
+        !activeUID ||
+
+        !firebaseAuth?.currentUser?.emailVerified ||
+
+        firebaseAuth.currentUser.uid !== activeUID ||
+
+        workspace.hidden ||
+
+        document.hidden ||
+
+        authWorking ||
+
+        !navigator.onLine
+
+    ) {
+
+        return;
+
+    }
+
+    deviceHeartbeatWorking = true;
+
+    try {
+
+        await secureRequest(
+            "/api/devices/heartbeat"
+        );
+
+    } catch (error) {
+
+        console.warn(
+            "Device heartbeat:",
+            error.message
+        );
+
+    } finally {
+
+        deviceHeartbeatWorking = false;
+
+    }
+
+}
+
+setInterval(
+
+    updateDeviceHeartbeat,
+
+    60000
+
+);
+
+document.addEventListener(
+
+    "visibilitychange",
+
+    () => {
+
+        if (!document.hidden) {
+
+            updateDeviceHeartbeat();
+
+        }
+
+    }
+
+);
+/* AD.4 — DEVICE RECONNECT VERIFICATION */
+
+window.addEventListener("online", () => {
+
+    updateDeviceHeartbeat();
+
+});
+
+window.addEventListener("focus", () => {
+
+    updateDeviceHeartbeat();
+
+});
+
+/* PREMIUM AUTH — TAB NAVIGATION */
+
+document.getElementById("loginTab").onclick = () => {
+    if (!authWorking) showAuthView("login");
+};
+
+document.getElementById("registerTab").onclick = () => {
+    if (!authWorking) showAuthView("register");
+};
+
+document.getElementById("forgotPassword").onclick = () => {
+    if (!authWorking) showAuthView("reset");
+};
+
+document.getElementById("backToLogin").onclick = () => {
+    if (!authWorking) showAuthView("login");
+};
