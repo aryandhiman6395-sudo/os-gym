@@ -216,381 +216,583 @@
         `;
     }
 
-    function renderMobileReports() {
+  /* SMART GYM ANALYTICS — DESIGN D */
 
-        const selected = reportMonth || month();
-        const previous = monthKey(-1, selected);
+let smartMetric = "revenue";
+let smartChart = "bar";
+let smartPeriod = 6;
 
-        const paid = db.payments.filter(paymentPaid);
+function renderMobileReports() {
 
-        const revenueFor = key => sum(
-            paid.filter(p => p.date?.startsWith(key))
+    const selected = reportMonth || month();
+
+    const paid = db.payments.filter(paymentPaid);
+
+    const revenueFor = key => paid
+        .filter(p => String(p.date || "").startsWith(key))
+        .reduce((s, p) => s + Number(p.amount || 0), 0);
+
+    const revenue = revenueFor(selected);
+
+    const pending = db.members.reduce((total, m) => {
+
+        const p = currentPayment(m);
+
+        return total + (
+            p && !paymentPaid(p)
+                ? Number(p.dueAmount || 0)
+                : 0
         );
 
-        const revenue = revenueFor(selected);
-        const selectedPayments = paid.filter(p =>
-    p.date?.startsWith(selected)
-);
+    }, 0);
 
-const cashReceived = sum(
-    selectedPayments.filter(p =>
-        String(p.method || "").trim().toLowerCase() === "cash"
-    )
-);
+    const total = db.members.length;
 
-const upiReceived = sum(
-    selectedPayments.filter(p =>
-        String(p.method || "").trim().toLowerCase() === "upi"
-    )
-);
-        // Earliest available membership cycle.
-        const firstJoin = m => [
-            m.start,
-            ...db.payments
-                .filter(p => p.memberId === m.id)
-                .map(p => p.cycleStart)
-        ].filter(Boolean).sort()[0] || "";
+    const active = db.members.filter(
+        m => status(m) === "Active"
+    ).length;
 
-        const joinedFor = key => db.members.filter(
-            m => firstJoin(m).startsWith(key)
-        ).length;
+    const expired = db.members.filter(
+        m => status(m) === "Expired"
+    ).length;
 
-        const newMembers = joinedFor(selected);
+    const expiring = db.members.filter(
+        m => status(m) === "Expiring"
+    ).length;
 
-        const expiring = db.members.filter(
-            m => status(m) === "Expiring"
-        ).length;
+    const frozen = db.members.filter(
+        m => status(m) === "Frozen"
+    ).length;
 
-        const revenueGrowth = growth(
-            revenue,
-            revenueFor(previous)
+    const firstJoin = m => [
+        m.start,
+        ...db.payments
+            .filter(p => p.memberId === m.id)
+            .map(p => p.cycleStart)
+    ].filter(Boolean).sort()[0] || "";
+
+    const membersFor = key => db.members.filter(m => {
+
+        const joined = firstJoin(m);
+
+        return joined && joined.slice(0, 7) <= key;
+
+    }).length;
+
+    const months = Array.from(
+        { length: smartPeriod },
+        (_, i) => {
+
+            const key = monthKey(
+                i - smartPeriod + 1,
+                selected
+            );
+
+            return {
+                key,
+                label: monthLabel(key).split(" ")[0],
+                value: smartMetric === "revenue"
+                    ? revenueFor(key)
+                    : membersFor(key)
+            };
+        }
+    );
+
+    const highest = Math.max(
+        1,
+        ...months.map(m => m.value)
+    );
+
+    const step = smartMetric === "members"
+        ? Math.max(1, Math.ceil(highest / 4))
+        : Math.max(
+            1,
+            Math.ceil(highest / 4000) * 1000
         );
 
-        const memberGrowth = growth(
-            newMembers,
-            joinedFor(previous)
-        );
+    const maximum = step * 4;
 
-        const months = Array.from(
-            { length: chartPeriod },
-            (_, i) => {
+    const slot = 265 / months.length;
 
-                const key = monthKey(
-                    i - chartPeriod + 1,
-                    selected
-                );
+    const barWidth = Math.min(30, slot * 0.65);
 
-                return {
-                    label: monthLabel(key).split(" ")[0],
-                    value: revenueFor(key)
-                };
-            }
-        );
+    const points = months.map((m, i) => ({
+        x: 43 + i * slot + slot / 2,
+        y: 145 - (m.value / maximum) * 120,
+        value: m.value
+    }));
 
-        const highest = Math.max(
-            1, ...months.map(m => m.value)
-        );
+    const axis = Array.from({ length: 5 }, (_, i) => {
 
-        const step = Math.pow(
-            10, Math.floor(Math.log10(highest))
-        );
+        const value = maximum - step * i;
 
-        const maximum = Math.ceil(highest / step) * step;
+        const label = value >= 1000
+            ? Number((value / 1000).toFixed(1)) + "k"
+            : value;
 
-        const axis = Array.from({ length: 5 }, (_, i) => {
+        const y = 25 + i * 30;
 
-            const value = maximum * (4 - i) / 4;
+        return `
+            <line class="sa-grid-line"
+                x1="42" x2="310"
+                y1="${y}" y2="${y}"/>
 
-            return value >= 1000
-                ? Number((value / 1000).toFixed(1)) + "K"
-                : Number(value.toFixed(1));
-        });
+            <text class="sa-axis"
+                x="0" y="${y + 4}">
+                ${label}
+            </text>
+        `;
+    }).join("");
 
-        /* Actual recent activity */
+    const bars = points.map((p, i) => `
 
-        const activities = [
+        <rect
+            class="sa-bar ${
+                i === points.length - 1
+                    ? "selected" : ""
+            }"
+            x="${p.x - barWidth / 2}"
+            y="${p.y}"
+            width="${barWidth}"
+            height="${145 - p.y}"
+            rx="5"
+            style="--delay:${i * 45}ms">
 
-            ...db.members.map(m => ({
-                title: "New Member Added",
-                symbol: "addUser",
-                description: m.name,
-                date: firstJoin(m),
-                tag: "+ Member"
-            })),
+            <title>
+                ${monthLabel(months[i].key)}:
+                ${smartMetric === "revenue"
+                    ? money(p.value)
+                    : p.value + " Members"}
+            </title>
 
-            ...paid.map(p => ({
-                title: "Payment Received",
-                symbol: "rupee",
-                description:
-                    money(p.amount) + " • " +
-                    (paymentMember(p)?.name || "Member"),
-                date: p.paidAt || p.date,
-                tag: "+ " + money(p.amount)
-            }))
+        </rect>
 
-        ].filter(a => a.date)
-         .sort((a, b) =>
-             String(b.date).localeCompare(String(a.date))
-         );
+    `).join("");
 
-        const visibleActivities = showAllActivity
-            ? activities
-            : activities.slice(0, 3);
+    const line = `
 
-        const expenses = sum(
-            db.expenses.filter(e =>
-                e.date?.startsWith(selected)
-            )
-        );
+        <polyline
+            class="sa-chart-line"
+            points="${points.map(
+                p => `${p.x},${p.y}`
+            ).join(" ")}"/>
 
-        const pending = db.payments
-            .filter(p => !paymentPaid(p))
-            .reduce((total, p) =>
-                total + Number(p.dueAmount || 0), 0);
+        ${points.map(p => `
+            <circle
+                class="sa-chart-point"
+                cx="${p.x}"
+                cy="${p.y}"
+                r="3.5"/>
+        `).join("")}
 
-        document.getElementById("app").innerHTML = `
+    `;
 
-            <div class="gym-mobile-only gm-reports">
+    const labels = months.map((m, i) => {
 
-                <h1 class="gm-title">Reports</h1>
+        if (
+            smartPeriod === 12 &&
+            i % 2 === 0
+        ) return "";
 
-                <p class="gm-subtitle">
-                    Detailed insights of your gym.
-                </p>
+        return `
+            <text
+                class="sa-axis"
+                x="${points[i].x}"
+                y="165"
+                text-anchor="middle">
+                ${m.label}
+            </text>
+        `;
 
-                <div class="gm-month">
+    }).join("");
 
-                    ${icon("calendar")}
+    const membershipRows = [
+        ["Active Members", active, "active"],
+        ["Expiring Soon", expiring, "expiring"],
+        ["Expired Members", expired, "expired"],
+        ["Frozen Members", frozen, "frozen"]
+    ];
 
-                    <span>
-                        ${selected === month()
-                            ? "This Month (" + monthLabel(selected) + ")"
-                            : monthLabel(selected)}
-                    </span>
+    document.getElementById("app").innerHTML = `
 
-                    ${icon("chevron")}
+        <div class="gym-mobile-only sa-dashboard">
 
-                    <input type="month"
-                        id="gmReportMonth"
-                        aria-label="Select report month"
-                        value="${esc(selected)}">
+          <div class="sa-heading">
 
-                </div>
+    <label class="sa-calendar">
 
-               <div class="gm-stats">
+        ${icon("calendar")}
 
-    ${statCard(
-        "coins", "Total Revenue",
-        money(revenue),
-        revenueGrowth.text,
-        revenueGrowth.cls
-    )}
+        <span>${monthLabel(selected)}</span>
 
-    ${statCard(
-        "wallet", "Cash Received",
-        money(cashReceived),
-        "Cash payments",
-        "gm-positive"
-    )}
+        <svg viewBox="0 0 24 24"
+            width="18"
+            height="18"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round">
 
-    ${statCard(
-        "rupee", "UPI Received",
-        money(upiReceived),
-        "UPI payments",
-        "gm-positive"
-    )}
+            <path d="m6 9 6 6 6-6"/>
 
-    ${statCard(
-        "clock", "Fees Pending",
-        money(pending),
-        "Total unpaid fees",
-        pending > 0 ? "gm-negative" : ""
-    )}
+        </svg>
+
+        <input type="month"
+            id="saReportMonth"
+            aria-label="Select report month"
+            value="${esc(selected)}">
+
+    </label>
 
 </div>
 
-                <div class="gm-chart-card">
+            <!-- REVENUE AND PENDING -->
 
-                    <div class="gm-section-head">
+            <section class="sa-card sa-finance">
 
-                        <h2>Revenue Trend</h2>
+                <div class="sa-row">
+                    <span>Revenue · ${monthLabel(selected)}</span>
+                    ${icon("wallet")}
+                </div>
 
-                        <select class="gm-period"
-                            id="gmChartPeriod"
-                            aria-label="Revenue chart period">
+                <strong class="sa-revenue"
+                    data-sa-count="${revenue}"
+                    data-currency="true">
+                    ${money(revenue)}
+                </strong>
 
-                            <option value="6"
-                                ${chartPeriod === 6 ? "selected" : ""}>
-                                Last 6 Months
-                            </option>
+                <div class="sa-divider"></div>
 
-                            <option value="3"
-                                ${chartPeriod === 3 ? "selected" : ""}>
-                                Last 3 Months
-                            </option>
+                <div class="sa-row">
 
-                        </select>
+                    <div>
+                        <small>Pending Fees</small>
 
+                        <strong class="sa-amount"
+                            data-sa-count="${pending}"
+                            data-currency="true">
+                            ${money(pending)}
+                        </strong>
+
+                        <small>Current outstanding fees</small>
                     </div>
 
-                    <div class="gm-chart">
-
-                        <div class="gm-axis">
-                            ${axis.map(a =>
-                                `<span>${a}</span>`
-                            ).join("")}
-                        </div>
-
-                        <div class="gm-plot">
-
-                            ${months.map((m, i) => `
-                                <div class="gm-column">
-
-                                    <div class="gm-bar-area">
-
-                                        <div class="gm-bar"
-                                            title="${esc(money(m.value))}"
-                                            style="height:${
-                                                m.value / maximum * 100
-                                            }%">
-
-                                            ${i === months.length - 1
-                                                ? `<span class="gm-chart-value">
-                                                    ${money(m.value)}
-                                                   </span>`
-                                                : ""}
-
-                                        </div>
-
-                                    </div>
-
-                                    <small>${m.label}</small>
-
-                                </div>
-                            `).join("")}
-
-                        </div>
-
-                    </div>
+                    ${icon("clock")}
 
                 </div>
 
-                <section class="gm-activity">
+            </section>
 
-                    <div class="gm-section-head">
+            <!-- MEMBER CARDS -->
 
-                        <h2>Recent Activity</h2>
+            <div class="sa-member-grid">
 
-                        <button class="gm-link"
-                            id="gmViewActivity">
-                            ${showAllActivity
-                                ? "Show Less"
-                                : "View All →"}
-                        </button>
+                <section class="sa-card">
 
+                    <div class="sa-icon">
+                        ${icon("users")}
                     </div>
 
-                    ${visibleActivities.length
-                        ? visibleActivities.map(a => `
-                            <div class="gm-activity-row">
+                    <strong class="sa-number"
+                        data-sa-count="${total}">
+                        ${total}
+                    </strong>
 
-                                <div class="gm-icon-box">
-                                    ${icon(a.symbol)}
-                                </div>
-
-                                <div class="gm-activity-info">
-
-                                    <strong>${a.title}</strong>
-
-                                    <small>
-                                        ${esc(a.description)}
-                                        • ${esc(String(a.date).slice(0, 10))}
-                                    </small>
-
-                                </div>
-
-                                <span class="gm-tag">
-                                    ${esc(a.tag)}
-                                </span>
-
-                            </div>
-                        `).join("")
-                        : '<div class="gm-empty">No recent activity.</div>'
-                    }
+                    <small>Total Members</small>
 
                 </section>
 
-                <section class="gm-activity">
+                <section class="sa-card">
 
-                    <div class="gm-section-head">
-                        <h2>Financial Summary</h2>
+                    <div class="sa-icon">
+                        ${icon("clock")}
                     </div>
 
-                    <div class="gm-stats">
+                    <strong class="sa-number"
+                        data-sa-count="${expired}">
+                        ${expired}
+                    </strong>
 
-                        ${statCard(
-                            "wallet", "Expenses",
-                            money(expenses), "Selected month"
-                        )}
-
-                        ${statCard(
-                            "coins", "Net Cash Flow",
-                            money(revenue - expenses),
-                            "Revenue minus expenses"
-                        )}
-
-                        ${statCard(
-                            "clock", "Pending Fees",
-                            money(pending), "Outstanding"
-                        )}
-
-                        ${statCard(
-                            "wallet", "Cash Received",
-                            money(sum(paid.filter(p =>
-                                p.date?.startsWith(selected) &&
-                                p.method === "Cash"
-                            ))), "Selected month"
-                        )}
-
-                        ${statCard(
-                            "wallet", "UPI Received",
-                            money(sum(paid.filter(p =>
-                                p.date?.startsWith(selected) &&
-                                p.method === "UPI"
-                            ))), "Selected month"
-                        )}
-
-                    </div>
+                    <small>Expired Members</small>
 
                 </section>
 
             </div>
-        `;
 
-        document.getElementById("gmReportMonth")
-            .onchange = event => {
+            <!-- PERFORMANCE GRAPH -->
 
-                reportMonth = event.target.value || month();
+            <section class="sa-card sa-performance">
+
+                <div class="sa-row">
+
+                    <h2>Performance</h2>
+
+                    <div class="sa-chart-switch">
+
+                        <button type="button"
+                            data-sa-chart="bar"
+                            aria-label="Bar graph"
+                            class="${smartChart === "bar"
+                                ? "active" : ""}">
+
+                            <svg viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="2"
+                                stroke-linecap="round">
+
+                                <path d="M5 20V12M12 20V4M19 20V8"/>
+
+                            </svg>
+
+                        </button>
+
+                        <button type="button"
+                            data-sa-chart="line"
+                            aria-label="Line graph"
+                            class="${smartChart === "line"
+                                ? "active" : ""}">
+
+                            <svg viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="2"
+                                stroke-linecap="round"
+                                stroke-linejoin="round">
+
+                                <path d="m3 17 6-6 4 3 8-10"/>
+
+                            </svg>
+
+                        </button>
+
+                    </div>
+
+                </div>
+
+                <div class="sa-tabs">
+
+                    <button type="button"
+                        data-sa-metric="revenue"
+                        class="${smartMetric === "revenue"
+                            ? "active" : ""}">
+                        Revenue
+                    </button>
+
+                    <button type="button"
+                        data-sa-metric="members"
+                        class="${smartMetric === "members"
+                            ? "active" : ""}">
+                        Members
+                    </button>
+
+                </div>
+
+                <div class="sa-graph-caption">
+
+                    ${smartMetric === "revenue"
+                        ? "Monthly revenue"
+                        : "Currently registered members by joining date"}
+
+                </div>
+
+                <div class="sa-graph">
+
+                    <svg viewBox="0 0 320 180"
+                        role="img"
+                        aria-label="Gym performance graph">
+
+                        ${axis}
+
+                        ${smartChart === "bar"
+                            ? bars : line}
+
+                        ${labels}
+
+                    </svg>
+
+                </div>
+
+                <div class="sa-tabs sa-period">
+
+                    ${[3, 6, 12].map(p => `
+
+                        <button type="button"
+                            data-sa-period="${p}"
+                            class="${smartPeriod === p
+                                ? "active" : ""}">
+
+                            ${p === 12
+                                ? "1 Year"
+                                : p + " Months"}
+
+                        </button>
+
+                    `).join("")}
+
+                </div>
+
+            </section>
+
+            <!-- MEMBERSHIP OVERVIEW -->
+
+            <section class="sa-card sa-membership">
+
+                <h2>Membership Overview</h2>
+
+                <small>Current membership status</small>
+
+                <div class="sa-membership-bar">
+
+                    ${membershipRows.map(
+                        ([label, count, tone]) => `
+
+                            <span
+                                class="sa-segment ${tone}"
+                                style="width:${
+                                    total
+                                        ? count / total * 100
+                                        : 0
+                                }%">
+                            </span>
+
+                        `
+                    ).join("")}
+
+                </div>
+
+                ${membershipRows.map(
+                    ([label, count, tone]) => `
+
+                        <div class="sa-membership-row">
+
+                            <i class="sa-dot ${tone}"></i>
+
+                            <span>${label}</span>
+
+                            <strong>${count}</strong>
+
+                        </div>
+
+                    `
+                ).join("")}
+
+            </section>
+
+        </div>
+
+    `;
+
+    /* DATE FILTER */
+
+    document.getElementById("saReportMonth")
+        .onchange = e => {
+
+            reportMonth = e.target.value || month();
+
+            renderMobileReports();
+
+        };
+
+    /* GRAPH METRIC SWITCH */
+
+    document.querySelectorAll("[data-sa-metric]")
+        .forEach(button => {
+
+            button.onclick = () => {
+
+                smartMetric = button.dataset.saMetric;
 
                 renderMobileReports();
+
             };
 
-        document.getElementById("gmChartPeriod")
-            .onchange = event => {
+        });
 
-                chartPeriod = Number(event.target.value);
+    /* GRAPH TYPE SWITCH */
+
+    document.querySelectorAll("[data-sa-chart]")
+        .forEach(button => {
+
+            button.onclick = () => {
+
+                smartChart = button.dataset.saChart;
 
                 renderMobileReports();
+
             };
 
-        document.getElementById("gmViewActivity")
-            .onclick = () => {
+        });
 
-                showAllActivity = !showAllActivity;
+    /* PERIOD SWITCH */
+
+    document.querySelectorAll("[data-sa-period]")
+        .forEach(button => {
+
+            button.onclick = () => {
+
+                smartPeriod = Number(
+                    button.dataset.saPeriod
+                );
 
                 renderMobileReports();
+
             };
+
+        });
+
+    /* NUMBER COUNTING ANIMATION */
+
+    if (!window.matchMedia(
+        "(prefers-reduced-motion: reduce)"
+    ).matches) {
+
+        document.querySelectorAll("[data-sa-count]")
+            .forEach(element => {
+
+                const target = Number(
+                    element.dataset.saCount
+                );
+
+                const currency =
+                    element.dataset.currency === "true";
+
+                const start = performance.now();
+
+                function animate(now) {
+
+                    if (!element.isConnected) return;
+
+                    const progress = Math.min(
+                        (now - start) / 650,
+                        1
+                    );
+
+                    const eased =
+                        1 - Math.pow(1 - progress, 3);
+
+                    const value = progress === 1
+                        ? target
+                        : Math.round(target * eased);
+
+                    element.textContent = currency
+                        ? money(value)
+                        : value;
+
+                    if (progress < 1) {
+                        requestAnimationFrame(animate);
+                    }
+
+                }
+
+                requestAnimationFrame(animate);
+
+            });
+
     }
+
+}
 
     /* KEEP ORIGINAL DESKTOP RENDERER */
 
@@ -915,8 +1117,6 @@ const healthOffset = healthCircle *
 </section>
             <section class="gm-quick-access">
 
-                <h2>Quick Access</h2>
-
                 <div class="gm-quick-grid">
 
                     <button type="button"
@@ -1124,33 +1324,8 @@ const inactive = db.members.filter(m =>
 
             <!-- MEMBERS COUNTING -->
 
-           <div class="gm-stats">
+           <!-- MEMBERS COUNTING -->
 
-    ${metric(
-        "users",
-        "Total Members",
-        total,
-        "Registered members",
-        "purple"
-    )}
-
-    ${metric(
-        "check",
-        "Active Members",
-        active,
-        "Valid memberships",
-        "green"
-    )}
-
-    ${metric(
-        "expired",
-        "Inactive Members",
-        inactive,
-        "Days Expired and Unpaid",
-        "red"
-    )}
-
-</div>
 
             <!-- SEARCH -->
 
@@ -1732,7 +1907,25 @@ const visiblePayments = db.payments.filter(p =>
                 "#app .renewal-panel"
             )
         );
+const commandRecords = db.members
+    .map(m => currentPayment(m))
+    .filter(Boolean);
 
+const commandPaid = commandRecords.filter(paymentPaid);
+
+const commandDue = commandRecords.filter(p =>
+    !paymentPaid(p)
+);
+
+const commandTotal = db.members.length;
+
+const commandPercent = commandTotal
+    ? Math.round(commandPaid.length / commandTotal * 100)
+    : 0;
+
+const commandBalance = commandDue.reduce(
+    (total, p) => total + Number(p.dueAmount || 0), 0
+);
         $("#app").innerHTML = `
 
             <div class="gym-mobile-only gm-v2-page">
@@ -1743,26 +1936,147 @@ const visiblePayments = db.payments.filter(p =>
                     Track membership payments and due amounts.
                 </p>
 
-                <div class="gm-stats">
+                <!-- PAYMENT COMMAND CENTER -->
 
-    ${metric(
-        "check", "Paid Members",
-        paidMembers,
-        "Recorded payments",
-        "green"
-    )}
+<section class="pc-performance">
 
-    ${metric(
-        "wallet", "Unpaid Members",
-        dueMembers,
-        `<span class="gm-negative">
-            ${money(totalDue)} pending
-        </span>`,
-        "red"
-    )}
+    <div class="pc-header">
+        <span>Collection Performance</span>
+        <span class="pc-live">● Live</span>
+    </div>
 
-</div>
+    <div class="pc-percentage">
+        <strong>${commandPercent}%</strong>
+        <span>Members Paid</span>
+    </div>
 
+    <div class="pc-bars">
+
+        ${Array.from({ length: 40 }, (_, i) => `
+            <span
+                class="${i < Math.round(commandPercent * .4)
+                    ? "filled" : ""}"
+                style="--bar-delay:${i * 18}ms">
+            </span>
+        `).join("")}
+
+    </div>
+
+    <div class="pc-counts">
+
+        <div>
+            <small>Paid Members</small>
+            <strong>${commandPaid.length}</strong>
+        </div>
+
+        <div>
+            <small>Unpaid Members</small>
+            <strong>${commandDue.length}</strong>
+        </div>
+
+        <div>
+            <small>Total Members</small>
+            <strong>${commandTotal}</strong>
+        </div>
+
+    </div>
+
+</section>
+
+<section class="pc-balance">
+
+    <div class="pc-header">
+        <span>Outstanding Balance</span>
+        <span>↗</span>
+    </div>
+
+    <strong class="pc-amount">
+        ${money(commandBalance)}
+    </strong>
+
+    <small class="pc-pending">
+        ● ${commandDue.length} payments require attention
+    </small>
+
+    <button type="button"
+        class="pc-collect"
+        data-pc-action="Unpaid">
+
+        ${svg("wallet")}
+        Collect Payments
+
+    </button>
+
+</section>
+
+<section class="pc-workspace">
+
+    <h2>Payment Workspace</h2>
+
+    <div class="pc-grid">
+
+        ${[
+            ["Paid", "Paid Records", "check", "green"],
+            ["Unpaid", "Pending Dues", "clock", "orange"],
+            ["Cash", "Cash Records", "wallet", "blue"],
+            ["UPI", "UPI Records", "wallet", "purple"]
+        ].map(([action, label, icon, tone]) => `
+
+            <button type="button"
+                class="pc-card pc-${tone}"
+                data-pc-action="${action}">
+
+                <div class="pc-card-top">
+
+                    <span class="pc-icon">
+                        ${svg(icon)}
+                    </span>
+
+                    <span class="pc-arrow">↗</span>
+
+                </div>
+
+                <strong>${label}</strong>
+
+                <small>View records</small>
+
+            </button>
+
+        `).join("")}
+
+    </div>
+
+</section>
+<section id="pcRecords" hidden>
+
+    <div class="pc-record-header">
+
+       <button type="button"
+    id="pcBack"
+    aria-label="Back to Payments">
+
+    <svg
+        viewBox="0 0 24 24"
+        width="23"
+        height="23"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2.2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true">
+
+        <path d="M15 5l-7 7 7 7"/>
+
+    </svg>
+
+</button>
+        <div>
+            <h2 id="pcRecordsTitle">Payment Records</h2>
+            <small>Manage membership payments</small>
+        </div>
+
+    </div>
                 <div class="gm-tabs gm-payment-tabs">
 
                     ${[
@@ -1806,7 +2120,7 @@ const visiblePayments = db.payments.filter(p =>
 
                 <div id="gmPaymentList"
                     class="gm-record-list"></div>
-
+</section>
                 <div id="gmPaymentExtras"></div>
 
                 <button class="gm-fab"
@@ -1833,13 +2147,26 @@ const visiblePayments = db.payments.filter(p =>
                     `${m?.name || ""} ${m?.phone || ""}`
                         .toLowerCase().includes(search);
 
-                return matchesSearch && (
-                    paymentFilter === "All" ||
-                    (paymentFilter === "Paid" &&
-                        paymentPaid(p)) ||
-                    (paymentFilter === "Unpaid" &&
-                        !paymentPaid(p))
-                );
+                const method = String(p.method || "")
+    .trim().toLowerCase();
+
+return matchesSearch && (
+    paymentFilter === "All" ||
+
+    (paymentFilter === "Paid" &&
+        paymentPaid(p)) ||
+
+    (paymentFilter === "Unpaid" &&
+        !paymentPaid(p)) ||
+
+    (paymentFilter === "Cash" &&
+        paymentPaid(p) &&
+        method === "cash") ||
+
+    (paymentFilter === "UPI" &&
+        paymentPaid(p) &&
+        method === "upi")
+);
 
             }).slice().reverse();
 
@@ -1946,31 +2273,91 @@ const visiblePayments = db.payments.filter(p =>
             .forEach(button => {
 
                 button.onclick = () =>
-                    applyFilter(button.dataset.paymentFilter);
+                    openCommandRecords(button.dataset.paymentFilter);
             });
 
         $("#gmPaymentFilter").onclick = () => {
 
-            const filters = ["All", "Paid", "Unpaid"];
+           const filters = [
+    "All", "Paid", "Unpaid", "Cash", "UPI"
+];
 
-            applyFilter(filters[
-                (filters.indexOf(paymentFilter) + 1) % 3
-            ]);
+            openCommandRecords(filters[
+    (filters.indexOf(paymentFilter) + 1)
+    % filters.length
+]);
         };
 
-        $("#gmAddPayment").onclick = () => {
+        function openCommandRecords(value) {
 
-            applyFilter("Unpaid");
+    const titles = {
+        All: "All Payments",
+        Paid: "Paid Records",
+        Unpaid: "Pending Dues",
+        Cash: "Cash Records",
+        UPI: "UPI Records"
+    };
 
-            $("#gmPaymentSearch").value = "";
+    document.querySelectorAll(
+        ".pc-performance, .pc-balance, .pc-workspace"
+    ).forEach(section => {
+        section.hidden = true;
+    });
 
-            updatePayments();
+    $("#pcRecords").hidden = false;
 
-            $("#gmPaymentList").scrollIntoView({
-                behavior: "smooth",
-                block: "start"
-            });
+    $("#pcRecordsTitle").textContent =
+        titles[value] || "Payment Records";
+
+    $("#gmPaymentSearch").value = "";
+
+    applyFilter(value);
+
+    window.scrollTo({
+        top: 0,
+        behavior: "smooth"
+    });
+}
+
+document.querySelectorAll("[data-pc-action]")
+    .forEach(button => {
+
+        button.onclick = () => {
+
+            openCommandRecords(
+                button.dataset.pcAction
+            );
+
         };
+
+    });
+
+$("#pcBack").onclick = () => {
+
+    $("#pcRecords").hidden = true;
+
+    document.querySelectorAll(
+        ".pc-performance, .pc-balance, .pc-workspace"
+    ).forEach(section => {
+        section.hidden = false;
+    });
+
+    $("#gmPaymentSearch").value = "";
+
+    applyFilter("All");
+
+    window.scrollTo({
+        top: 0,
+        behavior: "smooth"
+    });
+
+};
+
+$("#gmAddPayment").onclick = () => {
+
+    openCommandRecords("Unpaid");
+
+};
 
         originalExtras.forEach(element => {
 
@@ -2308,7 +2695,7 @@ const visiblePayments = db.payments.filter(p =>
 
             runPaymentAction(event, () => {
 
-                confirmCashPayment(p.id);
+               openCashReceipt(p.id);
 
             });
 
@@ -2449,7 +2836,7 @@ const visiblePayments = db.payments.filter(p =>
     }
 
     function mobileNotifications() {
-
+notificationFilter = "All";
         const expiring = db.members.filter(m =>
             status(m) === "Expiring"
         );
@@ -2499,7 +2886,7 @@ const visiblePayments = db.payments.filter(p =>
 
                 <div class="gm-section-head gm-alert-heading">
 
-                    <h2>Membership Alerts</h2>
+                   <h2>Notifications</h2>
 
                     <span class="gm-live-label">
                         <i></i> Live
@@ -2514,10 +2901,7 @@ const visiblePayments = db.payments.filter(p =>
 
         function updateAlerts() {
 
-            const records = allAlerts.filter(m =>
-                notificationFilter === "All" ||
-                status(m) === notificationFilter
-            );
+          const records = allAlerts;
 
             $("#gmAlertList").innerHTML = records.length
                 ? records.map(m => {
@@ -3801,7 +4185,15 @@ window.matchMedia("(max-width: 767px)")
     let dragging = false;
     let moving = false;
     let offset = 0;
+    function paymentRecordsOpen() {
 
+    const records = document.getElementById("pcRecords");
+
+    return page === "Payments" &&
+        records &&
+        !records.hidden;
+
+}
     function allowed(target) {
 
         if (!mobile.matches || moving) return false;
@@ -3900,10 +4292,12 @@ window.matchMedia("(max-width: 767px)")
 
         const index = swipePages.indexOf(page);
 
-        const edge =
-            (index === 0 && dx > 0) ||
-            (index === swipePages.length - 1 && dx < 0);
-
+        const edge = paymentRecordsOpen()
+    ? dx < 0
+    : (
+        (index === 0 && dx > 0) ||
+        (index === swipePages.length - 1 && dx < 0)
+    );
         offset = edge ? dx * .18 : dx;
 
         if (!reduced.matches) {
@@ -3932,12 +4326,19 @@ window.matchMedia("(max-width: 767px)")
         const dx = e.changedTouches[0].clientX - startX;
         const index = swipePages.indexOf(page);
 
-        const next = dx < 0 ? index + 1 : index - 1;
+       const next = dx < 0 ? index + 1 : index - 1;
 
-        const valid =
-            Math.abs(dx) > Math.min(85, innerWidth * .22) &&
-            next >= 0 &&
-            next < swipePages.length;
+const recordsOpen = paymentRecordsOpen();
+
+const backToPayments = recordsOpen && dx > 0;
+
+const valid =
+    Math.abs(dx) > Math.min(85, innerWidth * .22) &&
+    (
+        recordsOpen
+            ? backToPayments
+            : next >= 0 && next < swipePages.length
+    );
         if (e.cancelable) {
     e.preventDefault();
 }
@@ -3982,7 +4383,15 @@ moving = true;
 
             reset();
 
-         go(swipePages[next]);
+         if (backToPayments) {
+
+    document.getElementById("pcBack")?.click();
+
+} else {
+
+    go(swipePages[next]);
+
+}
 
             if (!reduced.matches) {
 
@@ -4668,6 +5077,604 @@ moving = true;
         dialog.scrollTop = 0;
 
         return result;
+
+    };
+
+})();
+/* ==========================================
+   GYM OS — DIGITAL CASH RECEIPT
+========================================== */
+
+function openCashReceipt(paymentId) {
+
+    const p = db.payments.find(
+        x => x.id === paymentId
+    );
+
+    if (!p || paymentPaid(p)) return;
+
+    const m = member(p.memberId);
+
+    if (!m) return;
+
+    const amount = Number(p.dueAmount);
+
+    if (!Number.isFinite(amount) || amount <= 0) {
+        return alert("Invalid payment amount.");
+    }
+
+    const session = captureSettingsSession();
+
+    if (document.getElementById("cashReceipt")) {
+        return;
+    }
+
+    const receipt = document.createElement("dialog");
+
+    receipt.id = "cashReceipt";
+    receipt.className = "cr-dialog";
+
+    receipt.setAttribute(
+        "aria-labelledby",
+        "crTitle"
+    );
+
+    receipt.innerHTML = `
+
+        <div class="cr-header">
+
+            <span>CASH COLLECTION</span>
+
+            <button type="button"
+                class="cr-close"
+                aria-label="Close">
+
+                <svg viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round">
+
+                    <path d="m6 6 12 12M18 6 6 18"/>
+
+                </svg>
+
+            </button>
+
+        </div>
+
+        <div class="cr-amount-card">
+
+            <div class="cr-cash-icon">
+
+                <svg viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.7"
+                    stroke-linecap="round"
+                    stroke-linejoin="round">
+
+                    <rect x="2" y="5"
+                        width="20" height="14" rx="3"/>
+
+                    <circle cx="12" cy="12" r="3"/>
+
+                    <path d="M6 12h.01M18 12h.01"/>
+
+                </svg>
+
+            </div>
+
+            <h2 id="crTitle">
+                Confirm Cash Payment
+            </h2>
+
+            <small>Amount Received</small>
+
+            <strong class="cr-amount">
+                ${money(amount)}
+            </strong>
+
+        </div>
+
+        <div class="cr-perforation"></div>
+
+        <div class="cr-information">
+
+            <div class="cr-row">
+
+                <span>Received from</span>
+
+                <strong>${esc(m.name)}</strong>
+
+            </div>
+
+            <div class="cr-row">
+
+                <span>Payment type</span>
+
+                <strong>Membership Fee</strong>
+
+            </div>
+
+            <div class="cr-row">
+
+                <span>Method</span>
+
+                <strong>Cash</strong>
+
+            </div>
+
+        </div>
+
+        <div class="cr-note">
+
+            Confirm only after receiving the cash.
+
+        </div>
+
+        <button type="button"
+            class="cr-confirm">
+
+            <svg viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round">
+
+                <circle cx="12" cy="12" r="9"/>
+
+                <path d="m8 12 3 3 5-6"/>
+
+            </svg>
+
+            Confirm &amp; Mark Paid
+
+        </button>
+
+        <button type="button"
+            class="cr-cancel">
+
+            Cancel
+
+        </button>
+
+    `;
+
+    document.body.appendChild(receipt);
+
+    let submitting = false;
+
+    function closeReceipt() {
+
+        if (submitting) return;
+
+        receipt.classList.add("cr-closing");
+
+        setTimeout(() => {
+
+            if (receipt.open) {
+                receipt.close();
+            }
+
+            receipt.remove();
+
+        }, 180);
+
+    }
+
+    receipt.querySelector(".cr-close").onclick =
+        closeReceipt;
+
+    receipt.querySelector(".cr-cancel").onclick =
+        closeReceipt;
+
+    receipt.addEventListener("cancel", event => {
+
+        event.preventDefault();
+
+        closeReceipt();
+
+    });
+
+    receipt.addEventListener("close", () => {
+        receipt.remove();
+    });
+
+    receipt.querySelector(".cr-confirm").onclick =
+    async function () {
+            if (submitting) return;
+
+            if (!isSettingsSessionValid(session) || busy) {
+
+                alert("Session changed or workspace busy.");
+
+                closeReceipt();
+
+                return;
+            }
+
+            const latest = db.payments.find(
+                x => x.id === paymentId
+            );
+
+            if (
+                !latest ||
+                paymentPaid(latest) ||
+                latest.memberId !== p.memberId ||
+                Number(latest.dueAmount) !== amount ||
+                !member(latest.memberId)
+            ) {
+
+                alert("Payment details changed. Please reopen.");
+
+                closeReceipt();
+
+                return;
+
+            }
+
+            submitting = true;
+
+            this.disabled = true;
+
+            this.textContent = "Processing...";
+
+            receipt.close();
+            receipt.remove();
+
+            await confirmCashPayment(paymentId, true);
+
+if (!isSettingsSessionValid(session)) return;
+
+const updatedPayment = db.payments.find(
+    x => x.id === paymentId
+);
+
+if (!updatedPayment || !paymentPaid(updatedPayment)) {
+    return;
+}
+
+go("Payments");
+
+requestAnimationFrame(() => {
+
+    document.querySelector(
+        '[data-pc-action="Paid"]'
+    )?.click();
+
+    const list = document.getElementById("gmPaymentList");
+
+    if (list) {
+
+        list.classList.remove("cash-paid-glow");
+
+        void list.offsetWidth;
+
+        list.classList.add("cash-paid-glow");
+
+        setTimeout(() => {
+            list.classList.remove("cash-paid-glow");
+        }, 2200);
+
+    }
+
+});
+
+        };
+
+    receipt.showModal();
+
+}
+/* GYM OS — UPI DIGITAL RECEIPT */
+
+(function () {
+
+    const originalUPIPayment = openUPIPayment;
+
+    openUPIPayment = function (paymentId) {
+
+        if (!window.matchMedia(
+            "(max-width: 767px)"
+        ).matches) {
+            return originalUPIPayment(paymentId);
+        }
+
+        const p = db.payments.find(
+            x => x.id === paymentId
+        );
+
+        if (!p || paymentPaid(p)) return;
+
+        const session = captureSettingsSession();
+
+        originalUPIPayment(paymentId);
+
+        const dialog = document.getElementById("modal");
+
+        const form = document.getElementById("form");
+
+        const fields = document.getElementById("fields");
+
+        if (!dialog.open) return;
+
+        const upi = fields.querySelector(".upi-payment");
+
+        if (!upi) return;
+
+        const reference = fields.querySelector(
+            '[name="reference"]'
+        );
+
+        const verified = fields.querySelector(
+            '[name="verified"]'
+        );
+
+        const qr = upi.querySelector(".upi-qr-box");
+
+        const submit = form.querySelector(
+    'button[type="submit"]'
+) || form.querySelector(
+    "button.primary"
+);
+
+        if (!reference || !verified || !qr || !submit) {
+            return;
+        }
+
+        const m = member(p.memberId);
+
+        const referenceLabel = reference.closest("label");
+
+        const verifiedLabel = verified.closest("label");
+
+        const originalSubmit = form.onsubmit;
+
+        const originalText = submit.textContent;
+
+        dialog.classList.add("ur-dialog");
+
+        document.getElementById("modalTitle")
+            .textContent = "UPI COLLECTION";
+
+        reference.required = false;
+
+        reference.placeholder = "Enter reference ID";
+
+        fields.innerHTML = `
+
+            <div class="ur-amount-card">
+
+                <small>Amount to receive</small>
+
+                <strong>${money(p.dueAmount)}</strong>
+
+                <p>
+                    ${esc(m?.name || "Member")}
+                    · Membership Fee
+                </p>
+
+            </div>
+
+            <div class="ur-scan-area">
+
+                <div id="urQR"></div>
+
+                <h3>Scan & Pay</h3>
+
+                <small>
+                    Google Pay · PhonePe · Paytm · BHIM
+                </small>
+
+            </div>
+
+            <div class="ur-perforation"></div>
+
+            <div class="ur-method">
+
+                <span>Payment Method</span>
+
+                <strong>UPI</strong>
+
+            </div>
+
+            <div id="urReference"></div>
+
+            <div id="urVerified"></div>
+
+            <p class="ur-note">
+                Confirm only after checking the received
+                amount in your UPI app.
+            </p>
+
+        `;
+
+        document.getElementById("urQR").append(qr);
+
+        document.getElementById("urReference")
+            .append(referenceLabel);
+
+        document.getElementById("urVerified")
+            .append(verifiedLabel);
+
+        const scanner = document.createElement("span");
+
+        scanner.className = "ur-scanner";
+
+        qr.append(scanner);
+
+        submit.textContent = "Confirm & Mark Paid";
+        submit.classList.add("ur-confirm-button");
+
+requestAnimationFrame(() => {
+
+    if (!dialog.open) return;
+
+    dialog.classList.add("ur-dialog");
+
+    submit.textContent = "Confirm & Mark Paid";
+
+    submit.disabled = !verified.checked;
+
+});
+        submit.disabled = !verified.checked;
+
+        verified.onchange = () => {
+
+            submit.disabled = !verified.checked;
+
+        };
+
+        let processing = false;
+
+        form.onsubmit = async function (event) {
+
+            event.preventDefault();
+
+            if (processing || !verified.checked) return;
+
+            if (!isSettingsSessionValid(session) || busy) {
+                return alert("Workspace busy. Please try again.");
+            }
+
+            const latest = db.payments.find(
+                x => x.id === paymentId
+            );
+
+            if (
+                !latest ||
+                latest !== p ||
+                paymentPaid(latest) ||
+                !member(latest.memberId)
+            ) {
+                return alert(
+                    "Payment details changed. Please reopen."
+                );
+            }
+
+            processing = true;
+
+            submit.disabled = true;
+
+            try {
+
+                await originalSubmit.call(form, event);
+
+                if (dialog.open) return;
+
+                if (!isSettingsSessionValid(session)) return;
+
+                /* Wait for existing save operation */
+
+                for (let i = 0; busy && i < 200; i++) {
+
+                    await new Promise(
+                        resolve => setTimeout(resolve, 100)
+                    );
+
+                    if (!isSettingsSessionValid(session)) {
+                        return;
+                    }
+
+                }
+
+                if (busy) return;
+
+                const updated = db.payments.find(
+                    x => x.id === paymentId
+                );
+
+                if (
+                    !updated ||
+                    !paymentPaid(updated) ||
+                    updated.method !== "UPI"
+                ) return;
+
+                go("Payments");
+
+                requestAnimationFrame(() => {
+
+                    document.querySelector(
+                        '[data-pc-action="Paid"]'
+                    )?.click();
+
+                    const cards = document.querySelectorAll(
+                        "#gmPaymentList [data-payment-id]"
+                    );
+
+                    const card = Array.from(cards).find(
+                        el => el.dataset.paymentId === paymentId
+                    );
+
+                    if (card) {
+
+                        card.scrollIntoView({
+                            behavior: "smooth",
+                            block: "nearest"
+                        });
+
+                        setTimeout(() => {
+
+    const paidCard = Array.from(
+        document.querySelectorAll(
+            "#gmPaymentList [data-payment-id]"
+        )
+    ).find(el =>
+        el.dataset.paymentId === String(paymentId)
+    );
+
+    if (!paidCard) return;
+
+    paidCard.classList.remove("ur-paid-glow");
+
+    void paidCard.offsetWidth;
+
+    paidCard.classList.add("ur-paid-glow");
+
+    setTimeout(() => {
+
+        paidCard.classList.remove("ur-paid-glow");
+
+    }, 2500);
+
+}, 350);
+
+                    }
+
+                });
+
+            } catch (error) {
+
+                console.error("UPI confirmation:", error);
+
+                alert("Unable to confirm payment. Check records.");
+
+            } finally {
+
+                processing = false;
+
+                if (dialog.open) {
+                    submit.disabled = !verified.checked;
+                }
+
+            }
+
+        };
+
+        dialog.addEventListener("close", () => {
+
+    dialog.classList.remove("ur-dialog");
+
+    submit.classList.remove("ur-confirm-button");
+
+    submit.textContent = originalText;
+
+    submit.disabled = false;
+
+}, { once: true });
+
+        dialog.scrollTop = 0;
 
     };
 

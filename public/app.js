@@ -452,7 +452,7 @@ memberTable = function(ms) {
    CASH PAYMENT
    ===================================================== */
 
-function confirmCashPayment(paymentId) {
+function confirmCashPayment(paymentId, confirmed = false) {
 
     const p = db.payments.find(x => x.id === paymentId);
 
@@ -460,10 +460,10 @@ function confirmCashPayment(paymentId) {
 
     const m = member(p.memberId);
 
-    if (!confirm(
-        `Confirm cash payment of ${money(p.dueAmount)} ` +
-        `from ${m?.name || "member"}?`
-    )) return;
+    if (!confirmed && !confirm(
+    `Confirm cash payment of ${money(p.dueAmount)} ` +
+    `from ${m?.name || "member"}?`
+)) return;
 
     p.amount = Number(p.dueAmount);
     p.paymentStatus = "Paid";
@@ -471,7 +471,7 @@ function confirmCashPayment(paymentId) {
     p.date = date();
     p.paidAt = new Date().toISOString();
 
-    save();
+    return save();
 }
 
 
@@ -534,12 +534,17 @@ function openUPIPayment(paymentId) {
         </div>
         ` +
 
-        field(
-            "reference",
-            "UPI transaction / reference number",
-            "text",
-            ""
-        ) +
+       `<label>
+    UPI Reference ID (Optional)
+
+    <input
+        type="text"
+        name="reference"
+        placeholder="Enter transaction reference"
+        maxlength="100"
+        autocomplete="off"
+    >
+</label>` +
 
         `<label class="payment-confirmation">
             <input
@@ -558,20 +563,15 @@ function openUPIPayment(paymentId) {
                 return false;
             }
 
-            const reference = x.reference.trim();
+            const reference = String(x.reference || "").trim();
 
-            if (!reference) {
-                alert("Enter the transaction reference");
-                return false;
-            }
-
-            if (db.payments.some(q =>
-                q.id !== p.id &&
-                q.reference === reference
-            )) {
-                alert("This transaction is already recorded");
-                return false;
-            }
+if (reference && db.payments.some(q =>
+    q.id !== p.id &&
+    String(q.reference || "").trim() === reference
+)) {
+    alert("This transaction is already recorded");
+    return false;
+}
 
             if (paymentPaid(p)) {
                 alert("Payment already confirmed");
