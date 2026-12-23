@@ -3447,7 +3447,14 @@ description: "Export your gym records to Excel",
             signoutRow.append(signout);
 
             $(".gm-settings-footer")
-                .before(signoutRow);
+    .before(signoutRow);
+
+/* INSTALL GYM OS APP CARD */
+
+signoutRow.insertAdjacentHTML(
+    "beforebegin",
+    gymInstallCard()
+);
 
             accountPanel.append(
                 document.createTextNode(
@@ -4254,11 +4261,13 @@ function toggleGymMobileMenu() {
 
             <!-- BOTTOM LOGOUT -->
 
-            <div class="gm-menu-bottom">
+          <div class="gm-menu-bottom">
 
-                <button type="button"
-                    class="gm-menu-item gm-menu-logout"
-                    onclick="signOutOwner()">
+    ${gymInstallCard()}
+
+    <button type="button"
+        class="gm-menu-item gm-menu-logout"
+        onclick="signOutOwner()">
 
                     <svg viewBox="0 0 24 24"
                         width="22"

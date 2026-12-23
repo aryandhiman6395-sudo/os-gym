@@ -21892,3 +21892,74 @@ html body #gate.premium-auth .pa-submit {
         padding: 22px 18px !important;
     }
 }
+/* GYM OS — MENU INSTALL APP CARD */
+
+#gmMenuOverlay .gym-install-card {
+    width: 100%;
+    padding: 12px;
+    margin: 0 0 12px;
+    border-radius: 16px;
+    box-sizing: border-box;
+    background: #ffffff;
+}
+
+#gmMenuOverlay .gym-install-logo {
+    width: 38px;
+    height: 38px;
+    min-width: 38px;
+    border-radius: 10px;
+}
+
+#gmMenuOverlay .gym-install-header {
+    gap: 9px;
+}
+
+#gmMenuOverlay .gym-install-header strong {
+    font-size: 13px;
+}
+
+#gmMenuOverlay .gym-install-header small {
+    font-size: 10px;
+}
+
+#gmMenuOverlay .gym-install-card p {
+    font-size: 11px;
+    margin: 12px 0;
+}
+
+#gmMenuOverlay .gym-install-button {
+    min-height: 40px;
+    font-size: 12px;
+}
+
+#gmMenuOverlay .gym-install-footer {
+    font-size: 10px;
+}
+
+#gmMenuOverlay .gm-menu-bottom {
+    flex-shrink: 0;
+}
+/* MINIMAL INSTALL APP BUTTON */
+
+#gmMenuOverlay .gym-install-card {
+    padding: 0 !important;
+    margin: 0 0 10px !important;
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+}
+
+#gmMenuOverlay .gym-install-button {
+    min-height: 54px !important;
+    border-radius: 16px !important;
+    gap: 10px !important;
+    font-size: 14px !important;
+}
+
+#gmMenuOverlay .gym-install-logo {
+    width: 28px !important;
+    height: 28px !important;
+    min-width: 28px !important;
+    border-radius: 8px !important;
+    object-fit: cover !important;
+}

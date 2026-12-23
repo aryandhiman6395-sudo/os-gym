@@ -12304,3 +12304,113 @@ html body #gate #authSuccess {
     }
 
 }
+/* ==========================================
+   GYM OS — PREMIUM INSTALL APP CARD
+========================================== */
+
+.gym-install-card {
+    width: 100%;
+    background: #ffffff;
+    border: 1px solid #e8eaf0;
+    border-radius: 20px;
+    padding: 20px;
+    margin: 18px 0;
+    box-sizing: border-box;
+    box-shadow: 0 4px 18px rgba(0,0,0,0.025);
+}
+
+.gym-install-card[hidden] {
+    display: none !important;
+}
+
+.gym-install-header {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+}
+
+.gym-install-logo {
+    display: block;
+    width: 54px;
+    height: 54px;
+    min-width: 54px;
+    object-fit: cover;
+    border-radius: 14px;
+    flex-shrink: 0;
+}
+
+.gym-install-header strong {
+    display: block;
+    font-size: 17px;
+    font-weight: 750;
+    color: #111827;
+    margin: 0;
+}
+
+.gym-install-header small {
+    display: block;
+    font-size: 12px;
+    color: #858b96;
+    margin-top: 5px;
+}
+
+.gym-install-card p {
+    font-size: 13px;
+    color: #737780;
+    line-height: 1.6;
+    margin: 17px 0;
+}
+
+.gym-install-button {
+    width: 100%;
+    min-height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    background: linear-gradient(
+        180deg, #0875ff, #0051d5
+    );
+    color: #ffffff;
+    border: none;
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background .2s ease;
+}
+
+.gym-install-button:hover {
+    background: #0051d5;
+}
+
+.gym-install-button:active {
+    transform: scale(.98);
+}
+
+.gym-install-footer {
+    text-align: center;
+    font-size: 11px;
+    color: #9096a0;
+    margin-top: 13px;
+}
+
+@media (max-width: 767px) {
+
+    .gym-install-card {
+        padding: 16px;
+        border-radius: 18px;
+        margin: 14px 0;
+    }
+
+    .gym-install-header strong {
+        font-size: 15px;
+    }
+
+    .gym-install-logo {
+        width: 48px;
+        height: 48px;
+        min-width: 48px;
+    }
+
+}

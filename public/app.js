@@ -4764,11 +4764,18 @@ async function downloadMembersExcel() {
         });
 
 
-        /* SIGN OUT */
+       /* INSTALL GYM OS APP CARD */
 
-        accountPanel.classList.add("ds-account");
+layout.insertAdjacentHTML(
+    "beforeend",
+    gymInstallCard()
+);
 
-        layout.append(accountPanel);
+/* SIGN OUT */
+
+accountPanel.classList.add("ds-account");
+
+layout.append(accountPanel);
 
 
         /* FOOTER */
@@ -5602,3 +5609,146 @@ function paymentMember(p) {
     };
 
 }
+/* GYM OS — PWA REGISTRATION */
+
+if ("serviceWorker" in navigator) {
+
+    window.addEventListener("load", async () => {
+
+        try {
+
+            const registration =
+                await navigator.serviceWorker.register("/sw.js");
+
+            console.log(
+                "GYM OS PWA registered:",
+                registration.scope
+            );
+
+        } catch (error) {
+
+            console.error(
+                "PWA registration failed:",
+                error
+            );
+
+        }
+
+    });
+
+}
+/* ==========================================
+   GYM OS — APP INSTALLATION
+========================================== */
+
+let gymInstallPrompt = null;
+
+function isGymAppInstalled() {
+
+    return window.matchMedia(
+        "(display-mode: standalone)"
+    ).matches || window.navigator.standalone === true;
+
+}
+
+window.addEventListener("beforeinstallprompt", (event) => {
+
+    event.preventDefault();
+
+    gymInstallPrompt = event;
+
+});
+
+window.addEventListener("appinstalled", () => {
+
+    gymInstallPrompt = null;
+
+    document.querySelectorAll(".gym-install-card")
+        .forEach(card => card.hidden = true);
+
+});
+
+function gymInstallCard() {
+
+    if (isGymAppInstalled()) return "";
+
+    return `
+        <div class="gym-install-card">
+
+            <button type="button"
+                    class="gym-install-button"
+                    data-gym-install>
+
+                Install App
+
+            </button>
+
+        </div>
+    `;
+}
+
+async function installGymOS() {
+
+    if (isGymAppInstalled()) return;
+
+    if (gymInstallPrompt) {
+
+        const prompt = gymInstallPrompt;
+
+        gymInstallPrompt = null;
+
+        try {
+
+            await prompt.prompt();
+
+            await prompt.userChoice;
+
+        } catch (error) {
+
+            console.error("Install error:", error);
+
+        }
+
+        return;
+
+    }
+
+    const isIOS =
+        /iPhone|iPad|iPod/i.test(navigator.userAgent) ||
+        (
+            navigator.platform === "MacIntel" &&
+            navigator.maxTouchPoints > 1
+        );
+
+    if (isIOS) {
+
+        alert(
+            "Install GYM OS on iPhone:\n\n" +
+            "1. Open GYM OS in Safari.\n" +
+            "2. Tap the Share button.\n" +
+            "3. Select Add to Home Screen.\n" +
+            "4. Tap Add."
+        );
+
+    } else {
+
+        alert(
+            "Install GYM OS:\n\n" +
+            "Open your browser menu and select " +
+            "Install app or Add to Home screen, " +
+            "if available."
+        );
+
+    }
+
+}
+
+document.addEventListener("click", (event) => {
+
+    if (event.target.closest("[data-gym-install]")) {
+
+        installGymOS();
+
+    }
+
+});
