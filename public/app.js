@@ -11,10 +11,25 @@ const date=()=>{let d=new Date();return `${d.getFullYear()}-${String(d.getMonth(
 );
 
 const status = m => {
-    if (days(m) <= 0) return 'Expired';
-    if (m.frozen) return 'Frozen';
-    if (days(m) <= 2) return 'Expiring';
-    return 'Active';
+
+    if (days(m) <= 0) return "Expired";
+
+    if (m.frozen) return "Frozen";
+
+    const p = currentPayment(m);
+
+    if (
+        !p ||
+        !paymentPaid(p) ||
+        Number(p.amount || 0) <= 0 ||
+        m.start > date()
+    ) {
+        return "Inactive";
+    }
+
+    if (days(m) <= 2) return "Expiring";
+
+    return "Active";
 };
 const sum=a=>a.reduce((s,x)=>s+Number(x.amount||0),0);const month=()=>date().slice(0,7);const member=i=>db.members.find(m=>m.id===i);const pill=m=>`<span class="pill ${status(m)}">${status(m)}</span>`;const pageHeader=(t,s,b='')=>`<div class="top"><div><h1>${t}</h1><p>${s}</p></div>${b}</div>`;const btn=(t,a)=>`<button class="primary" onclick="${a}">${t}</button>`;const table=(heads,rows)=>`<div class="tablewrap"><table><thead><tr>${heads.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.length?rows.join(''):`<tr><td colspan="${heads.length}" class="empty">No records yet. Add your first record to get started.</td></tr>`}</tbody></table></div>`;const card=(t,v,s)=>`<div class="card"><small>${t}</small><strong>${v}</strong><em>${s}</em></div>`;
 
@@ -222,9 +237,11 @@ editMember = function(i) {
 
             if (m) {
 
-                m.name = x.name;
-                m.phone = x.phone;
-                m.fee = fee;
+    
+
+    m.name = x.name;
+    m.phone = x.phone;
+    m.fee = fee;
 
                 const p = currentPayment(m);
 
@@ -240,8 +257,9 @@ editMember = function(i) {
                     phone: x.phone,
                     fee: fee,
                     plan: "Monthly",
-                    start: date(),
-                    end: addMembershipDays(date()),
+                   
+                    start: x.start || date(),
+end: addMembershipDays(x.start || date(), 30),
                     frozen: false
                 };
 
@@ -1647,7 +1665,7 @@ renderPayments = function() {
 
     previousPaymentsRender31();
 
-    const renewalHTML = renderRenewalList();
+    const renewalHTML = "";
 
     if (renewalHTML) {
 
@@ -2500,8 +2518,7 @@ function updatePremiumMembers() {
         const p = currentPayment(m);
 
 const isInactive =
-    days(m) <= 0 &&
-    (!p || !paymentPaid(p));
+    !["Active", "Expiring"].includes(status(m));
 
 const memberFilterStatus =
     window.innerWidth >= 768
@@ -5701,53 +5718,28 @@ async function installGymOS() {
     if (gymInstallPrompt) {
 
         const prompt = gymInstallPrompt;
-
         gymInstallPrompt = null;
 
         try {
 
             await prompt.prompt();
 
-            await prompt.userChoice;
+            const result = await prompt.userChoice;
+
+            console.log("Installation:", result.outcome);
 
         } catch (error) {
 
             console.error("Install error:", error);
 
+            showGymInstallGuide();
+
         }
 
         return;
-
     }
 
-    const isIOS =
-        /iPhone|iPad|iPod/i.test(navigator.userAgent) ||
-        (
-            navigator.platform === "MacIntel" &&
-            navigator.maxTouchPoints > 1
-        );
-
-    if (isIOS) {
-
-        alert(
-            "Install GYM OS on iPhone:\n\n" +
-            "1. Open GYM OS in Safari.\n" +
-            "2. Tap the Share button.\n" +
-            "3. Select Add to Home Screen.\n" +
-            "4. Tap Add."
-        );
-
-    } else {
-
-        alert(
-            "Install GYM OS:\n\n" +
-            "Open your browser menu and select " +
-            "Install app or Add to Home screen, " +
-            "if available."
-        );
-
-    }
-
+    showGymInstallGuide();
 }
 
 document.addEventListener("click", (event) => {
@@ -5759,3 +5751,216 @@ document.addEventListener("click", (event) => {
     }
 
 });
+/* ==========================================
+   EDIT MEMBER — SAVE CONFIRMATION
+========================================== */
+
+document.addEventListener("submit", function (e) {
+
+    const form = e.target;
+
+    if (form.id !== "form") return;
+
+    const title = document
+        .getElementById("modalTitle")
+        ?.textContent.trim().toLowerCase();
+
+    if (title !== "edit member") return;
+
+    if (form.dataset.saveConfirmed === "yes") {
+        delete form.dataset.saveConfirmed;
+        return;
+    }
+
+    e.preventDefault();
+    e.stopImmediatePropagation();
+
+    if (document.getElementById("gmSaveConfirm")) return;
+
+    const popup = document.createElement("dialog");
+
+    popup.id = "gmSaveConfirm";
+
+    popup.innerHTML = `
+        <div class="gmsc-icon">
+            <svg width="28" height="28"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round">
+
+                <path d="M19 21H5a2 2 0 0 1-2-2V5
+                a2 2 0 0 1 2-2h12l4 4v12
+                a2 2 0 0 1-2 2z"/>
+
+                <path d="M7 3v6h10V3M7 21v-8h10v8"/>
+            </svg>
+        </div>
+
+        <h3>Save Changes?</h3>
+
+        <p>
+            Are you sure you want to save the changes
+            to this member's details?
+        </p>
+
+        <div class="gmsc-actions">
+
+            <button type="button" id="gmscCancel">
+                Cancel
+            </button>
+
+            <button type="button" id="gmscSave">
+                Save Changes
+            </button>
+
+        </div>
+    `;
+    popup.classList.add("gym-smooth-popup");
+    document.body.appendChild(popup);
+
+    popup.addEventListener("close", () => {
+        popup.remove();
+    }, { once: true });
+
+    popup.querySelector("#gmscCancel").onclick = () => {
+        popup.close();
+    };
+
+    popup.querySelector("#gmscSave").onclick = () => {
+
+        popup.close();
+
+        if (!document.getElementById("modal")?.open) {
+            return;
+        }
+
+        if (!form.reportValidity()) return;
+
+        form.dataset.saveConfirmed = "yes";
+
+        try {
+            form.requestSubmit();
+        } finally {
+            delete form.dataset.saveConfirmed;
+        }
+
+    };
+
+    popup.showModal();
+
+}, true);
+/* GYM OS — PREMIUM INSTALLATION GUIDE */
+
+function showGymInstallGuide() {
+
+    if (document.getElementById("gymInstallGuide")) return;
+
+    const isIOS =
+        /iPhone|iPad|iPod/i.test(navigator.userAgent) ||
+        (
+            navigator.platform === "MacIntel" &&
+            navigator.maxTouchPoints > 1
+        );
+
+    const popup = document.createElement("dialog");
+
+    popup.id = "gymInstallGuide";
+
+    popup.innerHTML = `
+
+        <div class="gpi-header">
+
+            <img src="/icon-192.png"
+                 alt="GYM OS">
+
+            <button type="button"
+                    id="gpiClose"
+                    aria-label="Close">
+                &times;
+            </button>
+
+        </div>
+
+        <h2>Install GYM OS</h2>
+
+        <p class="gpi-description">
+            Access your gym workspace directly
+            from your home screen.
+        </p>
+
+        <div class="gpi-steps">
+
+            <div class="gpi-step">
+                <span>1</span>
+                <div>
+                    <strong>
+                        ${isIOS ? "Open in Safari" : "Open in Chrome or Edge"}
+                    </strong>
+                    <small>
+                        Open the GYM OS website.
+                    </small>
+                </div>
+            </div>
+
+            <div class="gpi-step">
+                <span>2</span>
+                <div>
+                    <strong>
+                        ${isIOS ? "Tap Share" : "Open browser menu"}
+                    </strong>
+                    <small>
+                        ${isIOS
+                            ? "Tap the Share button in Safari."
+                            : "Tap the three-dot browser menu."}
+                    </small>
+                </div>
+            </div>
+
+            <div class="gpi-step">
+                <span>3</span>
+                <div>
+                    <strong>Add to Home Screen</strong>
+                    <small>
+                        ${isIOS
+                            ? "Select Add to Home Screen."
+                            : "Select Install App or Add to Home Screen."}
+                    </small>
+                </div>
+            </div>
+
+            <div class="gpi-step">
+                <span>4</span>
+                <div>
+                    <strong>Confirm installation</strong>
+                    <small>
+                        Tap Add or Install to continue.
+                    </small>
+                </div>
+            </div>
+
+        </div>
+
+        <button type="button" id="gpiDone">
+            Got it
+        </button>
+
+    `;
+
+    document.body.appendChild(popup);
+
+    popup.addEventListener("close", () => {
+        popup.remove();
+    });
+
+    popup.querySelector("#gpiClose").onclick =
+        () => popup.close();
+
+    popup.querySelector("#gpiDone").onclick =
+        () => popup.close();
+
+    popup.showModal();
+
+}

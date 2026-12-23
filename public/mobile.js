@@ -62,9 +62,40 @@
 
         createMobileShell();
 
-        const alerts = db.members.filter(m =>
-            ["Expiring", "Expired"].includes(status(m))
-        ).length;
+        const currentAlerts = db.members
+    .filter(m =>
+        ["Expiring", "Expired"].includes(status(m))
+    )
+    .map(m => `${m.id}:${status(m)}`);
+
+// Notification seen status — account specific
+const seenAlertsKey =
+    "gymos_seen_alerts_" + (activeUID || "guest");
+
+let seenAlerts = [];
+
+try {
+    const stored = JSON.parse(
+        localStorage.getItem(seenAlertsKey) || "[]"
+    );
+
+    seenAlerts = Array.isArray(stored) ? stored : [];
+} catch {
+    seenAlerts = [];
+}
+
+if (page === "Notifications" && activeUID) {
+    seenAlerts = [...currentAlerts];
+
+    localStorage.setItem(
+        seenAlertsKey,
+        JSON.stringify(seenAlerts)
+    );
+}
+
+const alerts = currentAlerts.filter(
+    id => !seenAlerts.includes(id)
+).length;
 
         const name = typeof ownerProfile !== "undefined"
             ? ownerProfile.name || "Owner"
@@ -453,7 +484,7 @@ function renderMobileReports() {
 
     <div class="sa-row">
 
-        <span>Total Revenue</span>
+       <span>Money Received</span>
 
         ${icon("wallet")}
 
@@ -908,24 +939,19 @@ function renderMobileReports() {
 
 }
 
-    /* KEEP ORIGINAL DESKTOP RENDERER */
+  /* KEEP ORIGINAL DESKTOP RENDERER */
 
-    const originalRender = render;
+const originalRender = render;
 
-    render = function () {
+render = function () {
 
-        originalRender();
+    originalRender();
 
-        if (!mobileScreen.matches) return;
+    if (!mobileScreen.matches) return;
 
-        updateMobileShell();
+    updateMobileShell();
 
-        if (page === "Reports") {
-
-            renderMobileReports();
-
-        }
-    };
+};
 
     /* Re-render when switching screen sizes */
 
@@ -1074,17 +1100,18 @@ bell: '<path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/>',
        ===================================== */
 
 function mobileOverview() {
+   
     const total = db.members.length;
 
-    const inactive = db.members.filter(m =>
-        ["Expired", "Frozen"].includes(status(m))
-    ).length;
+const active = db.members.filter(m =>
+    ["Active", "Expiring"].includes(status(m))
+).length;
 
-    const active = total - inactive;
+const inactive = total - active;
 
-    const percentage = total
-        ? Math.round(active / total * 100)
-        : 0;
+const percentage = total
+    ? Math.round((active / total) * 100)
+    : 0;
 
     const expiring = db.members.filter(m =>
         status(m) === "Expiring"
@@ -1191,7 +1218,7 @@ function mobileOverview() {
                 ${actions.map(([name, symbol, description]) => `
                     <button type="button"
                         class="gx-action-card"
-                      onclick="gymOpenHomeCard('${name}')">
+                      onclick="openGymHomePage('${name}')">
 
                         <div class="gx-action-icon">
                             ${svg(symbol)}
@@ -1306,15 +1333,10 @@ if (!filters.includes(filter)) {
 
 function memberState(m) {
 
-    if (status(m) === "Expired") {
-        return "Inactive";
-    }
+    return ["Active", "Expiring"].includes(status(m))
+        ? "Active"
+        : "Inactive";
 
-    if (status(m) === "Frozen") {
-        return "Inactive";
-    }
-
-    return "Active";
 }
 
     // AUTOMATIC COUNTING
@@ -1441,7 +1463,7 @@ const inactive = db.members.filter(m =>
 
             ? records.map(m => {
 
-                const state = status(m);
+                const state = memberState(m);
 
                 return `
 
@@ -1907,7 +1929,9 @@ function openMemberDetails(memberId) {
        ===================================== */
 
     function mobilePayments() {
-const visiblePayments = db.payments.filter(p =>
+
+        const visiblePayments = db.payments.filter(p =>
+    paymentPaid(p) ||
     db.members.some(m => m.id === p.memberId)
 );
         const paid = visiblePayments.filter(paymentPaid);
@@ -1965,6 +1989,51 @@ const commandPercent = commandTotal
 const commandBalance = commandDue.reduce(
     (total, p) => total + Number(p.dueAmount || 0), 0
 );
+
+const pdReceived = db.payments.filter(paymentPaid);
+
+const pdTotalReceived = sum(pdReceived);
+
+const pdMonthlyReceived = sum(
+    pdReceived.filter(p =>
+        String(p.date || "").startsWith(month())
+    )
+);
+
+const pdActiveMembers = db.members.filter(m =>
+    status(m) === "Active"
+).length;
+
+const pdPendingMembers = new Set(
+    commandDue.map(p => p.memberId)
+).size;
+
+const pdPendingList = commandDue
+    .slice()
+    .sort((a, b) =>
+        String(a.cycleStart || a.date || "")
+        .localeCompare(
+            String(b.cycleStart || b.date || "")
+        )
+    )
+    .slice(0, 4);
+
+const pdRecentList = pdReceived
+    .slice()
+    .reverse()
+    .sort((a, b) =>
+        String(b.paidAt || b.date || "")
+        .localeCompare(
+            String(a.paidAt || a.date || "")
+        )
+    )
+    .slice(0, 4);
+
+const pdMemberName = p =>
+    member(p.memberId)?.name ||
+    p.memberName ||
+    "Member";
+
         $("#app").innerHTML = `
 
            <div class="gym-mobile-only gm-v2-page gx-payments-page">
@@ -1976,123 +2045,271 @@ const commandBalance = commandDue.reduce(
                 </p>
 
 
-                <!-- PAYMENT COMMAND CENTER -->
+ <!-- NEW PAYMENT DASHBOARD -->
 
-<section class="pc-performance">
+<div class="pd-dashboard pc-workspace">
 
-    <div class="pc-header">
-        <span>Collection Performance</span>
-        <span class="pc-live">● Live</span>
+    <section class="pd-hero">
+
+        <div class="pd-hero-top">
+            <span>Total Received</span>
+          <div class="pd-wallet-art" aria-hidden="true">
+    <div class="pd-wallet-paper paper-one"></div>
+    <div class="pd-wallet-paper paper-two"></div>
+
+    <div class="pd-wallet-body">
+        <div class="pd-wallet-lock">₹</div>
     </div>
+</div>
+        </div>
 
-    <div class="pc-percentage">
-        <strong>${commandPercent}%</strong>
-        <span>Members Paid</span>
-    </div>
+        <strong class="pd-total">
+            ${money(pdTotalReceived)}
+        </strong>
 
-    <div class="pc-bars">
+        <small>All-time confirmed payments</small>
 
-        ${Array.from({ length: 40 }, (_, i) => `
-            <span
-                class="${i < Math.round(commandPercent * .4)
-                    ? "filled" : ""}"
-                style="--bar-delay:${i * 18}ms">
+        <div class="pd-hero-divider"></div>
+
+        <div class="pd-hero-stats">
+
+            <div>
+                <span>Received This Month</span>
+                <strong>
+                    ${money(pdMonthlyReceived)}
+                </strong>
+            </div>
+
+            <div>
+                <span>Pending Fees</span>
+                <strong>
+                    ${money(commandBalance)}
+                </strong>
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- MEMBER SUMMARY -->
+
+    <div class="pd-member-summary">
+
+        <div class="pd-member-box">
+
+            <span class="pd-icon pd-green">
+                ${svg("users")}
             </span>
-        `).join("")}
+
+            <div>
+                <strong>${pdActiveMembers}</strong>
+                <small>Active Members</small>
+            </div>
+
+        </div>
+
+        <div class="pd-member-box">
+
+            <span class="pd-icon pd-orange">
+                ${svg("clock")}
+            </span>
+
+            <div>
+                <strong>${pdPendingMembers}</strong>
+                <small>Pending Members</small>
+            </div>
+
+        </div>
 
     </div>
 
-    <div class="pc-counts">
+    <!-- COLLECT PAYMENT -->
 
-        <div>
-            <small>Paid Members</small>
-            <strong>${commandPaid.length}</strong>
-        </div>
+  <button type="button"
+    class="pd-collect-main pd-floating-collect"
+    data-pc-action="Unpaid"
+    aria-label="Collect Payment">
 
-        <div>
-            <small>Unpaid Members</small>
-            <strong>${commandDue.length}</strong>
-        </div>
+    ${svg("wallet")}
+    <span>Collect</span>
 
-        <div>
-            <small>Total Members</small>
-            <strong>${commandTotal}</strong>
-        </div>
+</button>
+
+    <!-- THREE PAYMENT SHORTCUTS -->
+
+    <div class="pd-shortcuts">
+
+        <button type="button"
+            data-pc-action="All">
+
+            <span class="pd-icon pd-blue">
+                ${svg("wallet")}
+            </span>
+
+            <strong>All Payments</strong>
+
+        </button>
+
+        <button type="button"
+            data-pc-action="Paid">
+
+            <span class="pd-icon pd-green">
+                ${svg("check")}
+            </span>
+
+            <strong>Received</strong>
+
+        </button>
+
+        <button type="button"
+            data-pc-action="Unpaid">
+
+            <span class="pd-icon pd-orange">
+                ${svg("clock")}
+            </span>
+
+            <strong>Pending Fees</strong>
+
+        </button>
 
     </div>
 
-</section>
+    <!-- PENDING FEES -->
 
-<section class="pc-balance">
+    <section class="pd-list-card">
 
-    <div class="pc-header">
-        <span>Outstanding Balance</span>
-        <span>↗</span>
-    </div>
+        <div class="pd-list-heading">
 
-    <strong class="pc-amount"
-    data-sw-amount="${commandBalance}">
-    ${money(commandBalance)}
-</strong>
+           <h2>
+    ${svg("wallet")}
+    Pending Fees
+</h2>
 
-    <small class="pc-pending">
-        ● ${commandDue.length} payments require attention
-    </small>
+            <span class="pd-count">
+                ${pdPendingMembers}
+            </span>
 
-    <button type="button"
-        class="pc-collect"
-        data-pc-action="Unpaid">
+        </div>
 
-        ${svg("wallet")}
-        Collect Payments
+        ${pdPendingList.length
+            ? pdPendingList.map(p => `
 
-    </button>
+            <div class="pd-list-row">
 
-</section>
+                <span class="pd-avatar pd-orange">
+                    ${esc(initials(pdMemberName(p)))}
+                </span>
 
-<section class="pc-workspace">
+                <div class="pd-person">
+                    <strong>
+                        ${esc(pdMemberName(p))}
+                    </strong>
+                    <small>Payment pending</small>
+                </div>
 
-    <h2>Payment Workspace</h2>
+                <div class="pd-due-action">
 
-    <div class="pc-grid">
+                    <strong>
+                        ${money(p.dueAmount)}
+                    </strong>
 
-        ${[
-            ["Paid", "Paid Records", "check", "green"],
-            ["Unpaid", "Pending Dues", "clock", "orange"],
-            ["Cash", "Cash Records", "wallet", "blue"],
-            ["UPI", "UPI Records", "wallet", "purple"]
-        ].map(([action, label, icon, tone]) => `
+                    <button type="button"
+                        class="pd-collect-small"
+                        data-gx-pay="${esc(p.id)}">
 
-            <button type="button"
-                class="pc-card pc-${tone}"
-                data-pc-action="${action}">
+                        Collect
 
-                <div class="pc-card-top">
-
-                    <span class="pc-icon">
-                        ${svg(icon)}
-                    </span>
-
-                    <span class="pc-arrow">↗</span>
+                    </button>
 
                 </div>
 
-                <strong>${label}</strong>
+            </div>
 
-             <small>${{
-    Paid: "Confirmed payments",
-    Unpaid: "Outstanding fees",
-    Cash: "Cash collections",
-    UPI: "Digital payments"
-}[action]}</small>
+        `).join("")
+            : `<div class="pd-empty">
+                All fees are cleared.
+               </div>`
+        }
 
-            </button>
+        <button type="button"
+            class="pd-view-all"
+            data-pc-action="Unpaid">
 
-        `).join("")}
+            View All Pending Fees →
 
-    </div>
+        </button>
 
-</section>
+    </section>
+
+    <!-- RECENT PAYMENTS -->
+
+    <section class="pd-list-card">
+
+        <div class="pd-list-heading">
+            <h2>
+    ${svg("wallet")}
+    Recent Payments
+</h2>
+            
+            <span class="gym-paid-count">
+    ${pdActiveMembers}
+</span>
+
+        </div>
+
+        ${pdRecentList.length
+            ? pdRecentList.map(p => `
+
+            <div class="pd-list-row">
+
+                <span class="pd-avatar pd-green">
+                    ${esc(initials(pdMemberName(p)))}
+                </span>
+
+                <div class="pd-person">
+
+                    <strong>
+                        ${esc(pdMemberName(p))}
+                    </strong>
+
+                    <small>
+                        ${esc(p.method || "Received")}
+                        · ${esc(p.date || "")}
+                    </small>
+
+                </div>
+
+                <div class="pd-received-amount">
+
+                    <strong>
+                        +${money(p.amount)}
+                    </strong>
+
+                    <small>✓ Received</small>
+
+                </div>
+
+            </div>
+
+        `).join("")
+            : `<div class="pd-empty">
+                No payments received yet.
+               </div>`
+        }
+
+        <button type="button"
+            class="pd-view-all"
+            data-pc-action="Paid">
+
+            View All Recent Payments →
+
+        </button>
+
+    </section>
+
+</div>
+
+<!-- NEW PAYMENT DASHBOARD END -->
 <section id="pcRecords" hidden>
 
     <div class="pc-record-header">
@@ -2187,7 +2404,7 @@ const commandBalance = commandDue.reduce(
 
             const records = visiblePayments.filter(p => {
 
-               const m = member(p.memberId);
+               const m = paymentMember(p);
 
                 const matchesSearch =
                     `${m?.name || ""} ${m?.phone || ""}`
@@ -2203,7 +2420,7 @@ return matchesSearch && (
         paymentPaid(p)) ||
 
     (paymentFilter === "Unpaid" &&
-        !paymentPaid(p)) ||
+    commandDue.some(due => due.id === p.id)) ||
 
     (paymentFilter === "Cash" &&
         paymentPaid(p) &&
@@ -2338,8 +2555,8 @@ return matchesSearch && (
 
     const titles = {
         All: "All Payments",
-        Paid: "Paid Records",
-        Unpaid: "Pending Dues",
+        Paid: "Received Payments",
+Unpaid: "Pending Fees",
         Cash: "Cash Records",
         UPI: "UPI Records"
     };
@@ -2997,92 +3214,33 @@ notificationFilter = "All";
 
                     return `
 
-                        <article class="gm-alert-card">
+            <button
+    type="button"
+    class="gm-alert-view gn-notification-row ${isExpired ? "gn-red" : "gn-orange"}"
+    data-view-member="${esc(m.id)}">
 
-                            <div class="gm-alert-main">
+    <div class="gn-notification-icon">
+        ${svg(isExpired ? "expired" : "clock")}
+    </div>
 
-                                <div class="gm-icon-box
-                                    gm-tone-${
-                                        isExpired
-                                            ? "red" : "orange"
-                                    }">
+    <div class="gn-notification-info">
+        <strong>${esc(m.name)}</strong>
+        <small>${esc(message)}</small>
+    </div>
 
-                                    ${svg(isExpired
-                                        ? "expired" : "clock")}
+    <div class="gn-notification-arrow">
+        <svg width="18" height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round">
+            <path d="m9 18 6-6-6-6"/>
+        </svg>
+    </div>
 
-                                </div>
-
-                                <div class="gm-alert-info">
-
-                                    <strong>
-                                        ${esc(m.name)}
-                                    </strong>
-
-                                    <span class="${
-                                        isExpired
-                                            ? "gm-negative"
-                                            : "gm-orange-text"
-                                    }">
-                                        ${esc(message)}
-                                    </span>
-
-                                    <small>
-                                        ${svg("phone")}
-                                        ${esc(m.phone || "")}
-                                    </small>
-
-                                </div>
-
-                                <span class="gm-status
-                                    gm-tone-${
-                                        isExpired
-                                            ? "red" : "orange"
-                                    }">
-
-                                    ${isExpired
-                                        ? "Expired" : "Expiring"}
-
-                                </span>
-
-                            </div>
-
-                            <div class="gm-alert-date">
-
-                                ${svg("calendar")}
-
-                                Expiry: ${formatDate(m.end)}
-
-                            </div>
-
-                            <div class="gm-alert-actions">
-
-                                ${number.length >= 10 &&
-                                  number.length <= 15 ? `
-
-                                    <a class="gm-reminder-button"
-                                        href="${esc(whatsapp)}"
-                                        target="_blank"
-                                        rel="noopener noreferrer">
-
-                                        ${svg("message")}
-                                        Send Reminder
-
-                                    </a>
-
-                                ` : ""}
-
-                                <button
-                                    class="gm-alert-view"
-                                    data-view-member="${esc(m.id)}">
-
-                                    View Member
-                                    ${svg("arrow")}
-
-                                </button>
-
-                            </div>
-
-                        </article>
+</button>
 
                     `;
 
@@ -4360,6 +4518,12 @@ window.matchMedia("(max-width: 767px)")
 }
    function allowed(target) {
 
+    if (
+    document.body.classList.contains(
+        "gym-action-popup-open"
+    )
+) return false;
+
     if (!mobile.matches || moving) return false;
     if (workspace.hidden || workspace.inert) return false;
 
@@ -5217,19 +5381,110 @@ go(swipePages[next]);
 
             <div class="gm-b-input-grid"></div>
 
-            <div class="gm-b-dates">
+           <div class="gm-b-dates">
 
-                <div>
-                    <small>Joining Date</small>
-                    <strong>${esc(joining)}</strong>
-                </div>
+    <div>
+        <small>Joining Date</small>
 
-                <div>
-                    <small>Expiry Date</small>
-                    <strong>${esc(expiry)}</strong>
-                </div>
+        <input
+            type="hidden"
+            name="start"
+            id="gmJoiningValue"
+            value="${esc(joining)}"
+        >
+
+        <button
+            type="button"
+            id="gmJoiningTrigger"
+            class="gm-date-trigger"
+        >
+            <strong id="gmJoiningText"></strong>
+
+            <svg viewBox="0 0 24 24"
+                width="16"
+                height="16"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8">
+
+                <rect x="3" y="5"
+                    width="18" height="16" rx="3"/>
+
+                <path d="M7 3v4M17 3v4M3 10h18"/>
+
+            </svg>
+
+        </button>
+    </div>
+
+    <div>
+        <small>Expiry Date</small>
+        <strong id="gmExpiryText"></strong>
+    </div>
+
+</div>
+
+<div id="gmDateOverlay" hidden>
+
+    <section class="gm-date-calendar"
+        role="dialog"
+        aria-label="Select joining date">
+
+        <div class="gm-date-header">
+
+            <small>Select Joining Date</small>
+
+            <strong id="gmCalendarSelected"></strong>
+
+        </div>
+
+        <div class="gm-date-content">
+
+            <div class="gm-date-navigation">
+
+                <button type="button" id="gmDatePrev"
+                    aria-label="Previous month">
+                    &#10094;
+                </button>
+
+                <strong id="gmCalendarMonth"></strong>
+
+                <button type="button" id="gmDateNext"
+                    aria-label="Next month">
+                    &#10095;
+                </button>
 
             </div>
+
+            <div class="gm-date-weekdays">
+                <span>Su</span>
+                <span>Mo</span>
+                <span>Tu</span>
+                <span>We</span>
+                <span>Th</span>
+                <span>Fr</span>
+                <span>Sa</span>
+            </div>
+
+            <div id="gmCalendarDays"></div>
+
+            <div class="gm-date-actions">
+
+                <button type="button" id="gmDateCancel">
+                    Cancel
+                </button>
+
+                <button type="button" id="gmDateConfirm">
+                    Confirm Date
+                </button>
+
+            </div>
+
+        </div>
+
+    </section>
+
+</div>
 
         `;
 
@@ -5238,6 +5493,192 @@ go(swipePages[next]);
 
         fields.querySelector(".gm-b-input-grid")
             .append(phoneLabel, feeLabel);
+             
+
+        /* CUSTOM JOINING DATE CALENDAR */
+
+const dateValue = fields.querySelector("#gmJoiningValue");
+const dateText = fields.querySelector("#gmJoiningText");
+const expiryText = fields.querySelector("#gmExpiryText");
+const dateOverlay = fields.querySelector("#gmDateOverlay");
+
+const calendarDays = fields.querySelector("#gmCalendarDays");
+const calendarMonth = fields.querySelector("#gmCalendarMonth");
+const calendarSelected = fields.querySelector("#gmCalendarSelected");
+
+let selectedDate = dateValue.value;
+
+let calendarYear = Number(selectedDate.slice(0, 4));
+let calendarMonthIndex = Number(selectedDate.slice(5, 7)) - 1;
+
+// DD/MM/YY FORMAT
+
+function formatGymDate(value) {
+
+    const [year, month, day] = value.split("-");
+
+    return `${day}/${month}/${year.slice(-2)}`;
+}
+
+// UPDATE JOINING AND EXPIRY DATE
+
+function updateGymMemberDates() {
+
+    dateText.textContent = formatGymDate(
+        dateValue.value
+    );
+
+    expiryText.textContent = formatGymDate(
+        addMembershipDays(dateValue.value, 30)
+    );
+}
+
+// RENDER CALENDAR
+
+function renderGymCalendar() {
+
+    calendarMonth.textContent = new Date(
+        calendarYear,
+        calendarMonthIndex,
+        1
+    ).toLocaleDateString("en-GB", {
+        month: "long",
+        year: "numeric"
+    });
+
+    calendarSelected.textContent =
+        formatGymDate(selectedDate);
+
+    const firstDay = new Date(
+        calendarYear,
+        calendarMonthIndex,
+        1
+    ).getDay();
+
+    const totalDays = new Date(
+        calendarYear,
+        calendarMonthIndex + 1,
+        0
+    ).getDate();
+
+    let html = "";
+
+    for (let i = 0; i < firstDay; i++) {
+
+        html += `<span></span>`;
+    }
+
+    for (let day = 1; day <= totalDays; day++) {
+
+        const value =
+            `${calendarYear}-` +
+            `${String(calendarMonthIndex + 1).padStart(2, "0")}-` +
+            `${String(day).padStart(2, "0")}`;
+
+        html += `
+            <button
+                type="button"
+                data-gym-date="${value}"
+                class="${value === selectedDate ? "selected" : ""}"
+            >
+                ${day}
+            </button>
+        `;
+    }
+
+    calendarDays.innerHTML = html;
+}
+
+// OPEN CALENDAR
+
+fields.querySelector("#gmJoiningTrigger").onclick = () => {
+
+    selectedDate = dateValue.value;
+
+    calendarYear = Number(selectedDate.slice(0, 4));
+
+    calendarMonthIndex =
+        Number(selectedDate.slice(5, 7)) - 1;
+
+    renderGymCalendar();
+
+    dateOverlay.hidden = false;
+};
+
+// PREVIOUS MONTH
+
+fields.querySelector("#gmDatePrev").onclick = () => {
+
+    calendarMonthIndex--;
+
+    if (calendarMonthIndex < 0) {
+
+        calendarMonthIndex = 11;
+        calendarYear--;
+    }
+
+    renderGymCalendar();
+};
+
+// NEXT MONTH
+
+fields.querySelector("#gmDateNext").onclick = () => {
+
+    calendarMonthIndex++;
+
+    if (calendarMonthIndex > 11) {
+
+        calendarMonthIndex = 0;
+        calendarYear++;
+    }
+
+    renderGymCalendar();
+};
+
+// SELECT DATE
+
+calendarDays.onclick = (e) => {
+
+    const button = e.target.closest("[data-gym-date]");
+
+    if (!button) return;
+
+    selectedDate = button.dataset.gymDate;
+
+    renderGymCalendar();
+};
+
+// CONFIRM DATE
+
+fields.querySelector("#gmDateConfirm").onclick = () => {
+
+    dateValue.value = selectedDate;
+
+    updateGymMemberDates();
+
+    dateOverlay.hidden = true;
+};
+
+// CANCEL CALENDAR
+
+fields.querySelector("#gmDateCancel").onclick = () => {
+
+    dateOverlay.hidden = true;
+};
+
+// CLOSE ON OUTSIDE CLICK
+
+dateOverlay.addEventListener("click", (e) => {
+
+    if (e.target === dateOverlay) {
+
+        dateOverlay.hidden = true;
+    }
+});
+
+// DEFAULT DATE
+
+updateGymMemberDates();
 
         const submit = dialog.querySelector(
             '#form button[type="submit"]'
@@ -10063,7 +10504,7 @@ function renderTrainerReports(content) {
 
         <section class="gt-report-revenue">
 
-            <span>Total Revenue</span>
+            <span>Money Received</span>
 
             <strong id="gtReportRevenue"></strong>
 
@@ -14886,5 +15327,1370 @@ go = function (nextPage) {
         }
 
     }, true);
+
+})();
+/* Hide headings on main dashboard pages */
+
+(function () {
+
+    function updateMainPageHeading() {
+
+        const bar = document.getElementById("gmUniversalBack");
+
+        if (!bar) return;
+
+        const heading = bar.querySelector("strong")
+            ?.textContent.trim();
+
+        const hideHeading = window.innerWidth <= 767 &&
+            ["Members", "Payments", "Reports"].includes(heading);
+
+        bar.style.setProperty(
+            "display",
+            hideHeading ? "none" : "",
+            hideHeading ? "important" : ""
+        );
+    }
+
+    const observer = new MutationObserver(
+        updateMainPageHeading
+    );
+
+    observer.observe(
+        document.getElementById("workspace"),
+        {
+            childList: true,
+            subtree: true,
+            characterData: true
+        }
+    );
+
+    window.addEventListener("resize", updateMainPageHeading);
+
+    updateMainPageHeading();
+
+})();
+/* ==========================================
+   GYM OS — PREMIUM REPORTS DASHBOARD
+========================================== */
+
+(function () {
+
+    const oldReports = renderFinancialReports;
+    function svg(name) {
+
+    const icons = {
+
+        chart: `
+            <path d="M3 3v18h18"/>
+            <rect x="7" y="12" width="3" height="6" rx="1"/>
+            <rect x="12" y="8" width="3" height="10" rx="1"/>
+            <rect x="17" y="4" width="3" height="14" rx="1"/>
+        `,
+
+        users: `
+            <circle cx="9" cy="7" r="3"/>
+            <path d="M3 21v-3a6 6 0 0 1 12 0v3"/>
+            <path d="M16 4a3 3 0 0 1 0 6"/>
+            <path d="M17 13a5 5 0 0 1 4 5v3"/>
+        `,
+
+        check: `
+            <circle cx="12" cy="12" r="9"/>
+            <path d="m8 12 3 3 5-6"/>
+        `,
+
+        clock: `
+            <circle cx="12" cy="12" r="9"/>
+            <path d="M12 7v5l4 2"/>
+        `,
+
+        wallet: `
+            <rect x="3" y="5" width="18" height="15" rx="3"/>
+            <path d="M3 10h18"/>
+            <path d="M16 15h2"/>
+        `
+    };
+
+    return `
+        <svg xmlns="http://www.w3.org/2000/svg"
+            width="24"
+            height="24"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round">
+
+            ${icons[name] || icons.chart}
+
+        </svg>
+    `;
+}
+    let selectedMonth = month();
+    let reportScreen = "Overview";
+    let chartMode = "Month";
+    let expiryMode = "Expiring";
+    let paymentMode = "All";
+
+    const reportIcons = {
+        Revenue: "chart",
+        Member: "users",
+        Payment: "wallet",
+        Expiry: "clock"
+    };
+
+    function reportData() {
+
+        const paid = db.payments.filter(paymentPaid);
+
+        const monthly = paid.filter(p =>
+            String(p.date || "").startsWith(selectedMonth)
+        );
+
+        const members = Array.from(
+            new Map(db.members.map(m => [m.id, m])).values()
+        );
+
+        const active = members.filter(m =>
+            status(m) === "Active"
+        );
+
+        const expired = members.filter(m =>
+            status(m) === "Expired"
+        );
+
+        const expiring = members.filter(m =>
+            status(m) === "Expiring"
+        );
+
+        const inactive = members.filter(m =>
+            !["Active", "Expired", "Expiring"].includes(status(m))
+        );
+
+        const pending = members
+            .map(m => currentPayment(m))
+            .filter(p => p && !paymentPaid(p))
+            .reduce((s, p) =>
+                s + Number(p.dueAmount || 0), 0
+            );
+
+        const cash = sum(monthly.filter(p =>
+            String(p.method).toLowerCase() === "cash"
+        ));
+
+        const upi = sum(monthly.filter(p =>
+            String(p.method).toLowerCase() === "upi"
+        ));
+
+        return {
+            paid,
+            monthly,
+            members,
+            active,
+            expired,
+            expiring,
+            inactive,
+            pending,
+            cash,
+            upi,
+            revenue: sum(monthly)
+        };
+    }
+
+    function monthKey(offset = 0) {
+
+        const d = new Date(selectedMonth + "-01T12:00:00");
+
+        d.setMonth(d.getMonth() + offset);
+
+        return d.getFullYear() + "-" +
+            String(d.getMonth() + 1).padStart(2, "0");
+    }
+
+    function monthLabel(key) {
+
+        return new Date(key + "-01T12:00:00")
+            .toLocaleDateString("en-GB", {
+                month: "short",
+                year: "numeric"
+            });
+    }
+
+    function monthPicker() {
+
+        return `
+            <input type="month"
+                class="gr-month"
+                aria-label="Report month"
+                value="${esc(selectedMonth)}"
+                onchange="gymReportMonth(this.value)">
+        `;
+    }
+
+    function metric(icon, value, label, color) {
+
+        return `
+            <div class="gr-metric">
+                <span class="gr-icon ${color}">
+                    ${svg(icon)}
+                </span>
+
+                <div>
+                    <strong>${value}</strong>
+                    <small>${label}</small>
+                </div>
+            </div>
+        `;
+    }
+
+    function revenueCard(data) {
+
+        const previous = sum(data.paid.filter(p =>
+            String(p.date || "").startsWith(monthKey(-1))
+        ));
+
+        const growth = previous > 0
+            ? ((data.revenue - previous) / previous * 100)
+            : null;
+
+        return `
+            <section class="gr-hero">
+
+              <span>Money Received</span>
+
+                <strong>${money(data.revenue)}</strong>
+
+                <div class="gr-growth">
+
+                    <b class="${growth !== null && growth < 0
+                        ? "gr-negative" : ""}">
+
+                        ${growth === null
+                            ? "No comparison"
+                            : `${growth >= 0 ? "↑ +" : "↓ "}${growth.toFixed(1)}%`
+                        }
+
+                    </b>
+
+                    <small>vs ${monthLabel(monthKey(-1))}</small>
+
+                </div>
+
+                <div class="gr-bars" aria-hidden="true">
+                    <i></i>
+                    <i></i>
+                    <i></i>
+                    <i></i>
+                </div>
+
+            </section>
+        `;
+    }
+
+    function revenueChart(data) {
+
+        let points = [];
+
+        if (chartMode === "Week") {
+
+            const lastDay = new Date(
+                Number(selectedMonth.slice(0, 4)),
+                Number(selectedMonth.slice(5, 7)),
+                0
+            ).getDate();
+
+            points = Array.from(
+                { length: Math.ceil(lastDay / 7) },
+                (_, i) => {
+
+                    const start = i * 7 + 1;
+                    const end = Math.min(start + 6, lastDay);
+
+                    return {
+                        label: `W${i + 1}`,
+                        value: sum(data.monthly.filter(p => {
+                            const day = Number(
+                                String(p.date || "").slice(8, 10)
+                            );
+                            return day >= start && day <= end;
+                        }))
+                    };
+                }
+            );
+
+        } else if (chartMode === "Year") {
+
+            points = Array.from({ length: 12 }, (_, i) => {
+
+                const key = selectedMonth.slice(0, 4) +
+                    "-" + String(i + 1).padStart(2, "0");
+
+                return {
+                    label: monthLabel(key).split(" ")[0],
+                    value: sum(data.paid.filter(p =>
+                        String(p.date || "").startsWith(key)
+                    ))
+                };
+            });
+
+        } else {
+
+            points = Array.from({ length: 6 }, (_, i) => {
+
+                const key = monthKey(i - 5);
+
+                return {
+                    label: monthLabel(key).split(" ")[0],
+                    value: sum(data.paid.filter(p =>
+                        String(p.date || "").startsWith(key)
+                    ))
+                };
+            });
+        }
+
+        const highest = Math.max(
+            1, ...points.map(p => p.value)
+        );
+
+        const step = Math.max(
+            1, Math.ceil(highest / 4)
+        );
+
+        const max = step * 4;
+
+        const coords = points.map((p, i) => ({
+            x: 45 + i * 275 / Math.max(1, points.length - 1),
+            y: 145 - p.value / max * 115,
+            ...p
+        }));
+
+        const line = coords.map((p, i) =>
+            `${i === 0 ? "M" : "L"} ${p.x} ${p.y}`
+        ).join(" ");
+
+        const area = line + " L 320 145 L 45 145 Z";
+
+        return `
+            <section class="gr-card gr-chart-card">
+
+                <div class="gr-section-head">
+
+                    <h3>${svg("chart")} Revenue Trend</h3>
+
+                    <div class="gr-switch">
+                        ${["Week", "Month", "Year"].map(mode => `
+                            <button
+                                class="${chartMode === mode ? "selected" : ""}"
+                                onclick="gymReportChart('${mode}')">
+                                ${mode}
+                            </button>
+                        `).join("")}
+                    </div>
+
+                </div>
+
+                <svg class="gr-chart"
+                    viewBox="0 0 345 175"
+                    role="img"
+                    aria-label="Revenue trend chart">
+
+                    <defs>
+                        <linearGradient id="grChartFill"
+                            x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%"
+                                stop-color="#168aff"
+                                stop-opacity=".38"/>
+                            <stop offset="100%"
+                                stop-color="#168aff"
+                                stop-opacity=".02"/>
+                        </linearGradient>
+                    </defs>
+
+                    ${Array.from({ length: 5 }, (_, i) => {
+
+                        const y = 30 + i * 28.75;
+                        const value = max - i * step;
+
+                        return `
+                            <line x1="45" y1="${y}"
+                                x2="325" y2="${y}"
+                                stroke="currentColor"
+                                opacity=".12"/>
+
+                            <text x="36" y="${y + 4}"
+                                text-anchor="end"
+                                font-size="10"
+                                fill="currentColor">
+
+                                ${value >= 1000
+                                    ? (value / 1000).toFixed(1).replace(/\.0$/, "") + "K"
+                                    : value}
+
+                            </text>
+                        `;
+                    }).join("")}
+
+                    <path d="${area}"
+                        fill="url(#grChartFill)"/>
+
+                    <path d="${line}"
+                        fill="none"
+                        stroke="#087aff"
+                        stroke-width="2.8"
+                        stroke-linejoin="round"
+                        stroke-linecap="round"/>
+
+                    ${coords.map(p => `
+                        <circle cx="${p.x}" cy="${p.y}"
+                            r="3.8" fill="#087aff"
+                            stroke="white" stroke-width="1.5">
+                            <title>${p.label}: ${money(p.value)}</title>
+                        </circle>
+
+                        <text x="${p.x}" y="164"
+                            text-anchor="middle"
+                            font-size="${chartMode === "Year" ? 8 : 11}"
+                            fill="currentColor">
+                            ${p.label}
+                        </text>
+                    `).join("")}
+
+                </svg>
+
+            </section>
+        `;
+    }
+
+    function downloadButton(type) {
+
+        return `
+            <button class="gr-download"
+                onclick="gymReportDownload('${type}')">
+                ↓ Download ${type === "Full" ? "Full Report" : "Report"} (PDF)
+            </button>
+        `;
+    }
+
+    function overview(data) {
+
+        return `
+
+            <div class="gr-heading">
+                <div>
+                    <h2>Reports</h2>
+                    <small>Track your gym performance</small>
+                </div>
+                ${monthPicker()}
+            </div>
+
+            ${revenueCard(data)}
+
+            <div class="gr-metrics">
+
+                ${metric("users", data.members.length,
+                    "Total Members", "blue")}
+
+                ${metric("check",
+                    data.active.length + data.expiring.length,
+                    "Active Members", "green")}
+
+               ${metric("clock",
+    data.expired.length + data.inactive.length,
+    "Inactive Members", "pink")}
+                ${metric("wallet", money(data.pending),
+                    "Pending Fees", "orange")}
+
+            </div>
+
+          
+
+            <section class="gr-card">
+
+                <div class="gr-section-head">
+                    <h3>Reports & Downloads</h3>
+                </div>
+
+                <div class="gr-shortcuts">
+
+                    ${Object.entries(reportIcons).map(([name, icon]) => `
+                        <button onclick="gymOpenReport('${name}')">
+
+                            ${svg(icon)}
+
+                            <strong>${name}<br>Report</strong>
+
+                        </button>
+                    `).join("")}
+
+                </div>
+
+            </section>
+
+            ${downloadButton("Full")}
+        `;
+    }
+
+   function detailHeader(title) {
+
+    return `
+        <div class="gr-detail-head">
+
+            <button type="button"
+                class="gr-back"
+                aria-label="Back to reports"
+                onclick="gymOpenReport('Overview')">
+
+                <svg viewBox="0 0 24 24"
+                    width="22"
+                    height="22"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2.2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round">
+
+                    <path d="m15 18-6-6 6-6"/>
+
+                </svg>
+
+            </button>
+
+            <h2>${title} Report</h2>
+
+        </div>
+
+        ${monthPicker()}
+    `;
+}
+
+    function reportRow(label, value) {
+
+        return `
+            <div class="gr-row">
+                <span>${label}</span>
+                <strong>${value}</strong>
+            </div>
+        `;
+    }
+
+    function memberRows(members) {
+
+        return members.length
+            ? members.map(m => `
+                <div class="gr-row">
+
+                    <span>
+                        <strong>${esc(m.name || "Member")}</strong>
+                    </span>
+
+                    <b class="gr-status">
+                ${["Active", "Expiring"].includes(status(m))
+    ? "Active"
+    : "Inactive"}
+                    </b>
+
+                </div>
+            `).join("")
+            : `<p class="gr-empty">No members found.</p>`;
+    }
+
+    function grNewIcon(name) {
+    const icons = {
+        cash: `<rect x="3" y="5" width="18" height="14" rx="3"/>
+               <circle cx="12" cy="12" r="3"/>`,
+
+        upi: `<path d="M5 4l14 8-14 8 4-8z"/>`,
+
+        wallet: `<rect x="3" y="5" width="18" height="15" rx="3"/>
+                 <path d="M16 10h5v5h-5a2.5 2.5 0 010-5z"/>`,
+
+        users: `<circle cx="9" cy="7" r="4"/>
+                <path d="M2 21v-3a7 7 0 0114 0v3M17 4a4 4 0 010 8M22 21v-3a6 6 0 00-4-5"/>`,
+
+        active: `<circle cx="12" cy="12" r="9"/>
+                 <path d="m8 12 3 3 5-6"/>`,
+
+        inactive: `<circle cx="12" cy="12" r="9"/>
+                   <path d="m9 9 6 6m0-6-6 6"/>`,
+
+        calendar: `<rect x="3" y="5" width="18" height="16" rx="3"/>
+                   <path d="M7 3v4M17 3v4M3 10h18M8 15h3m3 0h2"/>`,
+
+        chart: `<path d="M3 3v18h18M7 17v-5h3v5M12 17V8h3v9M17 17V4h3v13"/>`,
+
+        layers: `<path d="m12 3 9 5-9 5-9-5zM3 12l9 5 9-5M3 16l9 5 9-5"/>`
+    };
+
+    return `
+        <svg viewBox="0 0 24 24"
+             fill="none"
+             stroke="currentColor"
+             stroke-width="1.8"
+             stroke-linecap="round"
+             stroke-linejoin="round"
+             aria-hidden="true">
+            ${icons[name] || icons.wallet}
+        </svg>
+    `;
+}
+
+function grNewInitials(name) {
+    return String(name || "Member")
+        .trim()
+        .split(/\s+/)
+        .slice(0, 2)
+        .map(word => word.charAt(0))
+        .join("")
+        .toUpperCase();
+}
+
+function grNewEmpty(icon, title, description) {
+    return `
+        <div class="grn-empty">
+            <div class="grn-empty-icon">
+                ${grNewIcon(icon)}
+            </div>
+
+            <strong>${title}</strong>
+            <p>${description}</p>
+        </div>
+    `;
+}
+
+function detail(data) {
+
+    let content = "";
+
+    const activeCount =
+        data.active.length + data.expiring.length;
+
+    const inactiveCount =
+        data.members.length - activeCount;
+
+    const inactiveMembers = data.members.filter(m =>
+        !data.active.includes(m) &&
+        !data.expiring.includes(m)
+    );
+
+    function newMemberRows(members) {
+
+        if (!members.length) {
+            return grNewEmpty(
+                "users",
+                "No members found",
+                "No members are available in this list."
+            );
+        }
+
+        return members.map(m => {
+
+            const name = m.name || "Member";
+
+            const isActive =
+                data.active.includes(m) ||
+                data.expiring.includes(m);
+
+            return `
+                <div class="grn-list-row">
+
+                    <div class="grn-avatar">
+                        ${esc(grNewInitials(name))}
+                    </div>
+
+                    <div class="grn-list-info">
+                        <strong>${esc(name)}</strong>
+                    </div>
+
+                    <span class="grn-status ${
+                        isActive ? "active" : "inactive"
+                    }">
+                        ${isActive ? "Active" : "Inactive"}
+                    </span>
+
+                </div>
+            `;
+        }).join("");
+    }
+
+    // =====================================
+    // REVENUE REPORT
+    // =====================================
+
+    if (reportScreen === "Revenue") {
+
+        const rows = [
+            ["cash", "Cash Payments", data.cash, "green"],
+            ["upi", "UPI Payments", data.upi, "blue"],
+            [
+                "layers",
+                "Other Payments",
+                data.revenue - data.cash - data.upi,
+                "purple"
+            ]
+        ];
+
+        content = `
+            <section class="grn-revenue">
+
+                <div class="grn-blue-heading">
+                    ${grNewIcon("chart")}
+                    <strong>Revenue Summary</strong>
+                </div>
+
+                <div class="grn-revenue-body">
+
+                    ${rows.map(([icon, label, value, color]) => `
+                        <div class="grn-money-row">
+
+                            <div class="grn-icon ${color}">
+                                ${grNewIcon(icon)}
+                            </div>
+
+                            <span>${label}</span>
+
+                            <strong>${money(value)}</strong>
+
+                        </div>
+                    `).join("")}
+
+                </div>
+
+                <div class="grn-total">
+
+                    ${grNewIcon("wallet")}
+
+                    <span>Total Collections</span>
+
+                    <strong>${money(data.revenue)}</strong>
+
+                </div>
+
+            </section>
+        `;
+    }
+
+    // =====================================
+    // MEMBER REPORT
+    // =====================================
+
+    else if (reportScreen === "Member") {
+
+        content = `
+            <div class="grn-member-grid">
+
+                <div class="grn-member-stat active">
+
+                    ${grNewIcon("active")}
+
+                    <strong>${activeCount}</strong>
+
+                    <span>Active Members</span>
+
+                </div>
+
+                <div class="grn-member-stat inactive">
+
+                    ${grNewIcon("inactive")}
+
+                    <strong>${inactiveCount}</strong>
+
+                    <span>Inactive Members</span>
+
+                </div>
+
+            </div>
+
+            <section class="grn-panel">
+
+                <div class="grn-panel-heading">
+
+                    ${grNewIcon("users")}
+
+                    <strong>
+                        Member List (${data.members.length})
+                    </strong>
+
+                </div>
+
+                <div class="grn-list">
+
+                    ${newMemberRows(data.members)}
+
+                </div>
+
+            </section>
+        `;
+    }
+
+    // =====================================
+    // PAYMENT REPORT
+    // =====================================
+
+    else if (reportScreen === "Payment") {
+
+        const records = data.monthly.filter(p =>
+            paymentMode === "All" ||
+            String(p.method).toLowerCase() ===
+                paymentMode.toLowerCase()
+        );
+
+        const totals = {
+            All: data.revenue,
+            Cash: data.cash,
+            UPI: data.upi
+        };
+
+        content = `
+            <div class="grn-payment-tabs">
+
+                ${["All", "Cash", "UPI"].map(mode => `
+                    <button
+                        class="${paymentMode === mode ? "selected" : ""}"
+                        onclick="gymReportPayment('${mode}')">
+
+                        <strong>${mode}</strong>
+
+                        <small>${money(totals[mode])}</small>
+
+                    </button>
+                `).join("")}
+
+            </div>
+
+            <div class="grn-payment-total">
+
+                <div class="grn-wallet-art">
+                    ${grNewIcon("wallet")}
+                </div>
+
+                <div>
+
+                    <span>Total Received</span>
+
+                    <strong>${money(sum(records))}</strong>
+
+                </div>
+
+            </div>
+
+            <section class="grn-panel">
+
+                <div class="grn-panel-heading">
+
+                    ${grNewIcon("wallet")}
+
+                    <strong>Payment Records</strong>
+
+                </div>
+
+                <div class="grn-list">
+
+                    ${records.length
+                        ? records.slice().sort((a, b) =>
+                            String(b.date || "").localeCompare(
+                                String(a.date || "")
+                            )
+                        ).map(p => {
+
+                            const name =
+                                member(p.memberId)?.name ||
+                                p.memberName ||
+                                "Member";
+
+                            return `
+                                <div class="grn-list-row">
+
+                                    <div class="grn-avatar">
+                                        ${esc(grNewInitials(name))}
+                                    </div>
+
+                                    <div class="grn-list-info">
+
+                                        <strong>${esc(name)}</strong>
+
+                                        <small>
+                                            ${esc(p.date || "")}
+                                            ·
+                                            ${esc(p.method || "")}
+                                        </small>
+
+                                    </div>
+
+                                    <strong class="grn-received">
+                                        ${money(p.amount)}
+                                    </strong>
+
+                                </div>
+                            `;
+
+                        }).join("")
+                        : grNewEmpty(
+                            "wallet",
+                            "No payments found",
+                            "No payment records for this selection."
+                        )
+                    }
+
+                </div>
+
+            </section>
+        `;
+    }
+
+    // =====================================
+    // EXPIRY REPORT
+    // =====================================
+
+    else if (reportScreen === "Expiry") {
+
+        const expiringSelected =
+            expiryMode === "Expiring";
+
+        const members = expiringSelected
+            ? data.expiring
+            : inactiveMembers;
+
+        content = `
+            <div class="grn-expiry-tabs">
+
+                <button
+                    class="${expiringSelected ? "selected" : ""}"
+                    onclick="gymReportExpiry('Expiring')">
+
+                    ${grNewIcon("calendar")}
+
+                    <strong>
+                        Expiring Soon (${data.expiring.length})
+                    </strong>
+
+                </button>
+
+                <button
+                    class="${!expiringSelected ? "selected" : ""}"
+                    onclick="gymReportExpiry('Expired')">
+
+                    ${grNewIcon("inactive")}
+
+                    <strong>
+                        Inactive (${inactiveCount})
+                    </strong>
+
+                </button>
+
+            </div>
+
+            <section class="grn-panel">
+
+                ${members.length
+                    ? newMemberRows(members)
+                    : grNewEmpty(
+                        "calendar",
+                        "No members found",
+                        expiringSelected
+                            ? "There are no members expiring soon."
+                            : "There are no inactive members."
+                    )
+                }
+
+            </section>
+        `;
+    }
+
+    return detailHeader(reportScreen) + `
+        <div class="grn-detail grn-${reportScreen.toLowerCase()}">
+            ${content}
+        </div>
+    `;
+}
+
+    function renderPremiumReports() {
+
+        const data = reportData();
+
+        document.getElementById("app").innerHTML = `
+            <div class="gr-dashboard">
+
+                ${reportScreen === "Overview"
+                    ? overview(data)
+                    : detail(data)}
+
+            </div>
+        `;
+    }
+
+    window.gymOpenReport = function (screen) {
+
+        reportScreen = screen;
+
+        renderPremiumReports();
+
+       window.scrollTo(0, 0);
+
+document.getElementById("app").scrollTop = 0;
+
+document.querySelector("#workspace main").scrollTop = 0;
+    };
+
+    window.gymReportMonth = function (value) {
+
+        if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(value)) return;
+
+        selectedMonth = value;
+        renderPremiumReports();
+    };
+
+    window.gymReportChart = function (mode) {
+
+        chartMode = mode;
+        renderPremiumReports();
+    };
+
+    window.gymReportExpiry = function (mode) {
+
+        expiryMode = mode;
+        renderPremiumReports();
+    };
+
+    window.gymReportPayment = function (mode) {
+
+        paymentMode = mode;
+        renderPremiumReports();
+    };
+
+    window.gymReportDownload = function (type) {
+
+        const data = reportData();
+
+        const payments = data.monthly.filter(p =>
+            type !== "Payment" ||
+            paymentMode === "All" ||
+            String(p.method).toLowerCase() === paymentMode.toLowerCase()
+        );
+
+        const paymentRows = payments.map(p => `
+            <tr>
+                <td>${esc(p.date || "")}</td>
+                <td>${esc(member(p.memberId)?.name ||
+                    p.memberName || "Member")}</td>
+                <td>${esc(p.method || "")}</td>
+                <td>${money(p.amount)}</td>
+            </tr>
+        `).join("");
+
+        const members = type === "Expiry"
+            ? expiryMode === "Expired"
+               ? [...data.expired, ...data.inactive]
+: data.expiring
+            : data.members;
+
+        const memberTable = members.map(m => `
+            <tr>
+                <td>${esc(m.name || "Member")}</td>
+                <td>${esc(status(m))}</td>
+            </tr>
+        `).join("");
+
+        const printWindow = window.open("", "_blank");
+
+        if (!printWindow) {
+            alert("Please allow popups to export your report.");
+            return;
+        }
+
+        printWindow.opener = null;
+
+        printWindow.document.write(`
+            <!DOCTYPE html>
+            <html>
+            <head>
+                <meta charset="UTF-8">
+                <title>GYM OS - ${type} Report</title>
+
+                <style>
+                    body {
+                        font-family: Arial, sans-serif;
+                        padding: 30px;
+                        color: #14213d;
+                    }
+                    h1 { color: #0758dc; }
+                    table {
+                        width: 100%;
+                        border-collapse: collapse;
+                        margin: 20px 0;
+                    }
+                    td, th {
+                        padding: 12px;
+                        border: 1px solid #ddd;
+                        text-align: left;
+                    }
+                    th {
+                        background: #edf4ff;
+                    }
+                    tr {
+                        break-inside: avoid;
+                    }
+                </style>
+
+            </head>
+            <body>
+
+                <h1>GYM OS</h1>
+                <h2>${type} Report</h2>
+                <p>Revenue period: ${monthLabel(selectedMonth)}</p>
+                <p>Membership figures reflect current status.</p>
+
+                ${["Full", "Revenue"].includes(type) ? `
+                    <h3>Financial Summary</h3>
+                    <p>Total Revenue: ${money(data.revenue)}</p>
+                    <p>Cash Received: ${money(data.cash)}</p>
+                    <p>UPI Received: ${money(data.upi)}</p>
+                    <p>Current Pending Fees: ${money(data.pending)}</p>
+                ` : ""}
+
+                ${["Full", "Payment"].includes(type) ? `
+                    <h3>Payment Records</h3>
+                    <table>
+                        <tr>
+                            <th>Date</th>
+                            <th>Member</th>
+                            <th>Method</th>
+                            <th>Amount</th>
+                        </tr>
+                        ${paymentRows}
+                    </table>
+                ` : ""}
+
+                ${["Full", "Member", "Expiry"].includes(type) ? `
+                    <h3>Membership Records</h3>
+                    <table>
+                        <tr>
+                            <th>Member</th>
+                            <th>Status</th>
+                        </tr>
+                        ${memberTable}
+                    </table>
+                ` : ""}
+
+                <p>Generated by GYM OS</p>
+
+            </body>
+            </html>
+        `);
+
+        printWindow.document.close();
+        printWindow.focus();
+        printWindow.print();
+    };
+
+   renderFinancialReports = function () {
+
+    if (!matchMedia("(max-width: 767px)").matches) {
+        return oldReports.apply(this, arguments);
+    }
+
+    reportScreen = "Overview";
+
+    renderPremiumReports();
+
+};
+
+const previousPremiumRender = render;
+
+render = function (...args) {
+
+    const result = previousPremiumRender.apply(this, args);
+
+    if (
+        matchMedia("(max-width: 767px)").matches &&
+        page === "Reports" &&
+        !document.getElementById("workspace").hidden &&
+        !document.querySelector("#app .gr-dashboard")
+    ) {
+
+        renderPremiumReports();
+
+    }
+
+    return result;
+
+};
+
+})();
+/* =========================================
+   GYM OS — HOME QUICK ACTION POPUP
+========================================= */
+
+(function () {
+
+    const workspace = document.getElementById("workspace");
+    const mobile = matchMedia("(max-width: 767px)");
+
+    const popupPages = [
+        "Members",
+        "Payments",
+        "Reports"
+    ];
+
+    const previousGo = go;
+    const previousRender = render;
+
+    let popupPage = null;
+
+    function updateQuickPopup() {
+
+        const active =
+            mobile.matches &&
+            !workspace.hidden &&
+            popupPage !== null &&
+            page === popupPage;
+
+        document.body.classList.toggle(
+            "gym-action-popup-open",
+            active
+        );
+
+        let shell = document.getElementById(
+            "gymActionPopupShell"
+        );
+
+        if (!active) {
+            shell?.remove();
+            return;
+        }
+
+        if (!shell) {
+
+            shell = document.createElement("div");
+
+            shell.id = "gymActionPopupShell";
+
+            shell.innerHTML = `
+                <div class="gap-backdrop"></div>
+
+                <div class="gap-panel">
+
+                    <div class="gap-header">
+
+                        <div class="gap-title">
+                            <strong id="gapPageTitle"></strong>
+                        </div>
+
+                        <button type="button"
+                            class="gap-close"
+                            aria-label="Close popup"
+                            onclick="closeGymActionPopup()">
+
+                            <svg viewBox="0 0 24 24"
+                                width="22"
+                                height="22"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="2.4"
+                                stroke-linecap="round">
+
+                                <path d="M6 6l12 12M18 6L6 18"/>
+
+                            </svg>
+
+                        </button>
+
+                    </div>
+
+                </div>
+            `;
+
+            workspace.appendChild(shell);
+        }
+
+        document.getElementById(
+            "gapPageTitle"
+        ).textContent = popupPage;
+
+    }
+
+    window.openGymHomePage = function (name) {
+
+        if (
+            !mobile.matches ||
+            !popupPages.includes(name)
+        ) {
+            popupPage = null;
+            gymQuickPage = null;
+            go(name);
+            return;
+        }
+
+        popupPage = name;
+        gymQuickPage = name;
+
+        go(name);
+
+        updateQuickPopup();
+
+    };
+
+    window.closeGymActionPopup = function () {
+
+        popupPage = null;
+        gymQuickPage = null;
+
+        document.body.classList.remove(
+            "gym-action-popup-open"
+        );
+
+        document.getElementById(
+            "gymActionPopupShell"
+        )?.remove();
+
+        go("Overview");
+
+    };
+
+    go = function (nextPage) {
+
+        if (nextPage !== popupPage) {
+            popupPage = null;
+        }
+
+        const result = previousGo.apply(
+            this, arguments
+        );
+
+        updateQuickPopup();
+
+        return result;
+
+    };
+
+    render = function () {
+
+        const result = previousRender.apply(
+            this, arguments
+        );
+
+        updateQuickPopup();
+
+        return result;
+
+    };
+
+    document.addEventListener("keydown", e => {
+
+        if (
+            e.key === "Escape" &&
+            popupPage &&
+            !document.querySelector("dialog[open]")
+        ) {
+            closeGymActionPopup();
+        }
+
+    });
+
+    mobile.addEventListener(
+        "change",
+        updateQuickPopup
+    );
 
 })();
