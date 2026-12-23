@@ -1,0 +1,257 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GYM OS — Connecting</title>
+<link rel="manifest" href="/manifest.webmanifest">
+
+<meta name="apple-mobile-web-app-capable"
+      content="yes">
+
+<meta name="apple-mobile-web-app-title"
+      content="GYM OS">
+
+<meta name="apple-mobile-web-app-status-bar-style"
+      content="default">
+
+<meta name="theme-color" content="#f0f1f4">
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100dvh;
+    display: grid;
+    place-items: center;
+    background: linear-gradient(
+        145deg, #fafbfc, #d6dae1, #f0f1f4
+    );
+    font-family: -apple-system, BlinkMacSystemFont,
+        "Segoe UI", sans-serif;
+    color: #171717;
+}
+
+.loader {
+    width: min(280px, 85vw);
+    text-align: center;
+    animation: fade .6s ease-out;
+}
+
+.logo {
+    width: 70px;
+    height: 70px;
+    margin: auto;
+    display: grid;
+    place-items: center;
+    border: 1px solid white;
+    border-radius: 24px;
+    background: #ffffff88;
+    box-shadow: 0 8px 30px #00000015;
+}
+
+h1 {
+    font-size: 44px;
+    letter-spacing: -2.5px;
+    margin: 18px 0 5px;
+}
+
+p {
+    color: #656870;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.progress {
+    height: 5px;
+    border-radius: 20px;
+    background: #bfc4ce;
+    overflow: hidden;
+    margin: 36px 0 20px;
+}
+
+.bar {
+    width: 35%;
+    height: 100%;
+    border-radius: 20px;
+    background: #171717;
+    animation: loading 1.6s ease-in-out infinite;
+}
+
+#message {
+    font-size: 14px;
+    font-weight: 600;
+}
+
+#retry {
+    border: 0;
+    border-radius: 30px;
+    padding: 12px 30px;
+    background: #171717;
+    color: white;
+    cursor: pointer;
+    margin-top: 16px;
+}
+
+.security {
+    margin-top: 35px;
+    font-size: 10px;
+    letter-spacing: 1px;
+    color: #777;
+}
+
+@keyframes loading {
+    from { transform: translateX(-100%); }
+    to { transform: translateX(390%); }
+}
+
+@keyframes fade {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .bar, .loader { animation: none; }
+}
+</style>
+</head>
+
+<body>
+
+<div class="loader">
+
+    <div class="logo">
+        <svg width="36" height="36"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round">
+            <path d="M3 9v6M7 5v14M17 5v14M21 9v6M7 12h10"/>
+        </svg>
+    </div>
+
+    <h1>GYMOS.</h1>
+
+    <p>Your Gym. Your Control.</p>
+
+    <div class="progress" id="progress">
+        <div class="bar"></div>
+    </div>
+
+    <div id="message" role="status">
+        Connecting to secure server...
+    </div>
+
+    <p id="description">
+        Please wait a moment.
+    </p>
+
+    <button id="retry" hidden>Try Again</button>
+
+    <div class="security">
+        SECURE GYM MANAGEMENT
+    </div>
+
+</div>
+
+<script>
+
+const APP_URL = "/app";
+
+const message = document.getElementById("message");
+const description = document.getElementById("description");
+const retry = document.getElementById("retry");
+const progress = document.getElementById("progress");
+
+const wait = ms => new Promise(resolve =>
+    setTimeout(resolve, ms)
+);
+
+let running = false;
+
+async function connect() {
+
+    if (running) return;
+
+    running = true;
+    retry.hidden = true;
+    progress.hidden = false;
+
+    const started = Date.now();
+
+    while (Date.now() - started < 120000) {
+
+        const seconds = (Date.now() - started) / 1000;
+
+        message.textContent =
+            seconds < 10
+                ? "Connecting to secure server..."
+                : seconds < 30
+                ? "Initializing GYM OS..."
+                : seconds < 60
+                ? "Preparing your workspace..."
+                : "Still connecting to your workspace...";
+
+        description.textContent =
+            "Please wait. This may take a moment.";
+
+        try {
+
+            const response = await fetch(
+                "/health",
+                {
+                    cache: "no-store",
+                    signal: AbortSignal.timeout(25000)
+                }
+            );
+
+            if (response.ok) {
+
+                const data = await response.json();
+
+               if (data.ready === true) {
+
+                    message.textContent = "Workspace ready!";
+                    description.textContent = "Opening GYM OS...";
+
+                    await wait(350);
+
+                    location.replace(APP_URL);
+
+                    return;
+
+                }
+
+            }
+
+        } catch (error) {
+            // Server may still be waking up.
+        }
+
+        await wait(2500);
+
+    }
+
+    running = false;
+    progress.hidden = true;
+
+    message.textContent = "Unable to connect";
+    description.textContent =
+        "The server is taking longer than expected.";
+
+    retry.hidden = false;
+
+}
+
+retry.addEventListener("click", connect);
+
+connect();
+
+</script>
+
+</body>
+</html>

@@ -71,6 +71,30 @@ function getDeviceInformation(userAgent = "") {
     return { device, os, browser };
 
 }
+/* ==========================================
+   AL.1 — ACTIVITY LOGS
+========================================== */
+
+function activityRef(uid) {
+    return store
+        .collection("gymActivityLogs")
+        .doc(uid)
+        .collection("events");
+}
+
+function activityEvent(req, type, details = {}) {
+    return {
+        type,
+
+        ...getDeviceInformation(
+            req.get("User-Agent")
+        ),
+
+        ...details,
+
+        createdAt: Date.now()
+    };
+}
 
 async function registerDeviceSession(req, user) {
 
@@ -215,7 +239,15 @@ async function registerDeviceSession(req, user) {
                 );
 
             }
+transaction.set(
+    activityRef(user.uid).doc(),
 
+    activityEvent(req, "login", {
+        provider:
+            user.firebase?.sign_in_provider ||
+            "unknown"
+    })
+);
             transaction.set(ref, {
 
                 ownerId: user.uid,
@@ -509,6 +541,41 @@ const keys=['members','payments','attendance','expenses','trainers','equipment',
 /* ==========================================
    GYM OS — FAST WORKSPACE BOOTSTRAP
 ========================================== */
+/* ==========================================
+   AL.2 — FETCH PRIVATE ACTIVITY LOGS
+========================================== */
+
+app.get("/api/activity-logs", owner,
+async (req, res) => {
+
+    try {
+
+        const snapshot = await activityRef(req.uid)
+            .orderBy("createdAt", "desc")
+            .limit(50)
+            .get();
+
+        const logs = snapshot.docs.map(doc => ({
+            id: doc.id,
+            ...doc.data()
+        }));
+
+        return res.json({ logs });
+
+    } catch (error) {
+
+        console.error(
+            "Activity logs:",
+            error.code || error.message
+        );
+
+        return res.status(500).json({
+            message: "Unable to load activity logs."
+        });
+
+    }
+
+});
 
 app.get("/api/bootstrap", owner, async (req, res) => {
 
@@ -3720,18 +3787,25 @@ app.post("/api/devices/revoke", owner, async (req, res) => {
                     return false;
                 }
 
-                transaction.update(ref, {
+               transaction.update(ref, {
 
-                    status: "revoked",
+    status: "revoked",
 
-                    revokedAt: Date.now(),
+    revokedAt: Date.now(),
 
-                    revokedBy: req.deviceSessionId
+    revokedBy: req.deviceSessionId
 
-                });
+});
 
-                return true;
+transaction.set(
 
+    activityRef(req.uid).doc(),
+
+    activityEvent(req, "device_revoked")
+
+);
+
+return true;
             }
         );
 
@@ -3805,7 +3879,23 @@ async (req, res) => {
                     });
 
                 });
+if (devices.length) {
 
+    transaction.set(
+
+        activityRef(req.uid).doc(),
+
+        activityEvent(
+            req,
+            "other_devices_revoked",
+            {
+                count: devices.length
+            }
+        )
+
+    );
+
+}
                 return devices.length;
 
             }
@@ -3830,44 +3920,82 @@ async (req, res) => {
 });
 
 
-/* NORMAL DEVICE LOGOUT */
+/* ==========================================
+   NORMAL DEVICE LOGOUT
+========================================== */
 
-app.post("/api/devices/logout", owner, async (req, res) => {
+app.post("/api/devices/logout", owner,
+async (req, res) => {
 
     try {
 
-        await gymDeviceSessions
-            .doc(req.deviceSessionId)
-            .update({
+        const batch = store.batch();
 
+        batch.update(
+
+            gymDeviceSessions.doc(
+                req.deviceSessionId
+            ),
+
+            {
                 status: "signed_out",
 
                 signedOutAt: Date.now()
+            }
 
-            });
+        );
+
+        batch.set(
+
+            activityRef(req.uid).doc(),
+
+            activityEvent(req, "logout")
+
+        );
+
+        await batch.commit();
 
         return res.json({
+
             success: true
+
         });
 
     } catch (error) {
 
         return res.status(500).json({
+
             success: false,
-            message: "Unable to close device session."
+
+            message:
+                "Unable to close device session."
+
         });
 
     }
 
 });
+
+/* ==========================================
+   GYM OS — SERVE FRONTEND
+========================================== */
+
 app.use(express.static(path.join(__dirname, "public")));
 
 app.get("/", (req, res) => {
-    res.sendFile(path.join(__dirname, "public", "index.html"));
+    res.sendFile(
+        path.join(__dirname, "public", "index.html")
+    );
 });
+/* ==========================================
+   GYM OS — SERVER START
+========================================== */
 
-const PORT = process.env.PORT || 3000;
+app.listen(process.env.PORT || 3000, () => {
 
-app.listen(PORT, () => {
-    console.log(`GYM OS running on http://localhost:${PORT}`);
+    console.log(
+        "GYM OS running on http://localhost:" +
+        (process.env.PORT || 3000)
+    );
+
 });

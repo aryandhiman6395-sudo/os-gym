@@ -144,7 +144,7 @@
                     onclick="go('${label}')"
                     ${page === label ? 'aria-current="page"' : ""}>
                     ${icon(symbol)}
-                    <span>${label}</span>
+                  <span>${label === "Overview" ? "Home" : label}</span>
                     ${label === "Notifications" && alerts
                         ? '<i class="gm-dot"></i>' : ""}
                 </button>
@@ -962,6 +962,9 @@ function renderMobileReports() {
     const screen = window.matchMedia("(max-width: 767px)");
 
     const symbols = {
+        settings: '<circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4M5 5l3 3M16 16l3 3M5 19l3-3M16 8l3-3"/>',
+
+bell: '<path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/>',
         users: '<circle cx="9" cy="7" r="4"/><path d="M2 21v-3a7 7 0 0 1 14 0v3M17 4a4 4 0 0 1 0 8M22 21v-3a6 6 0 0 0-4-5"/>',
         check: '<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>',
         clock: '<circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 3"/>',
@@ -1071,7 +1074,6 @@ function renderMobileReports() {
        ===================================== */
 
 function mobileOverview() {
-
     const total = db.members.length;
 
     const inactive = db.members.filter(m =>
@@ -1080,216 +1082,158 @@ function mobileOverview() {
 
     const active = total - inactive;
 
+    const percentage = total
+        ? Math.round(active / total * 100)
+        : 0;
+
+    const expiring = db.members.filter(m =>
+        status(m) === "Expiring"
+    ).length;
+
+    const expired = db.members.filter(m =>
+        status(m) === "Expired"
+    ).length;
+
+    const firstName =
+        ownerProfile?.firstName ||
+        ownerProfile?.name?.trim().split(/\s+/)[0] ||
+        "Owner";
+
+    const actions = [
+        ["Members", "users", "Manage memberships"],
+        ["Payments", "wallet", "Collect gym fees"],
+        ["Reports", "chart", "Track performance"],
+        ["Settings", "settings", "Manage your gym"]
+    ];
+
     $("#app").innerHTML = `
+        <div class="gym-mobile-only gx-home">
 
-        <div class="gym-mobile-only gm-v2-page wk-home">
+            <div class="gx-greeting">
+              
+                <h1>Hello, ${esc(firstName)}.</h1>
+            </div>
 
-            <section class="wk-overview wk-enter">
+            <section class="gx-overview">
 
-                <div class="wk-header">
-
-                    <h2>Membership Overview</h2>
-
-                    <button type="button"
-                        class="wk-link"
-                        onclick="go('Members')"
-                        aria-label="View members">
-                        ↗
-                    </button>
-
-                </div>
-
-                <div class="wk-total-row">
+                <div class="gx-overview-top">
 
                     <div>
-
-                        <strong id="wkTotal"
-                            class="wk-total">${total}</strong>
-
-                        <small>Total Members</small>
-
+                        <span>Membership overview</span>
+                        <strong>${total}</strong>
+                        <small>Total members</small>
                     </div>
 
-                    <div class="wk-member-icon">
-
-                        <svg viewBox="0 0 120 110"
-                            xmlns="http://www.w3.org/2000/svg"
-                            aria-hidden="true">
-
-                            <defs>
-
-                                <linearGradient
-                                    id="tSilverFront"
-                                    x1="0%" y1="0%"
-                                    x2="100%" y2="100%">
-
-                                    <stop offset="0%"
-                                        stop-color="#f5f5f8"/>
-
-                                    <stop offset="45%"
-                                        stop-color="#d7d8df"/>
-
-                                    <stop offset="100%"
-                                        stop-color="#a8aab5"/>
-
-                                </linearGradient>
-
-                                <linearGradient
-                                    id="tSilverBack"
-                                    x1="0%" y1="0%"
-                                    x2="100%" y2="100%">
-
-                                    <stop offset="0%"
-                                        stop-color="#e5e6ec"/>
-
-                                    <stop offset="100%"
-                                        stop-color="#bfc1cb"/>
-
-                                </linearGradient>
-
-                            </defs>
-
-                            <ellipse cx="62" cy="99"
-                                rx="43" ry="6"
-                                fill="#c8c9d0"
-                                opacity=".35"
-                                stroke="none"/>
-
-                            <circle cx="36" cy="29"
-                                r="16"
-                                fill="url(#tSilverBack)"
-                                stroke="none"/>
-
-                            <path
-                                d="M8 79 V65 Q36 35 64 65
-                                   V79 Q36 89 8 79Z"
-                                fill="url(#tSilverBack)"
-                                stroke="none"/>
-
-                            <circle cx="76" cy="35"
-                                r="20"
-                                fill="url(#tSilverFront)"
-                                stroke="#ffffff"
-                                stroke-width="1.5"/>
-
-                            <path
-                                d="M39 88 V72 Q76 39 113 72
-                                   V88 Q76 101 39 88Z"
-                                fill="url(#tSilverFront)"
-                                stroke="#ffffff"
-                                stroke-width="1.5"/>
-
-                            <path
-                                d="M63 26 Q68 18 78 19"
+                    <div class="gx-progress">
+                        <svg viewBox="0 0 100 100">
+                            <circle
+                                cx="50" cy="50" r="40"
                                 fill="none"
-                                stroke="#ffffff"
-                                stroke-width="3"
+                                stroke="#41464e"
+                                stroke-width="7"
+                            />
+                            <circle
+                                cx="50" cy="50" r="40"
+                                fill="none"
+                                stroke="#b9d8ff"
+                                stroke-width="7"
                                 stroke-linecap="round"
-                                opacity=".65"/>
-
+                                pathLength="100"
+                                stroke-dasharray="${percentage} 100"
+                                transform="rotate(-90 50 50)"
+                            />
                         </svg>
-
+                        <b>${percentage}%</b>
                     </div>
 
                 </div>
 
-                <div class="wk-stats">
-
+                <div class="gx-membership-stats">
                     <div>
-                        <small>Active</small>
+                        <small>● Active</small>
                         <strong>${active}</strong>
                     </div>
 
                     <div>
-                        <small>Inactive</small>
+                        <small>○ Inactive</small>
                         <strong>${inactive}</strong>
                     </div>
-
                 </div>
 
             </section>
 
-            <!-- ADD NEW MEMBER -->
+            <div class="gx-section-heading">
+                <h2>Quick actions</h2>
 
-            <button type="button"
-                class="wk-add wk-enter"
-                id="gmHomeAddMember"
-                onclick="editMember()"
-                style="--wk-delay:100ms">
+                <button
+    type="button"
+    id="gmHomeAddMember"
+    class="gym-floating-add"
+    onclick="editMember()">
 
-                <div class="wk-add-text">
+    <svg viewBox="0 0 24 24"
+         fill="none"
+         stroke="currentColor"
+         stroke-width="2"
+         stroke-linecap="round">
 
-                    <strong>Add New Member</strong>
+        <path d="M12 5v14M5 12h14"/>
 
-                    <small>Start a membership</small>
+    </svg>
 
-                </div>
+    <span>Add new member</span>
 
-                <span class="wk-plus">
-                    ${svg("plus")}
-                </span>
+</button>
+            </div>
 
-            </button>
+            <div class="gx-action-grid">
 
-            <!-- WORKSPACE CARDS -->
-
-            <div class="wk-grid">
-
-                ${[
-                    ["Members", "Member directory", "users"],
-                    ["Payments", "Manage fees", "wallet"],
-                    ["Reports", "Financial records", "chart"],
-                    ["Settings", "Workspace preferences", "settings"]
-                ].map(([name, description, symbol], i) => `
-
+                ${actions.map(([name, symbol, description]) => `
                     <button type="button"
-                        class="wk-tile wk-enter"
-                        data-quick-page="${name}"
-                        style="--wk-delay:${180 + i * 80}ms">
+                        class="gx-action-card"
+                      onclick="gymOpenHomeCard('${name}')">
 
-                        <span class="wk-icon">
-
-                            ${symbol === "settings"
-                                ? `<svg viewBox="0 0 24 24"
-                                    fill="none"
-                                    stroke="currentColor"
-                                    stroke-width="1.8"
-                                    stroke-linecap="round">
-
-                                    <path d="M3 6h18
-                                             M3 12h18
-                                             M3 18h18"/>
-
-                                    <circle cx="8" cy="6" r="2"/>
-                                    <circle cx="16" cy="12" r="2"/>
-                                    <circle cx="10" cy="18" r="2"/>
-
-                                </svg>`
-                                : svg(symbol)}
-
-                        </span>
-
-                        <div class="wk-tile-text">
-
-                            <strong>${name}</strong>
-
-                            <small>${description}</small>
-
+                        <div class="gx-action-icon">
+                            ${svg(symbol)}
                         </div>
 
-                        <span class="wk-arrow">↗</span>
+                        <strong>${name}</strong>
+                        <small>${description}</small>
 
                     </button>
-
                 `).join("")}
 
             </div>
 
+            <div class="gx-section-heading gx-alert-heading">
+                <h2>Membership alerts</h2>
+                <small>Today</small>
+            </div>
+
+            <button type="button"
+                class="gx-alert-card"
+                onclick="go('Notifications')">
+
+                <div class="gx-alert-icon">
+                   ${svg("bell")}
+                </div>
+
+                <div class="gx-alert-text">
+                    <strong>Renewal reminders</strong>
+
+                    <small>
+                        ${expiring || expired
+                            ? `${expiring} expiring · ${expired} expired`
+                            : "No upcoming renewals"}
+                    </small>
+                </div>
+
+                <span class="gx-arrow">›</span>
+
+            </button>
+
         </div>
-
     `;
-
-    /* NAVIGATION */
 
 /* NAVIGATION */
 
@@ -1398,10 +1342,6 @@ const inactive = db.members.filter(m =>
                     </p>
                 </div>
 
-                <button class="gm-black-button gm-member-fab"
-                    onclick="editMember()">
-                    + Add Member
-                </button>
 
             </div>
 
@@ -1472,20 +1412,27 @@ const inactive = db.members.filter(m =>
 
         const records = db.members.filter(m =>
 
-            `${m.name} ${m.phone} ${m.id}`
-                .toLowerCase().includes(search)
+    `${m.name} ${m.phone} ${m.id}`
+        .toLowerCase().includes(search)
 
-            && (
-                filter === "All" ||
-                memberState(m) === filter
-            )
-        );
+    && (
+        filter === "All" ||
+        memberState(m) === filter
+    )
+
+).sort((a, b) =>
+    String(a.name || "").trim().localeCompare(
+        String(b.name || "").trim(),
+        "en",
+        { sensitivity: "base" }
+    )
+);
 
         $("#gmMemberList").innerHTML = records.length
 
             ? records.map(m => {
 
-                const state = memberState(m);
+                const state = status(m);
 
                 return `
 
@@ -2011,13 +1958,14 @@ const commandBalance = commandDue.reduce(
 );
         $("#app").innerHTML = `
 
-            <div class="gym-mobile-only gm-v2-page">
+           <div class="gym-mobile-only gm-v2-page gx-payments-page">
 
                 <h1 class="gm-title">Payments</h1>
 
                 <p class="gm-subtitle">
                     Track membership payments and due amounts.
                 </p>
+
 
                 <!-- PAYMENT COMMAND CENTER -->
 
@@ -2388,7 +2336,7 @@ return matchesSearch && (
     };
 
     document.querySelectorAll(
-        ".pc-performance, .pc-balance, .pc-workspace"
+        ".pc-performance, .pc-balance, .pc-workspace, .gx-monthly, .gx-due"
     ).forEach(section => {
         section.hidden = true;
     });
@@ -2426,7 +2374,7 @@ $("#pcBack").onclick = () => {
     $("#pcRecords").hidden = true;
 
     document.querySelectorAll(
-        ".pc-performance, .pc-balance, .pc-workspace"
+        ".pc-performance, .pc-balance, .pc-workspace, .gx-monthly, .gx-due"
     ).forEach(section => {
         section.hidden = false;
     });
@@ -2493,6 +2441,15 @@ $("#gmAddPayment").onclick = () => {
                         setupMemberPayment(button.dataset.setup);
                 });
         }
+
+        document.querySelectorAll("[data-gx-pay]")
+    .forEach(button => {
+
+        button.onclick = () => {
+            openPaymentDetails(button.dataset.gxPay);
+        };
+
+    });
 
         updatePayments();
     }
@@ -3738,8 +3695,8 @@ function updateMobileOwnerName() {
         ownerProfile.name?.trim().split(/\s+/)[0] ||
         "Owner";
 
-    if (element.textContent !== firstName) {
-    element.textContent = firstName;
+    if (element.textContent !== "GYM OS") {
+   element.textContent = "GYM OS";
 }
 }
 
@@ -4172,12 +4129,12 @@ function toggleGymMobileMenu() {
 
    const menuPages = [
 
-    ["Settings",
-        '<circle cx="12" cy="12" r="4"/><path d="m9 3-1 3-3 1-2 3 2 2-1 3 2 2 3-1 2 4 3-1 1-3 3-1 2-3-2-2 1-3-3-1-1-3z"/>'
-    ],
-
     ["Account",
         '<circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/>'
+    ],
+
+    ["Settings",
+        '<circle cx="12" cy="12" r="4"/><path d="m9 3-1 3-3 1-2 3 2 2-1 3 2 2 3-1 2 4 3-1 1-3 3-1 2-3-2-2 1-3-3-1-1-3z"/>'
     ]
 
 ];
@@ -4519,8 +4476,14 @@ window.matchMedia("(max-width: 767px)")
         const dx = e.changedTouches[0].clientX - startX;
         const index = swipePages.indexOf(page);
 
-       const next = dx < 0 ? index + 1 : index - 1;
+       const fromHomeCard =
+    window.gymHomeCardPage === page;
 
+const next = gymQuickPage === page
+    ? swipePages.indexOf("Overview")
+    : dx < 0
+        ? index + 1
+        : index - 1;
 const menuBackPage = swipePages.includes(page)
     ? null
     : getGymMenuBackPage();
@@ -4595,7 +4558,9 @@ moving = true;
 
 } else {
 
-    go(swipePages[next]);
+   window.gymHomeCardPage = null;
+
+go(swipePages[next]);
 
 }
 
@@ -6369,6 +6334,14 @@ document.querySelectorAll("[data-ga-action]")
         button.onclick = async () => {
 
             const action = button.dataset.gaAction;
+            if (action === "security") {
+    go("Account Security");
+    return;
+}
+            if (action === "activity") {
+    go("Activity Logs");
+    return;
+}
             if (action === "devices") {
 
     go("Active Devices");
@@ -13540,3 +13513,689 @@ find("#adLogoutOthers").onclick = () => {
     });
 
 })();
+/* =========================================
+   GYM OS — ACTIVITY LOGS
+========================================= */
+
+(function () {
+
+    const mobile = window.matchMedia(
+        "(max-width: 767px)"
+    );
+
+    function mobileActivityLogs() {
+
+        const app = document.getElementById("app");
+        const session = captureSettingsSession();
+
+        app.innerHTML = `
+            <div id="alPage" class="gym-mobile-only">
+
+                <div class="ad-heading">
+                    <h1>Activity Logs</h1>
+                    <p>Monitor your account activities.</p>
+                </div>
+
+                <section class="ad-summary">
+                    <div>
+                        <span>Recent Activities</span>
+                        <strong id="alTotal">—</strong>
+                        <small>Latest 50 activities</small>
+                    </div>
+
+                    <div class="ad-summary-icon">
+                        <svg width="28" height="28"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="1.7">
+                            <circle cx="12" cy="12" r="9"/>
+                            <path d="M12 6v6l4 2"/>
+                        </svg>
+                    </div>
+                </section>
+
+                <div class="ad-section-heading">
+                    <span>RECENT ACTIVITY</span>
+
+                    <button type="button"
+                        id="alRefresh"
+                        aria-label="Refresh activities">
+                        ↻
+                    </button>
+                </div>
+
+                <div id="alList"></div>
+
+                <p id="alMessage"
+                    class="ad-message"
+                    role="status">
+                    Loading activities...
+                </p>
+
+            </div>
+        `;
+
+        const root = document.getElementById("alPage");
+        const list = root.querySelector("#alList");
+        const message = root.querySelector("#alMessage");
+        const refresh = root.querySelector("#alRefresh");
+        const total = root.querySelector("#alTotal");
+
+        let loading = false;
+
+        function valid() {
+
+            return root.isConnected &&
+                page === "Activity Logs" &&
+                !workspace.hidden &&
+                isSettingsSessionValid(session);
+
+        }
+
+        const activityTypes = {
+
+            login: {
+                title: "Successful Login",
+                icon: "↪",
+                tone: "success"
+            },
+
+            logout: {
+                title: "Account Logout",
+                icon: "↗",
+                tone: "neutral"
+            },
+
+            device_revoked: {
+                title: "Device Removed",
+                icon: "×",
+                tone: "danger"
+            },
+
+            other_devices_revoked: {
+                title: "Other Devices Signed Out",
+                icon: "×",
+                tone: "danger"
+            }
+
+        };
+
+        function formatTime(value) {
+
+            if (!value) return "Time unavailable";
+
+            const time = new Date(
+                value._seconds
+                    ? value._seconds * 1000
+                    : value
+            );
+
+            if (Number.isNaN(time.getTime())) {
+                return "Time unavailable";
+            }
+
+            return time.toLocaleString("en-IN", {
+                day: "numeric",
+                month: "short",
+                year: "numeric",
+                hour: "numeric",
+                minute: "2-digit"
+            });
+
+        }
+
+        async function loadActivities() {
+
+            if (loading || !valid()) return;
+
+            loading = true;
+            refresh.disabled = true;
+
+            message.textContent =
+                "Loading activities...";
+
+            try {
+
+                const result = await secureRequest(
+                    "/api/activity-logs"
+                );
+
+                if (!valid()) return;
+
+                if (!Array.isArray(result?.logs)) {
+                    throw new Error(
+                        "Invalid activity response."
+                    );
+                }
+
+                const logs = result.logs;
+
+                total.textContent = String(
+                    logs.length
+                ).padStart(2, "0");
+
+                list.innerHTML = "";
+
+                logs.forEach(log => {
+
+                    const info = activityTypes[log.type] || {
+                        title: String(
+                            log.type || "Account Activity"
+                        ).replace(/_/g, " "),
+                        icon: "•",
+                        tone: "neutral"
+                    };
+
+                    const row =
+                        document.createElement("article");
+
+                    row.className = "al-row";
+
+                    row.innerHTML = `
+                        <div class="al-icon ${info.tone}">
+                            ${esc(info.icon)}
+                        </div>
+
+                        <div class="al-info">
+                            <strong>
+                                ${esc(info.title)}
+                            </strong>
+
+                            <small>
+                                ${esc(
+                                    log.deviceName ||
+                                    log.device?.name ||
+                                    "Account activity"
+                                )}
+                            </small>
+
+                            <time>
+                                ${esc(
+                                    formatTime(log.createdAt)
+                                )}
+                            </time>
+                        </div>
+                    `;
+
+                    list.appendChild(row);
+
+                });
+
+                message.textContent = logs.length
+                    ? "Showing recent account activities."
+                    : "No activity recorded yet.";
+
+            } catch (error) {
+
+                if (valid()) {
+
+                    message.textContent =
+                        error.message ||
+                        "Unable to load activities.";
+
+                }
+
+            } finally {
+
+                loading = false;
+
+                if (valid()) {
+                    refresh.disabled = false;
+                }
+
+            }
+
+        }
+
+        refresh.onclick = loadActivities;
+
+        const crumb = document.getElementById("crumb");
+
+        if (crumb) {
+            crumb.textContent = "Activity Logs";
+        }
+
+        document.querySelectorAll(
+            "#gymMobileNav button, #nav button"
+        ).forEach(button => {
+
+            button.classList.remove("active");
+            button.removeAttribute("aria-current");
+
+        });
+
+        loadActivities();
+
+    }
+
+    const previousRender = render;
+
+    render = function (...args) {
+
+        if (page === "Activity Logs") {
+
+            if (mobile.matches) {
+                mobileActivityLogs();
+                return;
+            }
+
+            go("Overview");
+            return;
+
+        }
+
+        return previousRender.apply(this, args);
+
+    };
+
+    mobile.addEventListener("change", () => {
+
+        if (!mobile.matches &&
+            page === "Activity Logs") {
+
+            go("Overview");
+
+        }
+
+    });
+
+})();
+/* ==========================================
+   GYM OS — ACCOUNT SECURITY
+========================================== */
+
+(function () {
+
+    const mobile = window.matchMedia(
+        "(max-width: 767px)"
+    );
+
+    function renderAccountSecurity() {
+
+        const user = firebaseAuth?.currentUser;
+
+        if (!user || user.uid !== activeUID) return;
+
+        const app = document.getElementById("app");
+
+        const providers = user.providerData.map(
+            item => item.providerId
+        );
+
+        const hasPassword = providers.includes("password");
+
+        const methods = providers.map(provider => {
+
+            if (provider === "google.com") {
+                return "Google";
+            }
+
+            if (provider === "password") {
+                return "Email & Password";
+            }
+
+            return provider;
+
+        }).join(", ");
+
+        function item(id, icon, title, description) {
+
+            return `
+                <button type="button"
+                    class="as-item"
+                    id="${id}">
+
+                    <span class="as-icon">
+                        ${icon}
+                    </span>
+
+                    <span class="as-info">
+                        <strong>${title}</strong>
+                        <small>${description}</small>
+                    </span>
+
+                    <span class="as-arrow">›</span>
+
+                </button>
+            `;
+
+        }
+
+        app.innerHTML = `
+
+            <div id="asPage" class="gym-mobile-only">
+
+                <div class="ad-heading">
+                    <h1>Account Security</h1>
+                    <p>Manage and protect your account.</p>
+                </div>
+
+                <section class="as-summary">
+
+                    <small>Account Protection</small>
+
+                    <h2>
+                        ${user.emailVerified
+                            ? "Email Verified"
+                            : "Email Not Verified"}
+                    </h2>
+
+                    <p id="asEmail"></p>
+
+                </section>
+
+                <h3 class="as-label">
+                    AUTHENTICATION
+                </h3>
+
+                <div class="as-group">
+
+                    ${item(
+                        "asVerify",
+                        "✓",
+                        "Email Verification",
+                        user.emailVerified
+                            ? "Verified email address"
+                            : "Verify your email"
+                    )}
+
+                    ${item(
+                        "asPassword",
+                        "⚿",
+                        "Change Password",
+                        hasPassword
+                            ? "Reset your account password"
+                            : "Manage Google account password"
+                    )}
+
+                    ${item(
+                        "asMethod",
+                        "◎",
+                        "Sign-in Method",
+                        "View authentication methods"
+                    )}
+
+                </div>
+
+                <h3 class="as-label">
+                    SECURITY MANAGEMENT
+                </h3>
+
+                <div class="as-group">
+
+                    ${item(
+                        "asDevices",
+                        "▣",
+                        "Active Devices",
+                        "Manage connected devices"
+                    )}
+
+                    ${item(
+                        "asActivity",
+                        "◷",
+                        "Activity Logs",
+                        "Review account activities"
+                    )}
+
+                </div>
+
+                <h3 class="as-label">
+                    ACCOUNT ACTIONS
+                </h3>
+
+                <button type="button"
+                    id="asSignOutOthers"
+                    class="as-danger">
+
+                    Manage Sign Out Other Devices
+
+                </button>
+
+                <p id="asMessage"
+                    role="status"></p>
+
+            </div>
+
+        `;
+
+        const root = document.getElementById("asPage");
+
+        const session = captureSettingsSession();
+
+        function valid() {
+
+            return root.isConnected &&
+                page === "Account Security" &&
+                !workspace.hidden &&
+                firebaseAuth.currentUser?.uid === user.uid &&
+                isSettingsSessionValid(session);
+
+        }
+
+        const message = root.querySelector("#asMessage");
+
+        root.querySelector("#asEmail").textContent =
+            user.email || "";
+
+        root.querySelector("#asVerify").onclick =
+            async function () {
+
+                if (!valid()) return;
+
+                this.disabled = true;
+
+                try {
+
+                    if (user.emailVerified) {
+
+                        message.textContent =
+                            "Your email address is verified.";
+
+                    } else {
+
+                        await user.sendEmailVerification();
+
+                        if (valid()) {
+                            message.textContent =
+                                "Verification email sent.";
+                        }
+
+                    }
+
+                } catch (error) {
+
+                    if (valid()) {
+                        message.textContent =
+                            "Unable to verify email. Try again.";
+                    }
+
+                } finally {
+
+                    this.disabled = false;
+
+                }
+
+            };
+
+        root.querySelector("#asPassword").onclick =
+            async function () {
+
+                if (!valid()) return;
+
+                if (!hasPassword) {
+
+                    message.textContent =
+                        "Manage your password through your Google Account.";
+
+                    return;
+
+                }
+
+                if (!user.email) return;
+
+                if (!confirm(
+                    "Send a password reset link to your registered email?"
+                )) return;
+
+                this.disabled = true;
+
+                try {
+
+                    await firebaseAuth.sendPasswordResetEmail(
+                        user.email
+                    );
+
+                    if (valid()) {
+
+                        message.textContent =
+                            "Password reset email sent. Check your inbox.";
+
+                    }
+
+                } catch (error) {
+
+                    if (valid()) {
+
+                        message.textContent =
+                            "Unable to send reset email. Try again.";
+
+                    }
+
+                } finally {
+
+                    this.disabled = false;
+
+                }
+
+            };
+
+        root.querySelector("#asMethod").onclick = () => {
+
+            if (!valid()) return;
+
+            message.textContent =
+                "Sign-in methods: " +
+                (methods || "Unavailable");
+
+        };
+
+        root.querySelector("#asDevices").onclick = () => {
+
+            if (valid()) go("Active Devices");
+
+        };
+
+        root.querySelector("#asActivity").onclick = () => {
+
+            if (valid()) go("Activity Logs");
+
+        };
+
+        root.querySelector("#asSignOutOthers").onclick = () => {
+
+            if (valid()) go("Active Devices");
+
+        };
+
+        const crumb = document.getElementById("crumb");
+
+        if (crumb) {
+            crumb.textContent = "Account Security";
+        }
+
+    }
+
+    const previousRender = render;
+
+    render = function (...args) {
+
+        if (page === "Account Security") {
+
+            if (mobile.matches) {
+
+                renderAccountSecurity();
+                return;
+
+            }
+
+            go("Overview");
+            return;
+
+        }
+
+        return previousRender.apply(this, args);
+
+    };
+
+    mobile.addEventListener("change", () => {
+
+        if (!mobile.matches &&
+            page === "Account Security") {
+
+            go("Overview");
+
+        }
+
+    });
+
+})();
+/* HOME CARD NAVIGATION SOURCE */
+
+window.gymHomeCardPage = null;
+
+window.gymOpenHomeCard = function (name) {
+
+    window.gymHomeCardPage = [
+        "Members",
+        "Payments",
+        "Reports"
+    ].includes(name) ? name : null;
+
+    go(name);
+
+};
+
+/* RESET SOURCE ON NORMAL NAVIGATION */
+
+document.addEventListener("click", function (e) {
+
+    if (e.target.closest(".gx-action-card")) {
+        return;
+    }
+
+    window.gymHomeCardPage = null;
+
+}, true);
+/* HOME QUICK ACTION NAVIGATION */
+
+let gymQuickPage = null;
+
+function openGymHomePage(name) {
+
+    gymQuickPage = [
+        "Members",
+        "Payments",
+        "Reports"
+    ].includes(name) ? name : null;
+
+    go(name);
+}
+
+const gymOriginalGo = go;
+
+go = function (nextPage) {
+
+    if (nextPage !== gymQuickPage) {
+        gymQuickPage = null;
+    }
+
+    const result = gymOriginalGo.apply(this, arguments);
+
+    document.body.classList.toggle(
+        "gym-quick-page-open",
+        gymQuickPage !== null && page === gymQuickPage
+    );
+
+    return result;
+};

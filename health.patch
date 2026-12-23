@@ -1,0 +1,18 @@
+diff --git a/server.js b/server.js
+--- a/server.js
++++ b/server.js
+@@ -320,1 +320,14 @@
++/* GYM OS - PUBLIC SERVER HEALTH CHECK */
++app.get("/healthz", (req, res) => {
++    res.setHeader("Access-Control-Allow-Origin", "*");
++    res.setHeader("Cache-Control", "no-store");
++
++    res.status(200).json({
++        success: true,
++        service: "GYM OS",
++        status: "ready"
++    });
++});
++
++
+ app.use(express.static(path.join(__dirname, "public")));
