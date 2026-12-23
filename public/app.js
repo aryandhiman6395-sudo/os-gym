@@ -3718,7 +3718,14 @@ async function secureProfileSave(session, next) {
 
         render();
 
-        alert("Settings saved successfully.");
+        if (
+    matchMedia("(max-width: 767px)").matches &&
+    typeof window.gymProfilePopup === "function"
+) {
+    await window.gymProfilePopup(true);
+} else {
+    alert("Settings saved successfully.");
+}
 
     } catch (error) {
 

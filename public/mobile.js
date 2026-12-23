@@ -1399,9 +1399,18 @@ const inactive = db.members.filter(m =>
 
             </div>
 
-            <div id="gmMemberList"
-                class="gm-record-list">
-            </div>
+           <div id="gmMemberList"
+    class="gm-record-list">
+</div>
+
+<button type="button"
+    id="gmMembersAdd"
+    aria-label="Add new member"
+    onclick="editMember()">
+
+    ${svg("plus")}
+
+</button>
 
         </div>
     `;
@@ -3597,8 +3606,19 @@ signoutRow.insertAdjacentHTML(
 
                 </div>
 
-                <span class="gm-setting-arrow">›</span>
-
+                <span class="gm-setting-arrow">
+    <svg class="gm-icon"
+         width="16"
+         height="16"
+         viewBox="0 0 24 24"
+         fill="none"
+         stroke="currentColor"
+         stroke-width="1.8"
+         stroke-linecap="round"
+         stroke-linejoin="round">
+        <path d="m9 18 6-6-6-6"/>
+    </svg>
+</span>
             </summary>
 
             <div class="gm-theme-options">
@@ -7457,10 +7477,73 @@ loadTeam();
 
             <div id="gjPage"
                 class="gym-mobile-only gm-v2-page">
+                <!-- JOIN GYM PREMIUM BANNER -->
+
+<div class="gj-premium-banner">
+
+    <div class="gj-banner-content">
+
+        <h2>Join a Gym</h2>
+
+        <p>
+            Connect with your gym using a Gym ID
+            and request access to its dashboard.
+        </p>
+
+    </div>
+
+    <div class="gj-banner-icon">
+
+        <svg viewBox="0 0 64 64"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="3"
+            stroke-linecap="round"
+            stroke-linejoin="round">
+
+            <path d="M8 24L14 10H50L56 24"/>
+            <path d="M8 24H56"/>
+            <path d="M13 25V54H51V25"/>
+            <path d="M24 39H40"/>
+            <path d="M20 33V45"/>
+            <path d="M24 30V48"/>
+            <path d="M40 30V48"/>
+            <path d="M44 33V45"/>
+
+        </svg>
+
+    </div>
+
+</div>
 
                 <section class="gj-section">
 
-                    <h2>Find your gym</h2>
+                    <div class="gj-find-heading">
+
+    <div class="gj-heading-icon">
+
+        <svg viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round">
+
+            <path d="M8 3H5A2 2 0 0 0 3 5V8"/>
+            <path d="M16 3H19A2 2 0 0 1 21 5V8"/>
+            <path d="M3 16V19A2 2 0 0 0 5 21H8"/>
+            <path d="M21 16V19A2 2 0 0 1 19 21H16"/>
+            <rect x="7" y="8" width="10" height="8" rx="2"/>
+
+        </svg>
+
+    </div>
+
+    <div>
+        <h2>Find your gym</h2>
+        <p>Enter the Gym ID shared by your gym owner.</p>
+    </div>
+
+</div>
 
                     <form id="gjForm">
 
@@ -14199,3 +14282,609 @@ go = function (nextPage) {
 
     return result;
 };
+/* =========================================
+   SHARE DASHBOARD — TRAINER AVATARS
+========================================= */
+
+(function () {
+
+    const app = document.getElementById("app");
+
+    if (!app) return;
+
+    function upgradeTrainerAvatars() {
+
+        if (!matchMedia("(max-width: 767px)").matches) return;
+
+        const root = document.getElementById("gkSharePage");
+
+        if (!root) return;
+
+        root.querySelectorAll(".gi-team-header").forEach(header => {
+
+            if (header.querySelector(".gi-trainer-avatar")) return;
+
+            const name = header.querySelector(".gi-team-info strong");
+
+            if (!name) return;
+
+            const initials = name.textContent
+                .trim()
+                .split(/\s+/)
+                .filter(Boolean)
+                .slice(0, 2)
+                .map(word => word.charAt(0))
+                .join("")
+                .toUpperCase();
+
+            const avatar = document.createElement("div");
+
+            avatar.className = "gi-trainer-avatar";
+            avatar.textContent = initials || "T";
+            avatar.setAttribute("aria-hidden", "true");
+
+            header.prepend(avatar);
+
+        });
+
+    }
+
+    const observer = new MutationObserver(upgradeTrainerAvatars);
+
+    observer.observe(app, {
+        childList: true,
+        subtree: true
+    });
+
+    upgradeTrainerAvatars();
+
+})();
+/* =========================================
+   OWNER PROFILE — FINAL PREMIUM UI
+========================================= */
+
+(function () {
+
+    function applyOwnerProfileDesign(popup) {
+
+        if (!matchMedia("(max-width: 767px)").matches) return;
+
+        const dark =
+            document.documentElement.dataset.gymTheme === "black";
+
+        function css(element, styles) {
+
+            if (!element) return;
+
+            Object.entries(styles).forEach(([key, value]) => {
+                element.style.setProperty(key, value, "important");
+            });
+
+        }
+
+        // Main popup
+        css(popup, {
+            "background": dark ? "#171717" : "#ffffff",
+            "padding": "0",
+            "width": "calc(100% - 28px)",
+            "max-width": "440px",
+            "max-height": "90dvh",
+            "border-radius": "24px",
+            "border": "none",
+            "box-sizing": "border-box",
+            "overflow-y": "auto"
+        });
+
+        // Header
+        css(popup.querySelector(".gm-popup-header"), {
+            "background": "transparent",
+            "padding": "18px",
+            "margin": "0",
+            "border-bottom": dark
+                ? "1px solid #303030"
+                : "1px solid #edf1f7"
+        });
+
+        css(popup.querySelector(".gm-popup-header h2"), {
+            "color": dark ? "#ffffff" : "#14213c",
+            "font-size": "21px",
+            "font-weight": "750"
+        });
+
+        // Remove unnecessary inner spacing
+        css(popup.querySelector(".gm-popup-body"), {
+            "padding": "16px",
+            "background": "transparent"
+        });
+
+        popup.querySelectorAll(
+            ".gm-setting-content, .gm-preserved-panel, .ps-user"
+        ).forEach(el => {
+
+            css(el, {
+                "padding": "0",
+                "margin": "0",
+                "background": "transparent",
+                "border": "none",
+                "box-shadow": "none"
+            });
+
+        });
+
+        // Form
+        const form = popup.querySelector("#profileForm");
+
+        css(form, {
+            "display": "grid",
+            "gap": "16px",
+            "padding": "0",
+            "margin": "0"
+        });
+
+        // Labels
+        popup.querySelectorAll("#profileForm label").forEach(el => {
+
+            css(el, {
+                "font-size": "13px",
+                "font-weight": "600",
+                "color": dark ? "#dddddd" : "#14213c"
+            });
+
+        });
+
+        // Input fields
+        popup.querySelectorAll("#profileForm input").forEach(el => {
+
+            css(el, {
+                "background": dark ? "#252525" : "#edf4ff",
+                "border": dark
+                    ? "1px solid #383838"
+                    : "1px solid #cbdcf5",
+                "border-radius": "12px",
+                "height": "46px",
+                "width": "100%",
+                "padding": "0 12px",
+                "font-size": "16px",
+                "color": dark ? "#ffffff" : "#14213c",
+                "opacity": "1",
+                "box-shadow": "none",
+                "box-sizing": "border-box"
+            });
+
+        });
+
+        // Edit button
+        css(popup.querySelector("#ownerEditBtn"), {
+            "background": dark ? "#252525" : "#edf4ff",
+            "color": "#0869ed",
+            "border": "1px solid #cbdcf5",
+            "border-radius": "12px",
+            "height": "46px",
+            "font-weight": "700"
+        });
+
+        // Save Changes button
+        const saveBtn = popup.querySelector("#ownerSaveBtn");
+
+        if (saveBtn) {
+
+            css(saveBtn, {
+                "background": saveBtn.disabled
+                    ? "#a8c4eb"
+                    : "linear-gradient(135deg,#159aff,#0048d9)",
+                "color": "#ffffff",
+                "border": "none",
+                "border-radius": "12px",
+                "height": "46px",
+                "font-weight": "700",
+                "opacity": "1"
+            });
+
+        }
+
+        css(popup.querySelector(".owner-profile-actions"), {
+            "display": "grid",
+            "grid-template-columns": "1fr 1fr",
+            "gap": "12px",
+            "margin-top": "6px"
+        });
+
+    }
+
+    function updateProfilePopup() {
+
+        const popup = document.querySelector(
+            'dialog.gm-settings-popup[aria-label="Owner Profile"][open]'
+        );
+
+        if (popup) {
+            applyOwnerProfileDesign(popup);
+        }
+
+    }
+
+    const observer = new MutationObserver(updateProfilePopup);
+
+    observer.observe(document.documentElement, {
+        childList: true,
+        subtree: true,
+        attributes: true,
+        attributeFilter: [
+            "open",
+            "disabled",
+            "readonly",
+            "data-gym-theme"
+        ]
+    });
+
+    updateProfilePopup();
+
+})();
+/* ==========================================
+   GYM OS — BENTO OWNER PROFILE
+========================================== */
+
+(function () {
+
+    const mobile = matchMedia("(max-width: 767px)");
+
+    const icons = {
+        gym: '<path d="M6 5v14M18 5v14M3 9v6M21 9v6M6 12h12"/>',
+        state: '<path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15M15 6v15"/>',
+        city: '<path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/>',
+        email: '<rect x="3" y="5" width="18" height="14" rx="3"/><path d="m3 7 9 6 9-6"/>',
+        phone: '<path d="M5 3h4l2 5-3 2a13 13 0 0 0 6 6l2-3 5 2v4c0 5-18-1-18-14a2 2 0 0 1 2-2Z"/>',
+        edit: '<path d="m14 5 5 5M4 20l5-1L21 7l-5-5L4 14z"/>'
+    };
+
+    function icon(name) {
+        return `
+            <svg viewBox="0 0 24 24"
+                width="21" height="21"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.7"
+                stroke-linecap="round"
+                stroke-linejoin="round">
+                ${icons[name] || ""}
+            </svg>
+        `;
+    }
+
+    function safe(value) {
+        const el = document.createElement("span");
+        el.textContent = String(value || "");
+        return el.innerHTML;
+    }
+
+    function upgradeProfile() {
+
+        if (!mobile.matches) return;
+
+        const popup = document.querySelector(
+            'dialog.gm-settings-popup[aria-label="Owner Profile"][open]'
+        );
+
+        if (!popup) return;
+
+        if (popup.querySelector(".ob-bento")) return;
+
+        const body = popup.querySelector(".gm-popup-body");
+
+        const form = popup.querySelector("#profileForm");
+
+        const editButton = popup.querySelector("#ownerEditBtn");
+
+        if (!body || !form || !editButton) return;
+
+        const panel = form.closest(".gm-preserved-panel") || form;
+
+        function value(name) {
+            return form.querySelector(
+                `[name="${name}"]`
+            )?.value?.trim() || "";
+        }
+
+        const firstName = value("firstName");
+        const lastName = value("lastName");
+
+        const fullName =
+            `${firstName} ${lastName}`.trim() || "Gym Owner";
+
+        const initials = (
+            (firstName[0] || "") +
+            (lastName[0] || "")
+        ).toUpperCase() || "GO";
+
+        const gymName = value("gymName");
+        const state = value("state");
+        const city = value("city");
+
+        const email =
+            value("email") ||
+            form.querySelector('input[type="email"]')?.value ||
+            "";
+
+        const contact = value("contact");
+
+        function infoCard(type, label, data, wide = false) {
+
+            return `
+                <div class="ob-info ${wide ? "ob-wide" : ""}">
+                    <div class="ob-icon">
+                        ${icon(type)}
+                    </div>
+
+                    <div class="ob-info-text">
+                        <small>${label}</small>
+                        <strong>
+                            ${safe(data || "Not added")}
+                        </strong>
+                    </div>
+                </div>
+            `;
+        }
+
+        const bento = document.createElement("div");
+
+        bento.className = "ob-bento";
+
+        bento.innerHTML = `
+
+            <div class="ob-identity">
+
+                <div class="ob-avatar">
+                    ${safe(initials)}
+                </div>
+
+                <div class="ob-identity-text">
+                    <h3>${safe(fullName)}</h3>
+                    <span>Gym Owner</span>
+                </div>
+
+            </div>
+
+            <div class="ob-gym-card">
+
+                <div class="ob-gym-icon">
+                    ${icon("gym")}
+                </div>
+
+                <div>
+                    <small>Gym Name</small>
+                    <strong>
+                        ${safe(gymName || "Not added")}
+                    </strong>
+                </div>
+
+            </div>
+
+            <div class="ob-grid">
+
+                ${infoCard("state", "State", state)}
+
+                ${infoCard("city", "City", city)}
+
+                ${infoCard(
+                    "email",
+                    "Email Address",
+                    email,
+                    true
+                )}
+
+                ${infoCard(
+                    "phone",
+                    "Contact Number",
+                    contact,
+                    true
+                )}
+
+            </div>
+
+            <button type="button" class="ob-edit">
+                ${icon("edit")}
+                Edit Profile
+            </button>
+
+        `;
+
+        popup.classList.add("ob-profile-popup");
+
+        panel.classList.add("ob-original-form");
+
+        panel.style.setProperty(
+            "display", "none", "important"
+        );
+
+        body.prepend(bento);
+
+        bento.querySelector(".ob-edit").onclick = function () {
+
+            bento.style.setProperty(
+                "display", "none", "important"
+            );
+
+            panel.style.removeProperty("display");
+
+            popup.classList.add("ob-editing");
+
+            // Use existing edit functionality.
+            editButton.click();
+
+        };
+
+        popup.addEventListener("close", function resetBento() {
+
+            bento.remove();
+
+            panel.style.removeProperty("display");
+
+            panel.classList.remove("ob-original-form");
+
+            popup.classList.remove(
+                "ob-profile-popup",
+                "ob-editing"
+            );
+
+        }, { once: true });
+
+    }
+
+    const observer = new MutationObserver(upgradeProfile);
+
+    observer.observe(document.body, {
+        childList: true,
+        subtree: true,
+        attributes: true,
+        attributeFilter: ["open"]
+    });
+
+    upgradeProfile();
+
+})();
+/* ==========================================
+   GYM OS — CUSTOM PROFILE CONFIRMATION
+========================================== */
+
+(function () {
+
+    let confirming = false;
+
+    window.gymProfilePopup = function (success = false) {
+
+        return new Promise(resolve => {
+
+            const popup = document.createElement("dialog");
+
+            popup.className = "gym-save-popup";
+
+            popup.setAttribute(
+                "aria-labelledby", "gymSaveTitle"
+            );
+
+            popup.innerHTML = `
+                <div class="gsp-icon">
+
+                    ${success ? `
+                        <svg viewBox="0 0 24 24">
+                            <circle cx="12" cy="12" r="9"/>
+                            <path d="m8 12 3 3 5-6"/>
+                        </svg>
+                    ` : `
+                        <svg viewBox="0 0 24 24">
+                            <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h12l4 4v12a2 2 0 0 1-2 2Z"/>
+                            <path d="M7 3v6h10V3M7 21v-8h10v8"/>
+                        </svg>
+                    `}
+
+                </div>
+
+                <h2 id="gymSaveTitle">
+                    ${success ? "Changes Saved!" : "Save Changes?"}
+                </h2>
+
+                <p>
+                    ${success
+                        ? "Your owner profile has been updated successfully."
+                        : "Are you sure you want to update your owner profile?"
+                    }
+                </p>
+
+                <div class="gsp-actions">
+
+                    ${success ? "" : `
+                        <button type="button"
+                            class="gsp-cancel">
+                            Cancel
+                        </button>
+                    `}
+
+                    <button type="button"
+                        class="gsp-ok">
+                        OK
+                    </button>
+
+                </div>
+            `;
+
+            document.body.appendChild(popup);
+
+            function finish(result) {
+
+                popup.close();
+                popup.remove();
+                resolve(result);
+
+            }
+
+            popup.querySelector(".gsp-ok").onclick =
+                () => finish(true);
+
+            const cancel = popup.querySelector(".gsp-cancel");
+
+            if (cancel) {
+                cancel.onclick = () => finish(false);
+            }
+
+            popup.addEventListener("cancel", e => {
+
+                e.preventDefault();
+                finish(false);
+
+            });
+
+            popup.showModal();
+
+        });
+
+    };
+
+    /* Confirmation before profile saving */
+
+    const approvedForms = new WeakSet();
+
+    document.addEventListener("submit", async function (e) {
+
+        const form = e.target;
+
+        if (form.id !== "profileForm") return;
+
+        if (!matchMedia("(max-width: 767px)").matches) return;
+
+        if (approvedForms.has(form)) {
+
+            approvedForms.delete(form);
+            return;
+
+        }
+
+        e.preventDefault();
+        e.stopImmediatePropagation();
+
+        if (confirming) return;
+
+        confirming = true;
+
+        try {
+
+            const approved = await gymProfilePopup(false);
+
+            if (!approved || !form.isConnected) return;
+
+            approvedForms.add(form);
+
+            try {
+                form.requestSubmit();
+            } finally {
+                approvedForms.delete(form);
+            }
+
+        } finally {
+
+            confirming = false;
+
+        }
+
+    }, true);
+
+})();

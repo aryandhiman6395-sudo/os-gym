@@ -18,8 +18,8 @@
     <link rel="icon" type="image/png" href="gym-logo.png">
     <meta charset="utf-8"><meta name="viewport"
     content="width=device-width, initial-scale=1.0, viewport-fit=cover"><title>GYM OS — Owner dashboard</title><link rel="stylesheet" href="style.css">
-<link rel="stylesheet" href="mobile.css?v=4">
-<link rel="stylesheet" href="auth-blue.css?v=8"><style>
+<link rel="stylesheet" href="mobile.css?v=26">
+<link rel="stylesheet" href="auth-blue.css?v100"><style>
     #gate[hidden],
     #workspace[hidden],
     #gymIntro {
@@ -110,7 +110,24 @@
                     id="googleLogin"
                     class="pa-google">
 
-                    <span class="pa-google-icon">G</span>
+                    <svg width="22" height="22"
+     viewBox="0 0 48 48"
+     xmlns="http://www.w3.org/2000/svg"
+     aria-hidden="true">
+
+    <path fill="#4285F4"
+        d="M43.61 24.46c0-1.36-.12-2.66-.35-3.92H24v7.42h11a9.4 9.4 0 0 1-4.08 6.17v5.13h6.6c3.86-3.56 6.09-8.8 6.09-14.8z"/>
+
+    <path fill="#34A853"
+        d="M24 44c5.51 0 10.13-1.83 13.51-4.74l-6.6-5.13c-1.83 1.23-4.17 1.96-6.91 1.96-5.33 0-9.85-3.6-11.47-8.44H5.73v5.3A20 20 0 0 0 24 44z"/>
+
+    <path fill="#FBBC05"
+        d="M12.53 27.65a12 12 0 0 1 0-7.3v-5.3H5.73a20 20 0 0 0 0 17.9z"/>
+
+    <path fill="#EA4335"
+        d="M24 11.91c3 0 5.69 1.03 7.81 3.05l5.86-5.86C34.12 5.8 29.5 4 24 4A20 20 0 0 0 5.73 15.05l6.8 5.3C14.15 15.51 18.67 11.91 24 11.91z"/>
+
+</svg>
                     Continue with Google
                 </button>
 
@@ -169,7 +186,24 @@
                     id="googleRegister"
                     class="pa-google">
 
-                    <span class="pa-google-icon">G</span>
+                  <svg width="22" height="22"
+     viewBox="0 0 48 48"
+     xmlns="http://www.w3.org/2000/svg"
+     aria-hidden="true">
+
+    <path fill="#4285F4"
+        d="M43.61 24.46c0-1.36-.12-2.66-.35-3.92H24v7.42h11a9.4 9.4 0 0 1-4.08 6.17v5.13h6.6c3.86-3.56 6.09-8.8 6.09-14.8z"/>
+
+    <path fill="#34A853"
+        d="M24 44c5.51 0 10.13-1.83 13.51-4.74l-6.6-5.13c-1.83 1.23-4.17 1.96-6.91 1.96-5.33 0-9.85-3.6-11.47-8.44H5.73v5.3A20 20 0 0 0 24 44z"/>
+
+    <path fill="#FBBC05"
+        d="M12.53 27.65a12 12 0 0 1 0-7.3v-5.3H5.73a20 20 0 0 0 0 17.9z"/>
+
+    <path fill="#EA4335"
+        d="M24 11.91c3 0 5.69 1.03 7.81 3.05l5.86-5.86C34.12 5.8 29.5 4 24 4A20 20 0 0 0 5.73 15.05l6.8 5.3C14.15 15.51 18.67 11.91 24 11.91z"/>
+
+</svg>
                     Continue with Google
                 </button>
 
@@ -419,28 +453,29 @@
             <p id="loginError" role="alert"></p>
             <p id="authSuccess" role="status"></p>
 
-        </div>
+                   <p id="authSuccess" role="status"></p>
 
-        <div class="pa-footer">
-            <svg viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.6">
-                <path d="M12 3l8 4v5c0 5-8 9-8 9
-                    s-8-4-8-9V7z"/>
-                <path d="M9 12l2 2 4-4"/>
-            </svg>
-            Secure gym management
-        </div>
+            <div class="pa-footer">
+                <svg viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.6">
+                    <path d="M12 3l8 4v5c0 5-8 9-8 9
+                        s-8-4-8-9V7z"/>
+                    <path d="M9 12l2 2 4-4"/>
+                </svg>
+                Secure gym management
+            </div>
 
-        <p class="pa-copyright">
-            © 2026 GYM OS
-        </p>
+            <p class="pa-copyright">
+                © 2026 GYM OS
+            </p>
+
+        </div>
 
     </div>
 
 </section>
-
 
 <div id="workspace" hidden><aside id="sidebar"><div class="brand">GYM<span>OS.</span><small>OWNER WORKSPACE</small></div><nav id="nav"></nav><div class="sidefoot">PRIVATE WORKSPACE<br><small>Gym management system</small></div></aside><main><header><button id="menu" class="ghost" aria-label="Toggle menu">☰</button><span hidden><b id="crumb">Overview</b></span><div id="cloudSyncStatus" class="cloud-sync-status">
 

@@ -1315,11 +1315,11 @@ async function signOutOwner() {
 
     }
 
-    if (!confirm("Sign out of your gym account?")) {
+    if (!(await gymLogoutConfirm())) {
+    return;
+}
 
-        return;
-
-    }
+if (deviceLogoutWorking || busy) return;
 
     deviceLogoutWorking = true;
 
@@ -1983,3 +1983,323 @@ document.getElementById("forgotPassword").onclick = () => {
 document.getElementById("backToLogin").onclick = () => {
     if (!authWorking) showAuthView("login");
 };
+/* ==========================================
+   GYM OS — MODERN LOGOUT CONFIRMATION
+========================================== */
+
+function gymLogoutConfirm() {
+
+    return new Promise((resolve) => {
+
+        if (document.getElementById("gymLogoutDialog")) {
+            resolve(false);
+            return;
+        }
+
+        const dialog = document.createElement("dialog");
+
+        dialog.id = "gymLogoutDialog";
+        dialog.setAttribute("aria-labelledby", "gymLogoutTitle");
+
+        dialog.innerHTML = `
+
+            <button type="button"
+                class="gl-close"
+                aria-label="Close">
+                &times;
+            </button>
+
+            <div class="gl-icon-area">
+
+                <div class="gl-icon">
+
+                    <svg viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.8"
+                        stroke-linecap="round"
+                        stroke-linejoin="round">
+
+                        <path d="M10 17l5-5-5-5"/>
+                        <path d="M15 12H3"/>
+                        <path d="M12 3h7a2 2 0 0 1 2 2v14
+                        a2 2 0 0 1-2 2h-7"/>
+
+                    </svg>
+
+                </div>
+
+            </div>
+
+            <h2 id="gymLogoutTitle">Logout?</h2>
+
+            <p class="gl-description">
+                You're about to sign out of your account.
+                Would you like to continue?
+            </p>
+
+            <div class="gl-actions">
+
+                <button type="button"
+                    class="gl-cancel" autofocus>
+                    Cancel
+                </button>
+
+                <button type="button"
+                    class="gl-confirm">
+                    Logout
+                </button>
+
+            </div>
+
+            <div class="gl-security">
+
+                <svg viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8">
+
+                    <path d="M12 22s8-4 8-11V5l-8-3-8 3v6
+                    c0 7 8 11 8 11z"/>
+
+                    <path d="m9 12 2 2 4-4"/>
+
+                </svg>
+
+                Secure sign out
+
+            </div>
+
+        `;
+
+        document.body.appendChild(dialog);
+
+        function finish(approved) {
+
+            dialog.close();
+            dialog.remove();
+
+            resolve(approved);
+        }
+
+        dialog.querySelector(".gl-close").onclick =
+            () => finish(false);
+
+        dialog.querySelector(".gl-cancel").onclick =
+            () => finish(false);
+
+        dialog.querySelector(".gl-confirm").onclick =
+            () => finish(true);
+
+        dialog.addEventListener("cancel", (event) => {
+
+            event.preventDefault();
+            finish(false);
+
+        });
+
+        try {
+            dialog.showModal();
+        } catch (error) {
+            dialog.remove();
+            resolve(false);
+        }
+
+    });
+
+}
+/* ==========================================
+   GYM OS — AUTH DESIGN LAYOUT
+   DESIGN ONLY
+========================================== */
+
+(function () {
+
+    const registerForm =
+        document.getElementById("register");
+
+    const authGate =
+        document.getElementById("gate");
+
+    if (!registerForm || !authGate) return;
+
+    function makeAuthRow(firstName, secondName) {
+
+        const firstInput =
+            registerForm.querySelector(
+                `[name="${firstName}"]`
+            );
+
+        const secondInput =
+            registerForm.querySelector(
+                `[name="${secondName}"]`
+            );
+
+        if (!firstInput || !secondInput) return;
+
+        const firstField =
+            firstInput.closest("label") ||
+            firstInput.parentElement;
+
+        const secondField =
+            secondInput.closest("label") ||
+            secondInput.parentElement;
+
+        if (
+            firstField === secondField ||
+            firstField.contains(secondField) ||
+            secondField.contains(firstField) ||
+            firstField.parentElement !== registerForm ||
+            secondField.parentElement !== registerForm
+        ) return;
+
+        const row = document.createElement("div");
+
+        row.className = "gym-auth-row";
+
+        firstField.before(row);
+
+        row.appendChild(firstField);
+        row.appendChild(secondField);
+
+    }
+
+    /* FIRST NAME + LAST NAME */
+
+    makeAuthRow("firstName", "lastName");
+
+    /* STATE + CITY */
+
+    makeAuthRow("state", "city");
+
+    /* PASSWORD + CONFIRM PASSWORD */
+
+    makeAuthRow("password", "confirmPassword");
+
+    /* RESET SCROLL WHEN SWITCHING AUTH TABS */
+
+    const observer = new MutationObserver(() => {
+
+        authGate.scrollTop = 0;
+
+    });
+
+    [
+        "login",
+        "register",
+        "resetPassword",
+        "googleSetup"
+
+    ].forEach(id => {
+
+        const form = document.getElementById(id);
+
+        if (form) {
+
+            observer.observe(form, {
+                attributes: true,
+                attributeFilter: ["hidden"]
+            });
+
+        }
+
+    });
+
+})();
+/* GYM OS — MOBILE PASSWORD VISIBILITY */
+
+(function () {
+
+    const mobile = window.matchMedia(
+        "(max-width: 767px)"
+    );
+
+    function setupPasswordIcons() {
+
+        if (!mobile.matches) return;
+
+        document.querySelectorAll(
+            '#gate input[type="password"]'
+        ).forEach(input => {
+
+            if (input.closest(".pa-password-wrap")) {
+                return;
+            }
+
+            const wrapper = document.createElement("div");
+
+            wrapper.className = "pa-password-wrap";
+
+            input.parentNode.insertBefore(wrapper, input);
+
+            wrapper.appendChild(input);
+
+            const button = document.createElement("button");
+
+            button.type = "button";
+            button.className = "pa-password-toggle";
+
+            button.setAttribute(
+                "aria-label",
+                "Show password"
+            );
+
+            const eye = `
+                <svg viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8">
+                    <path d="M2 12s4-7 10-7
+                        10 7 10 7-4 7-10 7-10-7-10-7z"/>
+                    <circle cx="12" cy="12" r="3"/>
+                </svg>
+            `;
+
+            const eyeOff = `
+                <svg viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8">
+                    <path d="M2 12s4-7 10-7
+                        10 7 10 7-4 7-10 7-10-7-10-7z"/>
+                    <path d="M3 3l18 18"/>
+                </svg>
+            `;
+
+            button.innerHTML = eye;
+
+            button.addEventListener("click", function () {
+
+                const visible = input.type === "password";
+
+                input.type = visible ? "text" : "password";
+
+                button.innerHTML = visible ? eyeOff : eye;
+
+                button.setAttribute(
+                    "aria-label",
+                    visible ? "Hide password" : "Show password"
+                );
+
+            });
+
+            wrapper.appendChild(button);
+
+        });
+
+    }
+
+    if (document.readyState === "loading") {
+
+        document.addEventListener(
+            "DOMContentLoaded",
+            setupPasswordIcons
+        );
+
+    } else {
+
+        setupPasswordIcons();
+
+    }
+
+})();
