@@ -1128,7 +1128,7 @@ const percentage = total
 
     const actions = [
         ["Members", "users", "Manage memberships"],
-        ["Payments", "wallet", "Collect gym fees"],
+       ["Join a Gym", "users", "Join another dashboard"],
         ["Reports", "chart", "Track performance"],
         ["Settings", "settings", "Manage your gym"]
     ];
@@ -8372,31 +8372,34 @@ if (gym.status === "approved") {
 
     /* SECURITY SESSION CHECK */
 
-    function trainerSessionValid(session) {
+   function trainerSessionValid(session) {
 
-        return Boolean(
+    return Boolean(
 
-            session &&
+        session &&
 
-            trainerSession === session &&
+        trainerSession === session &&
 
-            session.generation === trainerGeneration &&
+        session.generation === trainerGeneration &&
 
-            activeUID === session.uid &&
+        firebaseAuth?.currentUser?.uid === session.uid &&
 
-            firebaseAuth?.currentUser?.uid === session.uid &&
+        firebaseAuth.currentUser.emailVerified &&
 
-            firebaseAuth.currentUser.emailVerified &&
+        sessionGeneration === session.authGeneration &&
 
-            sessionGeneration === session.authGeneration &&
+        (
+            session.direct
 
-            !workspace.hidden
+                ? isDirectTrainerSession(session.code)
 
-        );
+                : activeUID === session.uid &&
+                  !workspace.hidden
+        )
 
-    }
+    );
 
-
+}
     /* CLOSE TRAINER WORKSPACE */
 
     window.closeTrainerWorkspace = function () {
@@ -8428,7 +8431,16 @@ if (gym.status === "approved") {
 
     /* OPEN APPROVED WORKSPACE */
 
-    window.openTrainerWorkspace = async function (code) {
+    window.openTrainerWorkspace = async function (
+    code,
+    direct = false
+) {
+
+    if (direct) {
+
+        if (!isDirectTrainerSession(code)) return;
+
+    } else {
 
         if (
             !activeUID ||
@@ -8437,11 +8449,17 @@ if (gym.status === "approved") {
             workspace.hidden
         ) return;
 
-        closeTrainerWorkspace();
+    }
 
-        const session = {
+    closeTrainerWorkspace();
 
-            uid: activeUID,
+    const session = {
+
+        direct,
+
+        uid: direct
+            ? firebaseAuth.currentUser.uid
+            : activeUID,
 
             authGeneration: sessionGeneration,
 
@@ -8630,23 +8648,33 @@ if (
 
             }
 
-        } catch (error) {
+      } catch (error) {
 
-            if (!trainerSessionValid(session)) return;
+    if (!trainerSessionValid(session)) return;
 
-            closeTrainerWorkspace();
+    if (session.direct) {
 
-            alert(
+        await handleTrainerAccessLost(
 
-                error.message === "Access denied."
+            session.code,
 
-                    ? "Your access to this gym is unavailable."
+            session.gym?.name || "Gym"
 
-                    : "Unable to verify gym access. Please reopen the dashboard."
+        );
 
-            );
+        return;
 
-        } finally {
+    }
+
+    closeTrainerWorkspace();
+
+    alert(
+        error.message === "Access denied."
+            ? "Your access to this gym is unavailable."
+            : "Unable to verify gym access. Please reopen the dashboard."
+    );
+
+} finally {
 
             if (trainerSession === session) {
 
@@ -8834,8 +8862,27 @@ if (
 
             };
 
-        screen.querySelector("#gtSwitch")
-            .onclick = closeTrainerWorkspace;
+        const switchButton =
+    screen.querySelector("#gtSwitch");
+
+if (session.direct) {
+
+    switchButton.textContent = "Sign out";
+
+    switchButton.onclick = () => {
+
+        document.getElementById(
+            "grsTrainerSignOut"
+        )?.click();
+
+    };
+
+} else {
+
+    switchButton.onclick =
+        closeTrainerWorkspace;
+
+}
 
         screen.querySelector("#gtRefresh")
             .onclick = () => {

@@ -78,8 +78,8 @@ export default {
                 start_url: "/",
                 scope: "/",
                 display: "standalone",
-                background_color: "#f0f1f4",
-                theme_color: "#f0f1f4"
+                background_color: "#096bc4",
+theme_color: "#096bc4"
             });
 
         }

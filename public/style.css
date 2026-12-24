@@ -12414,3 +12414,981 @@ html body #gate #authSuccess {
     }
 
 }
+/* ==========================================
+   GYM OS — ROLE SELECTION
+========================================== */
+
+#gate #gymRoleSelection[hidden],
+#gate #gymTrainerEntry[hidden],
+#gate #grsAuthBack[hidden] {
+    display: none !important;
+}
+
+#gate[data-grs-view="roles"] > .pa-container,
+#gate[data-grs-view="trainer"] > .pa-container {
+    display: none !important;
+}
+
+#gate:not([data-grs-view]) > .pa-container {
+    display: none !important;
+}
+
+#gate #gymRoleSelection,
+#gate #gymTrainerEntry {
+    position: fixed !important;
+    inset: 0 !important;
+    z-index: 10000;
+    width: 100%;
+    height: 100dvh;
+    overflow-y: auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 30px;
+    background:
+        radial-gradient(
+            circle at 10% 5%,
+            #159bea 0,
+            transparent 40%
+        ),
+        linear-gradient(
+            155deg,
+            #0875d9,
+            #103e99 55%,
+            #4331a7
+        );
+    color: #fff;
+    font-family: system-ui, sans-serif;
+}
+
+#gate .grs-container {
+    width: 100%;
+    max-width: 720px;
+    margin: auto;
+    text-align: center;
+}
+
+#gate .grs-brand {
+    margin-bottom: 40px;
+}
+
+#gate .grs-brand img {
+    width: 78px;
+    height: 78px;
+    object-fit: contain;
+    border-radius: 22px;
+}
+
+#gate .grs-brand h1 {
+    color: white;
+    font-size: 30px;
+    font-weight: 850;
+    margin: 12px 0 0;
+    letter-spacing: 1px;
+}
+
+#gate .grs-container h2 {
+    font-size: 29px;
+    font-weight: 750;
+    color: white;
+    margin: 0 0 10px;
+}
+
+#gate .grs-subtitle {
+    font-size: 14px;
+    color: #cbdfff;
+    margin: 0 0 30px;
+}
+
+#gate .grs-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+}
+
+#gate button.grs-card {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 30px 22px;
+    border-radius: 24px;
+    border: 1px solid rgba(255,255,255,.23);
+    background: rgba(255,255,255,.12);
+    color: white;
+    backdrop-filter: blur(18px);
+    box-shadow: 0 12px 35px rgba(0,0,0,.10);
+    transition: transform .2s, background .2s;
+    cursor: pointer;
+}
+
+#gate button.grs-card:hover {
+    background: rgba(255,255,255,.20);
+    transform: translateY(-4px);
+}
+
+#gate .grs-icon {
+    width: 65px;
+    height: 65px;
+    display: grid;
+    place-items: center;
+    background: rgba(255,255,255,.16);
+    border-radius: 20px;
+    margin-bottom: 20px;
+}
+
+#gate .grs-icon svg {
+    width: 32px;
+    height: 32px;
+}
+
+#gate .grs-card strong {
+    font-size: 23px;
+    color: white;
+    margin-bottom: 10px;
+}
+
+#gate .grs-card small {
+    font-size: 13px;
+    line-height: 1.6;
+    color: #d6e7ff;
+    min-height: 44px;
+}
+
+#gate .grs-action {
+    display: block;
+    width: 100%;
+    margin-top: 24px;
+    padding: 13px 8px;
+    border-radius: 12px;
+    background: linear-gradient(
+        135deg, #249dff, #0861df
+    );
+    color: white;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+#gate .grs-footer {
+    margin-top: 40px;
+    color: #bfd5ff;
+    font-size: 12px;
+}
+
+#gate .grs-back {
+    position: absolute;
+    top: 20px;
+    left: 20px;
+    z-index: 10001;
+    padding: 10px 14px;
+    border-radius: 12px;
+    border: 1px solid #ffffff30;
+    background: #1769c8;
+    color: white;
+    font-size: 13px;
+}
+
+#gate #grsJoinForm {
+    width: 100%;
+    max-width: 420px;
+    margin: auto;
+    padding: 25px;
+    background: #ffffff18;
+    border: 1px solid #ffffff30;
+    border-radius: 24px;
+    text-align: left;
+}
+
+#gate #grsJoinForm label {
+    color: white;
+    font-size: 14px;
+    margin-bottom: 10px;
+}
+
+#gate #grsGymCode {
+    width: 100%;
+    height: 52px;
+    padding: 14px;
+    border-radius: 12px;
+    border: 1px solid #ffffff45;
+    background: #ffffff18;
+    color: white;
+    font-size: 16px;
+    text-transform: uppercase;
+}
+
+#gate #grsGymCode::placeholder {
+    color: #c1d7f9;
+}
+
+#gate .grs-join-button {
+    width: 100%;
+    padding: 15px;
+    margin-top: 18px;
+    border: 0;
+    border-radius: 12px;
+    background: #1689f5;
+    color: white;
+    font-weight: 700;
+}
+
+#gate #grsMessage {
+    color: #fff;
+    font-size: 13px;
+    line-height: 1.5;
+}
+/* ==========================================
+   GYM OS — PREMIUM GLASS ROLE DESIGN
+========================================== */
+
+#gate #gymRoleSelection,
+#gate #gymTrainerEntry {
+
+    background:
+        radial-gradient(
+            ellipse at 0% 0%,
+            #79caff 0%,
+            transparent 50%
+        ),
+        radial-gradient(
+            ellipse at 100% 100%,
+            #357be5 0%,
+            transparent 55%
+        ),
+        linear-gradient(
+            155deg,
+            #329df1,
+            #1769c9 55%,
+            #1648a4
+        ) !important;
+
+    color: #ffffff !important;
+    padding: 30px 24px !important;
+
+}
+
+#gate .grs-container {
+
+    width: 100% !important;
+    max-width: 650px !important;
+    margin: auto !important;
+
+}
+
+#gate .grs-brand {
+
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    gap: 12px !important;
+    margin-bottom: 30px !important;
+
+}
+
+#gate .grs-brand img {
+
+    width: 72px !important;
+    height: 72px !important;
+    border-radius: 22px !important;
+
+    box-shadow:
+        0 10px 30px #004a9e30 !important;
+
+}
+
+#gate .grs-brand h1 {
+
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+
+    font-size: 28px !important;
+    font-weight: 750 !important;
+    letter-spacing: 1px !important;
+    margin: 0 !important;
+
+}
+
+#gate .grs-container h2 {
+
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+
+    font-size: 27px !important;
+    font-weight: 700 !important;
+    letter-spacing: -.6px !important;
+    margin: 0 0 10px !important;
+
+}
+
+#gate .grs-subtitle {
+
+    color: #e2f1ff !important;
+    -webkit-text-fill-color: #e2f1ff !important;
+
+    font-size: 14px !important;
+    line-height: 1.6 !important;
+    margin: 0 0 28px !important;
+
+}
+
+/* GLASS ROLE CARDS */
+
+#gate .grs-grid {
+
+    gap: 18px !important;
+
+}
+
+#gate button.grs-card {
+
+    background: linear-gradient(
+        145deg,
+        rgba(255,255,255,.26),
+        rgba(255,255,255,.09)
+    ) !important;
+
+    border: 1px solid
+        rgba(255,255,255,.35) !important;
+
+    border-radius: 28px !important;
+    padding: 28px 20px !important;
+
+    backdrop-filter: blur(25px);
+    -webkit-backdrop-filter: blur(25px);
+
+    box-shadow:
+        inset 0 1px 1px #ffffff35,
+        0 15px 35px #003d7c20 !important;
+
+}
+
+#gate .grs-icon {
+
+    background: rgba(255,255,255,.23) !important;
+    border: 1px solid #ffffff30 !important;
+
+    color: #ffffff !important;
+
+    width: 64px !important;
+    height: 64px !important;
+    border-radius: 20px !important;
+
+    margin-bottom: 18px !important;
+
+}
+
+#gate .grs-card strong {
+
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+
+    font-size: 22px !important;
+    font-weight: 700 !important;
+
+}
+
+#gate .grs-card small {
+
+    color: #e2efff !important;
+    -webkit-text-fill-color: #e2efff !important;
+
+    font-size: 13px !important;
+    line-height: 1.6 !important;
+
+}
+
+#gate .grs-action {
+
+    background: linear-gradient(
+        135deg,
+        #50b6ff,
+        #1684f5
+    ) !important;
+
+    color: #ffffff !important;
+    border: 1px solid #ffffff25 !important;
+    border-radius: 14px !important;
+
+    box-shadow:
+        0 6px 18px #005dbb25 !important;
+
+}
+
+#gate .grs-footer {
+
+    color: #d5eaff !important;
+    font-size: 12px !important;
+    margin-top: 30px !important;
+
+}
+
+/* TRAINER JOIN — GLASS FORM */
+
+#gate #grsJoinForm {
+
+    display: block !important;
+
+    width: 100% !important;
+    max-width: 420px !important;
+
+    padding: 26px !important;
+    margin: 0 auto !important;
+
+    background: linear-gradient(
+        145deg,
+        rgba(255,255,255,.24),
+        rgba(255,255,255,.10)
+    ) !important;
+
+    border: 1px solid #ffffff45 !important;
+    border-radius: 28px !important;
+
+    backdrop-filter: blur(25px);
+    -webkit-backdrop-filter: blur(25px);
+
+    box-shadow:
+        inset 0 1px 1px #ffffff30,
+        0 15px 35px #003b7925 !important;
+
+}
+
+#gate #grsJoinForm label {
+
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+
+    font-size: 14px !important;
+    font-weight: 600 !important;
+    margin: 0 0 12px !important;
+
+}
+
+#gate #grsGymCode {
+
+    width: 100% !important;
+    height: 56px !important;
+
+    background: #ffffff1c !important;
+    border: 1px solid #ffffff50 !important;
+
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+
+    border-radius: 15px !important;
+    padding: 15px !important;
+
+    font-size: 16px !important;
+    letter-spacing: 1px !important;
+
+    box-shadow: none !important;
+
+}
+
+#gate #grsGymCode::placeholder {
+
+    color: #d4e8ff !important;
+    -webkit-text-fill-color: #d4e8ff !important;
+
+    opacity: 1 !important;
+
+}
+
+#gate #grsGymCode:focus {
+
+    outline: none !important;
+
+    border-color: #ffffff !important;
+
+    box-shadow:
+        0 0 0 4px #ffffff15 !important;
+
+}
+
+#gate .grs-join-button {
+
+    height: 54px !important;
+
+    background: linear-gradient(
+        135deg,
+        #50b6ff,
+        #1684f5
+    ) !important;
+
+    color: #ffffff !important;
+
+    border: 1px solid #ffffff25 !important;
+    border-radius: 15px !important;
+
+    font-size: 15px !important;
+    font-weight: 650 !important;
+
+    margin-top: 20px !important;
+
+}
+
+#gate #grsMessage {
+
+    color: #ffffff !important;
+    font-size: 13px !important;
+
+}
+
+#gate #grsMessage:empty {
+
+    display: none !important;
+
+}
+
+/* GLASS BACK BUTTON */
+
+#gate .grs-back {
+
+    background: #ffffff20 !important;
+    border: 1px solid #ffffff35 !important;
+
+    color: #ffffff !important;
+
+    backdrop-filter: blur(15px);
+
+    padding: 11px 17px !important;
+    border-radius: 14px !important;
+
+}
+/* CHANGE ROLE — SOLID BLUE BUTTON */
+
+#gate #grsAuthBack:not([hidden]) {
+
+    background: #0065d9 !important;
+
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+
+    border: 1px solid #ffffff30 !important;
+
+    box-shadow: 0 4px 12px #003c9c30 !important;
+
+}
+/* TRAINER — BLUE BACK BUTTON */
+
+#gate #gymTrainerEntry .grs-back {
+
+    background: #0065d9 !important;
+
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+
+    border: 1px solid #ffffff30 !important;
+
+    box-shadow: 0 4px 12px #003c9c30 !important;
+
+    font-weight: 650 !important;
+
+    opacity: 1 !important;
+
+}
+/* TRAINER — CONTINUE BUTTON SPACING */
+
+#gate #gymTrainerEntry #grsJoinForm {
+    display: flex !important;
+    flex-direction: column !important;
+}
+
+#gate #gymTrainerEntry #grsJoinForm .grs-join-button {
+    margin-top: 14px !important;
+    margin-bottom: 0 !important;
+}
+/* TRAINER — AUTHENTICATION STATUS */
+
+#gate #grsMessage {
+    color: #ffffff !important;
+    font-size: 13px !important;
+    font-weight: 500 !important;
+    line-height: 1.6 !important;
+    text-align: center !important;
+    margin-top: 14px !important;
+    overflow-wrap: anywhere !important;
+}
+
+#gate #grsMessage:empty {
+    display: none !important;
+}
+
+#gate #grsJoinForm button:disabled {
+    opacity: 0.65 !important;
+    cursor: wait !important;
+}
+/* TRAINER — AUTHENTICATION STATUS */
+
+#gate #grsMessage {
+    color: #ffffff !important;
+    font-size: 13px !important;
+    font-weight: 500 !important;
+    line-height: 1.6 !important;
+    text-align: center !important;
+    margin-top: 14px !important;
+    overflow-wrap: anywhere !important;
+}
+
+#gate #grsMessage:empty {
+    display: none !important;
+}
+
+#gate #grsJoinForm button:disabled {
+    opacity: 0.65 !important;
+    cursor: wait !important;
+}
+/* ==========================================
+   GYM OS — TRAINER APPROVAL SCREEN
+========================================== */
+
+#grsApproval[hidden] {
+    display: none !important;
+}
+
+#grsApproval {
+    width: 100%;
+    max-width: 400px;
+    margin: 0 auto;
+    text-align: center;
+    color: #fff;
+}
+
+#gymTrainerEntry:has(#grsApproval:not([hidden]))
+#grsJoinForm {
+    display: none !important;
+}
+
+#gymTrainerEntry:has(#grsApproval:not([hidden]))
+.grs-back {
+    display: none !important;
+}
+
+#grsApproval .grs-approval-icon {
+    width: 84px;
+    height: 84px;
+    margin: 0 auto 20px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: rgba(255,255,255,.18);
+    border: 1px solid rgba(255,255,255,.35);
+    font-size: 34px;
+}
+
+#grsApproval h2 {
+    font-size: 25px !important;
+    font-weight: 700 !important;
+    color: #fff !important;
+    margin: 0 0 12px !important;
+}
+
+#grsApprovalDescription {
+    color: #e4efff !important;
+    font-size: 14px;
+    line-height: 1.6;
+    margin-bottom: 24px;
+}
+
+#grsApproval .grs-approval-card {
+    padding: 20px;
+    text-align: left;
+    background: rgba(255,255,255,.15);
+    border: 1px solid rgba(255,255,255,.28);
+    border-radius: 20px;
+    backdrop-filter: blur(16px);
+    margin-bottom: 18px;
+}
+
+#grsApproval .grs-approval-card small {
+    font-size: 10px;
+    letter-spacing: 1.5px;
+    color: #dceaff;
+}
+
+#grsApprovalGymName {
+    font-size: 21px !important;
+    color: #fff !important;
+    margin: 12px 0 6px !important;
+}
+
+#grsApprovalGymCode {
+    font-size: 13px;
+    color: #e1edff !important;
+}
+
+.grs-approval-status {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding-top: 16px;
+    margin-top: 16px;
+    border-top: 1px solid #ffffff30;
+    font-size: 13px;
+}
+
+#grsApprovalStatus {
+    padding: 7px 12px;
+    border-radius: 30px;
+    background: #fff0cc;
+    color: #925600 !important;
+    font-size: 12px;
+}
+
+#grsCheckStatus {
+    width: 100%;
+    min-height: 48px;
+    border: none;
+    border-radius: 13px;
+    background: #0059d5 !important;
+    color: #fff !important;
+    font-size: 14px;
+    font-weight: 650;
+    cursor: pointer;
+}
+
+#grsCheckStatus:disabled {
+    opacity: .6;
+    cursor: wait;
+}
+
+#grsTrainerSignOut {
+    background: transparent !important;
+    border: none !important;
+    color: #fff !important;
+    padding: 15px;
+    margin-top: 8px;
+    cursor: pointer;
+}
+
+@media (max-width: 600px) {
+
+    #grsApproval {
+        max-width: 340px;
+    }
+
+    #grsApproval h2 {
+        font-size: 23px !important;
+    }
+
+}
+/* ==========================================
+   GYM OS — PREMIUM GLASS APPROVAL REDESIGN
+========================================== */
+
+/* Remove unnecessary Join Gym heading */
+
+#gate #gymTrainerEntry:has(#grsApproval:not([hidden]))
+h2:not(#grsApprovalTitle) {
+    display: none !important;
+}
+
+#gate #gymTrainerEntry:has(#grsApproval:not([hidden]))
+.grs-subtitle {
+    display: none !important;
+}
+
+#gate #gymTrainerEntry:has(#grsApproval:not([hidden]))
+.grs-brand {
+    margin-bottom: 30px !important;
+}
+
+/* Approval layout */
+
+#gate #grsApproval:not([hidden]) {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    width: 100% !important;
+    max-width: 380px !important;
+    margin: 0 auto !important;
+    gap: 0 !important;
+    box-sizing: border-box !important;
+}
+
+/* Premium clock icon */
+
+#gate #grsApproval .grs-approval-icon {
+    width: 76px !important;
+    height: 76px !important;
+    border-radius: 25px !important;
+    background: rgba(255,255,255,.16) !important;
+    border: 1px solid rgba(255,255,255,.35) !important;
+    box-shadow: 0 10px 30px rgba(0,50,130,.12) !important;
+    backdrop-filter: blur(20px);
+    color: #ffffff !important;
+    margin: 0 auto 20px !important;
+}
+
+#gate #grsApproval .grs-approval-icon svg {
+    color: #ffffff !important;
+    stroke: #ffffff !important;
+}
+
+/* Heading */
+
+#gate #grsApprovalTitle {
+    display: block !important;
+    font-size: 25px !important;
+    font-weight: 700 !important;
+    letter-spacing: -.6px !important;
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+    margin: 0 0 12px !important;
+}
+
+/* Fix dark description */
+
+#gate #grsApprovalDescription {
+    color: #e5f2ff !important;
+    -webkit-text-fill-color: #e5f2ff !important;
+    font-size: 13px !important;
+    font-weight: 400 !important;
+    line-height: 1.7 !important;
+    max-width: 290px !important;
+    text-align: center !important;
+    margin: 0 auto 25px !important;
+}
+
+/* Glass workspace card */
+
+#gate #grsApproval .grs-approval-card {
+    width: 100% !important;
+    padding: 22px !important;
+    box-sizing: border-box !important;
+    border-radius: 22px !important;
+    background: linear-gradient(
+        145deg,
+        rgba(255,255,255,.20),
+        rgba(255,255,255,.09)
+    ) !important;
+    border: 1px solid rgba(255,255,255,.32) !important;
+    backdrop-filter: blur(24px);
+    box-shadow: 0 12px 32px rgba(0,45,125,.12) !important;
+    margin: 0 0 20px !important;
+}
+
+#gate #grsApproval .grs-approval-card small {
+    display: block !important;
+    font-size: 10px !important;
+    font-weight: 600 !important;
+    letter-spacing: 1.6px !important;
+    color: #dceeff !important;
+    -webkit-text-fill-color: #dceeff !important;
+    text-align: left !important;
+}
+
+/* Gym name */
+
+#gate #grsApprovalGymName {
+    font-size: 22px !important;
+    font-weight: 700 !important;
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+    text-align: left !important;
+    margin: 15px 0 7px !important;
+}
+
+/* Gym ID */
+
+#gate #grsApprovalGymCode {
+    font-size: 12px !important;
+    color: #e0efff !important;
+    -webkit-text-fill-color: #e0efff !important;
+    text-align: left !important;
+    letter-spacing: .5px !important;
+    margin: 0 !important;
+}
+
+/* Request status */
+
+#gate #grsApproval .grs-approval-status {
+    width: 100% !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    border-top: 1px solid #ffffff30 !important;
+    padding-top: 18px !important;
+    margin-top: 20px !important;
+}
+
+#gate #grsApproval .grs-approval-status span {
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+    font-size: 13px !important;
+}
+
+#gate #grsApprovalStatus {
+    background: rgba(255,215,140,.15) !important;
+    border: 1px solid rgba(255,215,140,.40) !important;
+    color: #ffe7b6 !important;
+    -webkit-text-fill-color: #ffe7b6 !important;
+    border-radius: 30px !important;
+    padding: 7px 12px !important;
+    font-size: 12px !important;
+}
+
+#gate #grsApprovalStatus::before {
+    content: "";
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    background: currentColor;
+    border-radius: 50%;
+    margin-right: 6px;
+    vertical-align: middle;
+}
+
+/* Check status button */
+
+#gate #grsCheckStatus {
+    width: 100% !important;
+    min-height: 49px !important;
+    border-radius: 14px !important;
+    background: #ffffff !important;
+    color: #0865d8 !important;
+    -webkit-text-fill-color: #0865d8 !important;
+    border: none !important;
+    font-size: 14px !important;
+    font-weight: 700 !important;
+    box-shadow: 0 7px 20px rgba(0,50,130,.12) !important;
+}
+
+#gate #grsCheckStatus::before {
+    content: "⟳";
+    font-size: 20px;
+    margin-right: 8px;
+    vertical-align: middle;
+}
+
+/* Sign out */
+
+#gate #grsTrainerSignOut {
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    font-size: 13px !important;
+    font-weight: 500 !important;
+    margin-top: 18px !important;
+    padding: 12px 25px !important;
+}
+
+/* Mobile responsive */
+
+@media (max-width: 600px) {
+
+    #gate #grsApproval:not([hidden]) {
+        max-width: 340px !important;
+    }
+
+    #gate #grsApprovalTitle {
+        font-size: 23px !important;
+    }
+
+    #gate #grsApproval .grs-approval-card {
+        padding: 20px !important;
+    }
+
+}

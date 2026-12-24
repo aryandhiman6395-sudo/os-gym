@@ -17,6 +17,29 @@ let ownerAccountEmail = "";
 let firebaseAuth = null;
 let authWorking = false;
 let activeUID = null;
+let directTrainerSession = null;
+
+function isDirectTrainerSession(code) {
+
+    const session = directTrainerSession;
+
+    return Boolean(
+
+        session &&
+
+        firebaseAuth?.currentUser?.uid === session.uid &&
+
+        firebaseAuth.currentUser.emailVerified &&
+
+        sessionGeneration === session.generation &&
+
+        localStorage.getItem("gymos_entry_role") === "trainer" &&
+
+        session.code === code
+
+    );
+
+}
 let deviceLogoutWorking = false;
 /* ==========================================
    AD.1 — PERSISTENT DEVICE SESSION
@@ -254,9 +277,46 @@ async function secureRequest(
         throw new Error("Account session changed.");
     }
 
-    if (method !== "GET" && !activeUID) {
-        throw new Error("Workspace is not ready.");
-    }
+   const trainerSetupRequest =
+
+    localStorage.getItem("gymos_entry_role") === "trainer" &&
+
+    method === "POST" &&
+
+    [
+    "/api/trainer/initialize",
+    "/api/team/join",
+    "/api/devices/logout"
+].includes(url);
+
+const trainerWorkspaceRequest = Boolean(
+
+    directTrainerSession &&
+
+    isDirectTrainerSession(directTrainerSession.code) &&
+
+    url.startsWith(
+
+        "/api/team/workspace/" +
+
+        encodeURIComponent(directTrainerSession.code) +
+
+        "/"
+
+    )
+
+);
+
+if (
+    method !== "GET" &&
+    !activeUID &&
+    !trainerSetupRequest &&
+    !trainerWorkspaceRequest
+) {
+
+    throw new Error("Workspace is not ready.");
+
+}
 
     const requestBody = body === undefined
         ? undefined
@@ -315,9 +375,22 @@ token = requestToken;
 }
 
     if (response.status === 403) {
-        throw new Error("Access denied.");
-    }
 
+    const failure = await response.json()
+        .catch(() => ({}));
+
+    assertSession(requestUID, generation);
+
+    const error = new Error(
+        failure.message || "Access denied."
+    );
+
+    error.code =
+        failure.code || "ACCESS_DENIED";
+
+    throw error;
+
+}
     if (response.status === 409) {
         throw new Error("Records were updated on another device.");
     }
@@ -371,8 +444,121 @@ function updateOwnerHeader() {
 /* =====================================================
    CLEAR PRIVATE WORKSPACE
    ===================================================== */
+/* ==========================================
+   GYM OS — SECURE ROLE SWITCHING
+========================================== */
+
+window.secureGymRoleChange = async function () {
+
+    if (
+        authWorking ||
+        busy ||
+        deviceLogoutWorking
+    ) return false;
+
+    if (!firebaseAuth) {
+
+        alert("Please wait. Authentication is loading.");
+
+        return false;
+
+    }
+
+    const user = firebaseAuth.currentUser;
+
+    if (user) {
+
+        const confirmed = confirm(
+            "Changing your role will sign out your current account. Continue?"
+        );
+
+        if (!confirmed) return false;
+
+    }
+
+    authWorking = true;
+
+    const buttons = document.querySelectorAll(
+        "#gate button"
+    );
+
+    buttons.forEach(button => {
+
+        button.disabled = true;
+
+    });
+
+    try {
+
+        stopTrainerApprovalTimer();
+
+       if (user) {
+
+    const result = await secureRequest(
+        "/api/devices/logout",
+        "POST"
+    );
+
+    if (result.success !== true) {
+
+        throw new Error(
+            "Unable to close device session."
+        );
+
+    }
+
+    await firebaseAuth.signOut();
+
+}
+
+        clearWorkspace();
+
+        localStorage.removeItem(
+            "gymos_entry_role"
+        );
+
+        localStorage.removeItem(
+            "gymos_pending_gym_code"
+        );
+
+        return true;
+
+    } catch (error) {
+
+        alert(
+            "Unable to change role. " +
+            friendlyAuthError(error)
+        );
+
+        return false;
+
+    } finally {
+
+        authWorking = false;
+
+        buttons.forEach(button => {
+
+            button.disabled = false;
+
+        });
+
+    }
+
+};
 
 function clearWorkspace() {
+    directTrainerSession = null;
+
+stopTrainerApprovalTimer();
+
+const approvalScreen =
+    document.getElementById("grsApproval");
+
+if (approvalScreen) {
+
+    approvalScreen.hidden = true;
+
+}
     if (typeof window.closeTrainerWorkspace === "function") {
 
     window.closeTrainerWorkspace();
@@ -447,8 +633,20 @@ async function openOwnerWorkspace(user, startup) {
 
     assertSession(uid, generation);
 
-    const { profile, cloud } =
-        startup || await secureRequest("/api/bootstrap");
+    const result =
+    startup || await secureRequest("/api/bootstrap");
+
+assertSession(uid, generation);
+
+if (result.accountRole !== "owner") {
+
+    throw new Error(
+        "A registered Owner account is required."
+    );
+
+}
+
+const { profile, cloud } = result;
 
     assertSession(uid, generation);
 
@@ -845,6 +1043,670 @@ async function continueGoogleAccount(user) {
     openGoogleSetup(user);
 
 }
+
+/* ==========================================
+   GYM OS — TRAINER GOOGLE AUTHENTICATION
+========================================== */
+/* ==========================================
+   GYM OS — TRAINER APPROVAL MANAGEMENT
+========================================== */
+
+let trainerApprovalTimer = null;
+let trainerApprovalChecking = false;
+
+function stopTrainerApprovalTimer() {
+
+    clearInterval(trainerApprovalTimer);
+
+    trainerApprovalTimer = null;
+
+}
+
+/* ==========================================
+   DIRECT TRAINER WORKSPACE
+========================================== */
+
+async function openDirectTrainerDashboard(membership) {
+
+    const user = firebaseAuth?.currentUser;
+
+    if (
+        !user ||
+        !user.emailVerified ||
+        membership.status !== "approved" ||
+        localStorage.getItem("gymos_entry_role") !== "trainer" ||
+        localStorage.getItem("gymos_pending_gym_code") !== membership.code
+    ) return;
+
+    if (document.getElementById("gtWorkspace")) return;
+
+    if (typeof window.openTrainerWorkspace !== "function") {
+
+        throw new Error("Trainer dashboard is unavailable.");
+
+    }
+
+    const generation = sessionGeneration;
+
+    const result = await secureRequest(
+
+        "/api/team/workspace/" +
+
+        encodeURIComponent(membership.code)
+
+    );
+
+    assertSession(user.uid, generation);
+
+    if (
+        localStorage.getItem("gymos_entry_role") !== "trainer" ||
+        localStorage.getItem("gymos_pending_gym_code") !== membership.code
+    ) return;
+
+    if (
+        !result.success ||
+        result.permissions?.viewMembers !== true
+    ) {
+
+        throw new Error(
+            "Your owner has not enabled member access."
+        );
+
+    }
+
+    directTrainerSession = {
+
+        uid: user.uid,
+
+        code: membership.code,
+
+        generation
+
+    };
+
+    stopTrainerApprovalTimer();
+
+    await window.openTrainerWorkspace(
+        membership.code,
+        true
+    );
+
+}
+
+/* ==========================================
+   GYM OS — TRAINER ACCESS REVOCATION
+========================================== */
+
+async function handleTrainerAccessLost(code, gymName) {
+
+    const user = firebaseAuth?.currentUser;
+
+    if (!user) return;
+
+    const uid = user.uid;
+
+    const generation = sessionGeneration;
+
+    directTrainerSession = null;
+
+    stopTrainerApprovalTimer();
+
+    window.closeTrainerWorkspace?.();
+
+    function sessionValid() {
+
+        return (
+            firebaseAuth?.currentUser?.uid === uid &&
+            sessionGeneration === generation &&
+            localStorage.getItem("gymos_entry_role")
+                === "trainer" &&
+            localStorage.getItem("gymos_pending_gym_code")
+                === code
+        );
+
+    }
+
+    if (!sessionValid()) return;
+
+    gate.hidden = false;
+
+    showTrainerApproval({
+
+        code,
+        name: gymName || "Gym",
+        status: "unavailable"
+
+    });
+
+    try {
+
+        const result = await secureRequest(
+            "/api/team/my-workspaces"
+        );
+
+        if (!sessionValid()) return;
+
+        const membership = result.workspaces.find(
+            item => item.code === code
+        );
+
+        if (!membership) {
+
+            showTrainerApproval({
+
+                code,
+                name: gymName || "Gym",
+                status: "revoked"
+
+            });
+
+            return;
+
+        }
+
+        if (membership.status === "approved") {
+
+            showTrainerApproval({
+
+                ...membership,
+                status: "unavailable"
+
+            });
+
+            return;
+
+        }
+
+        showTrainerApproval(membership);
+
+    } catch (error) {
+
+        if (!sessionValid()) return;
+
+        document.getElementById(
+            "grsApprovalDescription"
+        ).textContent =
+            "Unable to verify your access. Please check again.";
+
+    }
+
+}
+
+function showTrainerApproval(membership) {
+
+    const screen =
+        document.getElementById("grsApproval");
+
+    if (!screen) return;
+
+    const status = membership.status;
+
+    const titles = {
+
+        pending: "Waiting for Approval",
+        approved: "Access Approved",
+        rejected: "Request Rejected",
+        suspended: "Access Suspended",
+        revoked: "Access Removed",
+unavailable: "Access Unavailable"
+
+    };
+
+    const descriptions = {
+
+        pending:
+            "Your request has been sent to the gym owner.",
+
+        approved:
+            "Your gym owner has approved your request.",
+
+        rejected:
+            "Your join request was rejected by the gym owner.",
+
+        suspended:
+            "Your access has been temporarily suspended.",
+
+       revoked:
+    "Your gym access has been removed.",
+
+unavailable:
+    "Your workspace access could not be verified. Please check your status."
+    };
+
+    document.getElementById(
+        "grsApprovalTitle"
+    ).textContent = titles[status] || "Gym Access";
+
+    document.getElementById(
+        "grsApprovalDescription"
+    ).textContent = descriptions[status] || "";
+
+    document.getElementById(
+        "grsApprovalGymName"
+    ).textContent = membership.name || "Gym";
+
+    document.getElementById(
+        "grsApprovalGymCode"
+    ).textContent = membership.code;
+
+    document.getElementById(
+        "grsApprovalStatus"
+    ).textContent = status.charAt(0).toUpperCase()
+        + status.slice(1);
+
+    screen.hidden = false;
+
+    stopTrainerApprovalTimer();
+
+    if (status === "approved") {
+
+    openDirectTrainerDashboard(membership)
+
+        .catch(error => {
+
+            document.getElementById(
+                "grsApprovalDescription"
+            ).textContent = error.message;
+
+        });
+
+}
+    if (status === "pending" || status === "suspended") {
+
+        trainerApprovalTimer = setInterval(
+            checkTrainerApproval,
+            30000
+        );
+
+    }
+
+}
+
+async function checkTrainerApproval() {
+
+    if (
+        trainerApprovalChecking ||
+        !firebaseAuth?.currentUser ||
+        localStorage.getItem("gymos_entry_role")
+            !== "trainer"
+    ) return;
+
+    const button =
+        document.getElementById("grsCheckStatus");
+
+    const uid = firebaseAuth.currentUser.uid;
+
+    const code = localStorage.getItem(
+        "gymos_pending_gym_code"
+    );
+
+    trainerApprovalChecking = true;
+
+    button.disabled = true;
+
+    button.textContent = "Checking...";
+
+    try {
+
+        const result = await secureRequest(
+            "/api/team/my-workspaces"
+        );
+
+        if (
+            firebaseAuth.currentUser?.uid !== uid ||
+            localStorage.getItem("gymos_entry_role")
+                !== "trainer" ||
+            localStorage.getItem("gymos_pending_gym_code")
+                !== code
+        ) return;
+
+        const membership = result.workspaces.find(
+            item => item.code === code
+        );
+
+        if (membership) {
+
+            showTrainerApproval(membership);
+
+        } else {
+
+            stopTrainerApprovalTimer();
+
+            document.getElementById(
+                "grsApprovalDescription"
+            ).textContent =
+                "Membership not found. Please sign in again.";
+
+        }
+
+    } catch (error) {
+
+        document.getElementById(
+            "grsApprovalDescription"
+        ).textContent =
+            "Unable to check status. Please try again.";
+
+    } finally {
+
+        trainerApprovalChecking = false;
+
+        button.disabled = false;
+
+        button.textContent = "Check Status";
+
+    }
+
+}
+
+document.getElementById("grsCheckStatus")
+    ?.addEventListener(
+        "click",
+        checkTrainerApproval
+    );
+
+document.getElementById("grsTrainerSignOut")
+    
+/* ==========================================
+   GYM OS — SECURE TRAINER DEVICE LOGOUT
+========================================== */
+
+async function signOutTrainer() {
+
+    if (
+        deviceLogoutWorking ||
+        authWorking ||
+        !firebaseAuth?.currentUser
+    ) return;
+
+    if (!confirm(
+        "Sign out of your trainer account?"
+    )) return;
+
+    deviceLogoutWorking = true;
+
+    let cloudClosed = false;
+
+    try {
+
+        if (navigator.onLine) {
+
+            try {
+
+                const result = await secureRequest(
+                    "/api/devices/logout",
+                    "POST"
+                );
+
+                cloudClosed =
+                    result.success === true;
+
+            } catch (error) {
+
+                console.warn(
+                    "Trainer cloud logout:",
+                    error.message
+                );
+
+            }
+
+        }
+
+        if (!cloudClosed) {
+
+            const proceed = confirm(
+                "Cloud session could not be closed. " +
+                "Sign out locally anyway?"
+            );
+
+            if (!proceed) return;
+
+        }
+
+        authWorking = true;
+
+        stopTrainerApprovalTimer();
+
+        clearWorkspace();
+
+        await firebaseAuth.signOut();
+
+        location.reload();
+
+    } catch (error) {
+
+        clearWorkspace();
+
+        alert(
+            "Unable to complete sign out. Please try again."
+        );
+
+    } finally {
+
+        authWorking = false;
+
+        deviceLogoutWorking = false;
+
+    }
+
+}
+
+document.getElementById("grsTrainerSignOut")
+    ?.addEventListener(
+        "click",
+        signOutTrainer
+    );
+
+function trainerEntryMessage(message) {
+
+    const box = document.getElementById("grsMessage");
+
+    if (box) {
+        box.textContent = message;
+    }
+
+}
+
+async function continueTrainerAccount(user) {
+
+    if (!user || !user.emailVerified) {
+
+        throw new Error(
+            "Please use a verified Google account."
+        );
+
+    }
+
+    const code = String(
+        localStorage.getItem(
+            "gymos_pending_gym_code"
+        ) || ""
+    ).trim().toUpperCase();
+
+    if (!/^GYM-[A-F0-9]{8}$/.test(code)) {
+
+        trainerEntryMessage(
+            "Please enter your Gym ID."
+        );
+
+        return;
+
+    }
+
+    trainerEntryMessage("Verifying Gym ID...");
+
+    const result = await secureRequest(
+        "/api/team/find/" + encodeURIComponent(code)
+    );
+
+    if (result.ownGym) {
+
+        throw new Error(
+            "You cannot join your own gym."
+        );
+
+    }
+
+    if (!result.found) {
+
+        throw new Error(
+            "Gym not found. Check your Gym ID."
+        );
+
+    }
+
+    /* Initialize separate trainer profile */
+
+    await secureRequest(
+        "/api/trainer/initialize",
+        "POST"
+    );
+
+    /* Check existing membership */
+
+    const existing = await secureRequest(
+        "/api/team/my-workspaces"
+    );
+
+    let membership = existing.workspaces.find(
+        item => item.code === code
+    );
+
+    /* Send request only if not already registered */
+
+    if (!membership) {
+
+        const joined = await secureRequest(
+            "/api/team/join",
+            "POST",
+            { code }
+        );
+
+        if (!joined.success) {
+
+            throw new Error(
+                "Unable to send join request."
+            );
+
+        }
+
+        membership = {
+            code,
+            name: result.gym.name,
+            status: joined.status
+        };
+
+    }
+
+    const messages = {
+
+        pending:
+            "Request sent to " + membership.name +
+            ". Waiting for owner approval.",
+
+        approved:
+            "Access approved. Your gym is ready.",
+
+        rejected:
+            "Your join request was rejected.",
+
+        suspended:
+            "Your gym access is suspended.",
+
+        revoked:
+            "Your gym access has been removed."
+
+    };
+
+   showTrainerApproval(membership);
+
+}
+
+async function signInTrainerWithGoogle(code) {
+
+    if (!firebaseAuth || authWorking) return;
+
+    code = String(code || "")
+        .trim()
+        .toUpperCase();
+
+    if (!/^GYM-[A-F0-9]{8}$/.test(code)) {
+
+        trainerEntryMessage(
+            "Enter a valid Gym ID."
+        );
+
+        return;
+
+    }
+
+    localStorage.setItem(
+        "gymos_entry_role",
+        "trainer"
+    );
+
+    localStorage.setItem(
+        "gymos_pending_gym_code",
+        code
+    );
+
+    authWorking = true;
+
+    const buttons = document.querySelectorAll(
+        "#gate button"
+    );
+
+    buttons.forEach(button => {
+        button.disabled = true;
+    });
+
+    trainerEntryMessage("Connecting to Google...");
+
+    try {
+
+        let user = firebaseAuth.currentUser;
+
+        if (!user) {
+
+            const provider =
+                new firebase.auth.GoogleAuthProvider();
+
+            provider.setCustomParameters({
+                prompt: "select_account"
+            });
+
+            const result =
+                await firebaseAuth.signInWithPopup(
+                    provider
+                );
+
+            user = result.user;
+
+        }
+
+        await user.reload();
+
+        await continueTrainerAccount(user);
+
+    } catch (error) {
+
+        trainerEntryMessage(
+            friendlyAuthError(error)
+        );
+
+    } finally {
+
+        authWorking = false;
+
+        buttons.forEach(button => {
+            button.disabled = false;
+        });
+
+    }
+
+}
+
+window.signInTrainerWithGoogle =
+    signInTrainerWithGoogle;
 
 async function signInWithGoogle() {
 
@@ -1473,7 +2335,23 @@ async function startFirebaseAuth() {
 
                 }
 
-              if (isGoogleAccount(user)) {
+              /* TRAINER AUTO LOGIN */
+
+if (
+    localStorage.getItem(
+        "gymos_entry_role"
+    ) === "trainer"
+) {
+
+    await continueTrainerAccount(user);
+
+    return;
+
+}
+
+/* EXISTING OWNER AUTO LOGIN */
+
+if (isGoogleAccount(user)) {
 
     await continueGoogleAccount(user);
 
@@ -1513,7 +2391,7 @@ startFirebaseAuth();
 
 let syncInProgress = false;
 
-const CLOUD_SYNC_INTERVAL = 10000;
+const CLOUD_SYNC_INTERVAL = 30000;
 
 
 /* CHECK WHETHER SYNCHRONIZATION IS SAFE */
@@ -1556,7 +2434,9 @@ function canSyncCloud() {
 
         !document.hidden &&
 
-        page !== "Settings"
+navigator.onLine &&
+
+page !== "Settings"
 
     );
 
@@ -1678,6 +2558,13 @@ setInterval(
 
 );
 
+/* GYM OS — INTERNET RECONNECT SYNC */
+
+window.addEventListener("online", () => {
+
+    syncCloudRecords();
+
+});
 
 /* SYNC WHEN USER RETURNS TO WEBSITE */
 

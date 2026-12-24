@@ -9,6 +9,121 @@ initializeApp({ credential: applicationDefault() });
 
 const store = getFirestore();
 /* ==========================================
+   GYM OS — PERMANENT ACCOUNT ROLE REGISTRY
+========================================== */
+
+const gymAccountRoles =
+    store.collection("gymAccountRoles");
+
+function accountRoleError() {
+
+    const error = new Error(
+        "Account role conflict."
+    );
+
+    error.code = "ACCOUNT_ROLE_CONFLICT";
+
+    return error;
+
+}
+
+async function resolveAccountRole(
+    transaction,
+    uid,
+    requestedRole = null
+) {
+
+    const ref = gymAccountRoles.doc(uid);
+
+    const [registry, profile, workspace, trainer] =
+        await transaction.getAll(
+
+            ref,
+
+            store.collection("gymProfiles").doc(uid),
+
+            store.collection("gymOwners").doc(uid),
+
+            store.collection("gymTrainerProfiles").doc(uid)
+
+        );
+
+    const hasOwnerAccount =
+        profile.exists && workspace.exists;
+
+    let role = null;
+
+    if (registry.exists) {
+
+        role = registry.data().role;
+
+        if (!["owner", "trainer"].includes(role)) {
+
+            throw accountRoleError();
+
+        }
+
+        if (role === "trainer" && hasOwnerAccount) {
+
+            throw accountRoleError();
+
+        }
+
+    } else if (hasOwnerAccount) {
+
+        role = "owner";
+
+    } else if (trainer.exists) {
+
+        role = "trainer";
+
+    } else if (profile.exists || workspace.exists) {
+
+        if (requestedRole !== "owner") {
+
+            throw accountRoleError();
+
+        }
+
+        role = "owner";
+
+    } else {
+
+        role = requestedRole;
+
+    }
+
+    if (!role) return null;
+
+    if (
+        requestedRole === "owner" &&
+        role !== "owner"
+    ) {
+
+        throw accountRoleError();
+
+    }
+
+    if (!registry.exists) {
+
+        transaction.create(ref, {
+
+            uid,
+
+            role,
+
+            createdAt: Date.now(),
+
+            version: 1
+
+        });
+
+    }
+
+    return role;
+
+}
+/* ==========================================
    AD.1 — DEVICE SESSION MANAGEMENT
 ========================================== */
 
@@ -426,7 +541,7 @@ app.use("/api", rateLimit({
    GYM OS 5.0 — MULTI-TENANT AUTHENTICATION
    ========================================= */
 
-async function owner(req, res, next) {
+async function authenticatedAccount(req, res, next) {
 
     try {
 
@@ -538,6 +653,109 @@ next();
     }
 
 }
+
+/* ==========================================
+   GYM OS — OWNER ACCOUNT ISOLATION
+========================================== */
+
+/* ==========================================
+   GYM OS — OWNER ACCOUNT ISOLATION
+========================================== */
+
+async function owner(req, res, next) {
+
+    return authenticatedAccount(req, res, async () => {
+
+        try {
+
+            const role = await store.runTransaction(
+                async transaction => {
+
+                    return resolveAccountRole(
+                        transaction,
+                        req.uid
+                    );
+
+                }
+            );
+
+            if (role !== "owner") {
+
+                return res.status(403).json({
+
+                    success: false,
+
+                    code: "OWNER_ACCESS_REQUIRED",
+
+                    message: "Owner account required."
+
+                });
+
+            }
+
+            const [profile, workspace] =
+                await store.getAll(
+
+                    store.collection("gymProfiles")
+                        .doc(req.uid),
+
+                    store.collection("gymOwners")
+                        .doc(req.uid)
+
+                );
+
+            if (!profile.exists || !workspace.exists) {
+
+                return res.status(403).json({
+
+                    success: false,
+
+                    code: "OWNER_ACCESS_REQUIRED",
+
+                    message: "Owner workspace unavailable."
+
+                });
+
+            }
+
+            req.accountRole = "owner";
+
+            return next();
+
+        } catch (error) {
+
+            if (error.code === "ACCOUNT_ROLE_CONFLICT") {
+
+                return res.status(403).json({
+
+                    success: false,
+
+                    code: error.code,
+
+                    message: "Account role conflict."
+
+                });
+
+            }
+
+            console.error(
+                "Owner authorization:",
+                error.message
+            );
+
+            return res.status(500).json({
+
+                success: false,
+
+                message: "Unable to verify owner access."
+
+            });
+
+        }
+
+    });
+
+}
 const keys=['members','payments','attendance','expenses','trainers','equipment','enquiries'];
 /* ==========================================
    GYM OS — FAST WORKSPACE BOOTSTRAP
@@ -578,47 +796,111 @@ async (req, res) => {
 
 });
 
-app.get("/api/bootstrap", owner, async (req, res) => {
+/* ==========================================
+   GYM OS — SECURE OWNER BOOTSTRAP
+========================================== */
+
+app.get("/api/bootstrap", authenticatedAccount, async (req, res) => {
 
     try {
 
-        const [profile, workspace] = await store.getAll(
+        const startup = await store.runTransaction(
+            async transaction => {
 
-            store.collection("gymProfiles").doc(req.uid),
+                const [profile, workspace] =
+                    await transaction.getAll(
 
-            store.collection("gymOwners").doc(req.uid)
+                        store.collection("gymProfiles")
+                            .doc(req.uid),
 
-        );
+                        store.collection("gymOwners")
+                            .doc(req.uid)
 
-        res.json({
+                    );
 
-            profile: profile.exists
-                ? profile.data()
-                : {
-                    name: "",
-                    gymName: "",
-                    qrImage: ""
-                },
+                const role = await resolveAccountRole(
+                    transaction,
+                    req.uid
+                );
 
-            cloud: workspace.exists
-                ? workspace.data()
-                : {
-                    data: Object.fromEntries(
-                        keys.map(k => [k, []])
-                    ),
-                    version: 0
+                if (role === "trainer") {
+
+                    return {
+                        denied: true
+                    };
+
                 }
 
-        });
+                return {
+
+                    accountRole: role,
+
+                    profile: profile.exists
+                        ? profile.data()
+                        : {
+                            name: "",
+                            gymName: "",
+                            qrImage: ""
+                        },
+
+                    cloud: workspace.exists
+                        ? workspace.data()
+                        : {
+                            data: Object.fromEntries(
+                                keys.map(k => [k, []])
+                            ),
+                            version: 0
+                        }
+
+                };
+
+            }
+        );
+
+        if (startup.denied) {
+
+            return res.status(403).json({
+
+                success: false,
+
+                code: "TRAINER_ACCOUNT_RESTRICTED",
+
+                message: "This account is registered as a Trainer. Please use Trainer login."
+
+            });
+
+        }
+
+        return res.json(startup);
 
     } catch (error) {
+
+        if (error.code === "ACCOUNT_ROLE_CONFLICT") {
+
+            return res.status(403).json({
+
+                success: false,
+
+                code: error.code,
+
+                message: "Account role conflict."
+
+            });
+
+        }
 
         console.error(
             "Bootstrap error:",
             error.code || error.message
         );
 
-        res.sendStatus(500);
+        return res.status(500).json({
+
+            success: false,
+
+            message: "Unable to initialize workspace."
+
+        });
 
     }
 
@@ -716,6 +998,18 @@ if (
             const workspaceSnapshot =
                 await transaction.get(workspaceRef);
 
+/* Verify permanent account role */
+
+await resolveAccountRole(
+
+    transaction,
+
+    user.uid,
+
+    "owner"
+
+);
+
 
             // Create profile only if it does not exist.
 
@@ -788,7 +1082,22 @@ if (
         });
 
     } catch (error) {
+if (
+    error.code === "TRAINER_ACCOUNT_RESTRICTED" ||
+    error.code === "ACCOUNT_ROLE_CONFLICT"
+) {
 
+    return res.status(403).json({
+
+        success: false,
+
+        code: "TRAINER_ACCOUNT_RESTRICTED",
+
+        message: "This account is registered as a Trainer."
+
+    });
+
+}
         console.error(
             "Account initialization error:",
             error.code || error.message
@@ -1328,7 +1637,7 @@ function normalizePublicGymId(value) {
 
 app.get(
     "/api/team/find/:code",
-    owner,
+    authenticatedAccount,
     gymSearchLimiter,
     async (req, res) => {
 
@@ -1405,13 +1714,105 @@ app.get(
 
     }
 );
+/* ==========================================
+   GYM OS — TRAINER ACCOUNT INITIALIZATION
+========================================== */
+
+app.post(
+    "/api/trainer/initialize",
+    authenticatedAccount,
+    async (req, res) => {
+
+        try {
+
+            const user = await getAuth().getUser(req.uid);
+
+            const name = String(
+                user.displayName || "Trainer"
+            ).trim().slice(0, 80);
+
+            const ref = store
+                .collection("gymTrainerProfiles")
+                .doc(req.uid);
+
+            const accountRole = await store.runTransaction(
+    async transaction => {
+
+        const snapshot =
+            await transaction.get(ref);
+
+        const role = await resolveAccountRole(
+
+            transaction,
+
+            req.uid,
+
+            "trainer"
+
+        );
+
+        if (!snapshot.exists) {
+
+            transaction.set(ref, {
+
+                name,
+
+                email: req.ownerEmail,
+
+                role: "trainer",
+
+                createdAt: Date.now()
+
+            });
+
+        }
+
+        return role;
+
+    }
+);
+
+           return res.json({
+
+    success: true,
+
+    role: "trainer",
+
+    accountRole
+
+});
+
+        } catch (error) {
+if (error.code === "ACCOUNT_ROLE_CONFLICT") {
+    return res.status(403).json({
+        success: false,
+        code: error.code,
+        message: "Account role conflict."
+    });
+}
+            console.error(
+                "Trainer initialization:",
+                error.message
+            );
+
+            return res.status(500).json({
+
+                success: false,
+                message: "Unable to initialize trainer account."
+
+            });
+
+        }
+
+    }
+);
 
 
 /* SEND JOIN REQUEST */
 
 app.post(
     "/api/team/join",
-    owner,
+    authenticatedAccount,
     gymSearchLimiter,
     async (req, res) => {
 
@@ -1446,10 +1847,17 @@ app.post(
                         return { success: false };
                     }
 
-                    const trainer = await transaction.get(
-                        store.collection("gymProfiles")
-                            .doc(req.uid)
-                    );
+                    const trainerProfile = await transaction.get(
+    store.collection("gymTrainerProfiles")
+        .doc(req.uid)
+);
+
+const trainer = trainerProfile.exists
+    ? trainerProfile
+    : await transaction.get(
+        store.collection("gymProfiles")
+            .doc(req.uid)
+    );
 
                     const gym = await transaction.get(
                         store.collection("gymProfiles")
@@ -1532,7 +1940,7 @@ app.post(
 
 /* TRAINER'S WORKSPACES */
 
-app.get("/api/team/my-workspaces", owner, async (req, res) => {
+app.get("/api/team/my-workspaces", authenticatedAccount, async (req, res) => {
 
     try {
 
@@ -1987,7 +2395,7 @@ app.patch(
 
 app.get(
     "/api/team/workspace/:code",
-    owner,
+   authenticatedAccount,
     async (req, res) => {
 
         try {
@@ -2679,7 +3087,7 @@ function trainerMemberError(res, error) {
 
 app.post(
     "/api/team/workspace/:code/members",
-    owner,
+    authenticatedAccount,
     async (req, res) => {
 
         try {
@@ -2808,7 +3216,7 @@ member.addedAt = new Date().toISOString();
 
 app.patch(
     "/api/team/workspace/:code/members/:id",
-    owner,
+   authenticatedAccount,
     async (req, res) => {
 
         try {
@@ -2911,7 +3319,7 @@ app.patch(
 
 app.delete(
     "/api/team/workspace/:code/members/:id",
-    owner,
+    authenticatedAccount,
     async (req, res) => {
 
         try {
@@ -3017,7 +3425,7 @@ app.post(
 
     "/api/team/workspace/:code/payments/:id/collect",
 
-    owner,
+   authenticatedAccount,
 
     async (req, res) => {
 
@@ -3676,7 +4084,7 @@ app.get(
 
     "/api/devices/heartbeat",
 
-    owner,
+    authenticatedAccount,
 
     (req, res) => {
 
@@ -3925,7 +4333,8 @@ if (devices.length) {
    NORMAL DEVICE LOGOUT
 ========================================== */
 
-app.post("/api/devices/logout", owner,
+app.post("/api/devices/logout", authenticatedAccount
+,
 async (req, res) => {
 
     try {

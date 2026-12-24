@@ -72,6 +72,229 @@
 
 <section id="gate" class="premium-auth">
 
+    <!-- GYM OS ROLE SELECTION -->
+
+<div id="gymRoleSelection">
+
+    <div class="grs-container">
+
+        <div class="grs-brand">
+
+            <img src="/gym-logo.png" alt="GYM OS">
+
+            <h1>GYM OS</h1>
+
+        </div>
+
+        <h2>Choose your workspace</h2>
+
+        <p class="grs-subtitle">
+            Continue as an owner or trainer
+        </p>
+
+        <div class="grs-grid">
+
+            <button type="button"
+                class="grs-card"
+                id="grsOwner">
+
+                <div class="grs-icon">
+
+                    <svg viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.7"
+                        stroke-linecap="round"
+                        stroke-linejoin="round">
+
+                        <rect x="3" y="7"
+                            width="18" height="14" rx="3"/>
+
+                        <path d="M8 7V4h8v3M3 12h18M10 12v2h4v-2"/>
+
+                    </svg>
+
+                </div>
+
+                <strong>Owner</strong>
+
+                <small>
+                    Manage your gym and business
+                </small>
+
+                <span class="grs-action">
+                    Continue →
+                </span>
+
+            </button>
+
+            <button type="button"
+                class="grs-card"
+                id="grsTrainer">
+
+                <div class="grs-icon">
+
+                    <svg viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.7"
+                        stroke-linecap="round">
+
+                        <circle cx="12" cy="7" r="4"/>
+
+                        <path d="M4 21v-3a8 8 0 0 1 16 0v3M8 17h8"/>
+
+                    </svg>
+
+                </div>
+
+                <strong>Trainer</strong>
+
+                <small>
+                    Join an existing gym workspace
+                </small>
+
+                <span class="grs-action">
+                    Join Gym →
+                </span>
+
+            </button>
+
+        </div>
+
+        <div class="grs-footer">
+            Secure workspace · © 2026 GYM OS
+        </div>
+
+    </div>
+
+</div>
+
+<!-- TRAINER JOIN SCREEN -->
+
+<div id="gymTrainerEntry" hidden>
+
+    <div class="grs-container">
+
+        <button type="button"
+            class="grs-back"
+            data-grs-back>
+            ← Back
+        </button>
+
+        <div class="grs-brand">
+
+            <img src="/gym-logo.png" alt="GYM OS">
+
+            <h1>GYM OS</h1>
+
+        </div>
+
+        <h2>Join a Gym</h2>
+
+        <p class="grs-subtitle">
+            Enter the Gym ID provided by your owner.
+        </p>
+
+        <form id="grsJoinForm">
+
+            <label for="grsGymCode">Gym ID</label>
+
+            <input
+                id="grsGymCode"
+                type="text"
+                placeholder="GYM-XXXXXXXX"
+                maxlength="12"
+                autocomplete="off"
+                required>
+
+            <button type="submit"
+                class="grs-join-button">
+                Continue →
+            </button>
+
+            <p id="grsMessage"
+                role="status"></p>
+
+        </form>
+<!-- TRAINER APPROVAL SCREEN -->
+
+<div id="grsApproval" hidden>
+
+    <div class="grs-approval-icon">
+
+    <svg width="36" height="36"
+         viewBox="0 0 24 24"
+         fill="none"
+         stroke="currentColor"
+         stroke-width="1.6"
+         stroke-linecap="round"
+         stroke-linejoin="round">
+
+        <circle cx="12" cy="12" r="9"/>
+        <path d="M12 7v5l3 2"/>
+
+    </svg>
+
+</div>
+
+    <h2 id="grsApprovalTitle">
+        Waiting for Approval
+    </h2>
+
+    <p id="grsApprovalDescription">
+        Your request has been sent to the gym owner.
+    </p>
+
+    <div class="grs-approval-card">
+
+        <small>GYM DETAILS</small>
+
+        <h3 id="grsApprovalGymName">Gym</h3>
+
+        <p id="grsApprovalGymCode"></p>
+
+        <div class="grs-approval-status">
+
+            <span>Request status</span>
+
+            <strong id="grsApprovalStatus">
+                Pending
+            </strong>
+
+        </div>
+
+    </div>
+
+    <button
+        type="button"
+        id="grsCheckStatus">
+
+        Check Status
+
+    </button>
+
+    <button
+        type="button"
+        id="grsTrainerSignOut">
+
+        Sign out
+
+    </button>
+
+</div>
+    </div>
+
+</div>
+
+<button type="button"
+    id="grsAuthBack"
+    class="grs-back"
+    data-grs-back
+    hidden>
+    ← Change role
+</button>
+
     <div class="pa-container">
 
         <div class="pa-brand">

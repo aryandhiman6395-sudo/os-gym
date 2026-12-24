@@ -1,4 +1,4 @@
-const $=s=>document.querySelector(s), money=n=>new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',maximumFractionDigits:0}).format(n), today=()=>new Date().toLocaleDateString('en-CA'), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=s=>document.querySelector(s), money=new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',maximumFractionDigits:0}).format, today=()=>new Date().toLocaleDateString('en-CA'), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const date=()=>{let d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};let db={members:[],payments:[],attendance:[],expenses:[],trainers:[],equipment:[],enquiries:[]};let page='Overview',query='',filter='All';const pages = [
     'Overview',
     'Members',
@@ -5964,3 +5964,230 @@ function showGymInstallGuide() {
     popup.showModal();
 
 }
+/* ==========================================
+   GYM OS — PERSISTENT ROLE SELECTION
+========================================== */
+
+(function () {
+
+    const ROLE_KEY = "gymos_entry_role";
+    const CODE_KEY = "gymos_pending_gym_code";
+
+    const gate =
+        document.getElementById("gate");
+
+    const roles =
+        document.getElementById("gymRoleSelection");
+
+    const trainer =
+        document.getElementById("gymTrainerEntry");
+
+    const authBack =
+        document.getElementById("grsAuthBack");
+
+    const ownerButton =
+        document.getElementById("grsOwner");
+
+    const trainerButton =
+        document.getElementById("grsTrainer");
+
+    const joinForm =
+        document.getElementById("grsJoinForm");
+
+    const codeInput =
+        document.getElementById("grsGymCode");
+
+    const message =
+        document.getElementById("grsMessage");
+
+    if (
+        !gate ||
+        !roles ||
+        !trainer ||
+        !authBack ||
+        !ownerButton ||
+        !trainerButton ||
+        !joinForm ||
+        !codeInput ||
+        !message
+    ) return;
+
+    /* GET SAVED ROLE */
+
+    function getSavedRole() {
+
+        const role =
+            localStorage.getItem(ROLE_KEY);
+
+        return ["owner", "trainer"].includes(role)
+            ? role
+            : null;
+
+    }
+
+    /* SCREEN MANAGEMENT */
+
+    function showRoleScreen(view) {
+
+        gate.dataset.grsView = view;
+
+        roles.hidden = view !== "roles";
+
+        trainer.hidden = view !== "trainer";
+
+        authBack.hidden = view !== "owner";
+
+        message.textContent = "";
+
+    }
+
+    /* RESTORE SAVED ROLE */
+
+    function restoreSavedRole() {
+
+        const savedRole = getSavedRole();
+
+        if (savedRole === "owner") {
+
+            showRoleScreen("owner");
+
+        } else if (savedRole === "trainer") {
+
+            showRoleScreen("trainer");
+
+            codeInput.value =
+                localStorage.getItem(CODE_KEY) || "";
+
+        } else {
+
+            showRoleScreen("roles");
+
+        }
+
+    }
+
+    /* OWNER SELECTION */
+
+    ownerButton.onclick = function () {
+
+        localStorage.setItem(
+            ROLE_KEY,
+            "owner"
+        );
+
+        localStorage.removeItem(CODE_KEY);
+
+        showRoleScreen("owner");
+
+    };
+
+    /* TRAINER SELECTION */
+
+    trainerButton.onclick = function () {
+
+        localStorage.setItem(
+            ROLE_KEY,
+            "trainer"
+        );
+
+        showRoleScreen("trainer");
+
+        codeInput.value =
+            localStorage.getItem(CODE_KEY) || "";
+
+    };
+
+    /* MANUAL ROLE CHANGE */
+
+    /* SECURE MANUAL ROLE CHANGE */
+
+async function changeRole() {
+
+    if (
+        typeof window.secureGymRoleChange
+        !== "function"
+    ) return;
+
+    const changed =
+        await window.secureGymRoleChange();
+
+    if (!changed) return;
+
+    codeInput.value = "";
+
+    showRoleScreen("roles");
+
+}
+
+    document
+        .querySelectorAll("[data-grs-back]")
+        .forEach(button => {
+
+            button.onclick = changeRole;
+
+        });
+
+    /* GYM CODE INPUT */
+
+    codeInput.addEventListener("input", () => {
+
+        codeInput.value =
+            codeInput.value.toUpperCase();
+
+    });
+
+    /* TRAINER JOIN FORM */
+
+    joinForm.onsubmit = function (event) {
+
+        event.preventDefault();
+
+        const code = codeInput.value
+            .trim()
+            .toUpperCase();
+
+        if (!/^GYM-[A-F0-9]{8}$/.test(code)) {
+
+            message.textContent =
+                "Enter a valid Gym ID.";
+
+            return;
+
+        }
+
+        localStorage.setItem(
+            ROLE_KEY,
+            "trainer"
+        );
+
+        localStorage.setItem(
+            CODE_KEY,
+            code
+        );
+
+        window.signInTrainerWithGoogle(code);
+    };
+
+    /* RESTORE ROLE AFTER REFRESH */
+
+    restoreSavedRole();
+
+    /* RESTORE ROLE WHEN AUTH SCREEN REOPENS */
+
+    new MutationObserver(() => {
+
+        if (!gate.hidden) {
+
+            restoreSavedRole();
+
+        }
+
+    }).observe(gate, {
+
+        attributes: true,
+
+        attributeFilter: ["hidden"]
+
+    });
+
+})();
