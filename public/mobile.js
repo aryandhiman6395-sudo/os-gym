@@ -2173,10 +2173,30 @@ const pdMemberName = p =>
         </button>
 
     </div>
+<div class="pd-glass-tabs">
 
+    <button type="button"
+        class="pd-glass-tab active"
+        data-glass-tab="pending"
+        aria-pressed="true">
+
+        Pending Fees (${pdPendingMembers})
+
+    </button>
+
+    <button type="button"
+        class="pd-glass-tab"
+        data-glass-tab="recent"
+        aria-pressed="false">
+
+        Recent Payments (${pdReceived.length})
+
+    </button>
+
+</div>
     <!-- PENDING FEES -->
 
-    <section class="pd-list-card">
+    <section class="pd-list-card pd-glass-pending">
 
         <div class="pd-list-heading">
 
@@ -2243,7 +2263,8 @@ const pdMemberName = p =>
 
     <!-- RECENT PAYMENTS -->
 
-    <section class="pd-list-card">
+   <section class="pd-list-card pd-glass-recent"
+    hidden>
 
         <div class="pd-list-heading">
             <h2>
@@ -4483,313 +4504,33 @@ window.matchMedia("(max-width: 767px)")
     };
 
 })();
-/* GYM OS — INSTAGRAM SWIPE MOVEMENT */
 
-(function () {
+/* PREMIUM DETAILS POPUP CONTROLLER */
 
-    const swipePages = [
-        "Overview",
-        "Members",
-        "Payments",
-        "Reports"
-    ];
-
-    const workspace = document.getElementById("workspace");
-    const app = document.getElementById("app");
-
-    const mobile = matchMedia("(max-width: 767px)");
-    const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-
-    let startX = 0;
-    let startY = 0;
-    let startPage = "";
-    let tracking = false;
-    let dragging = false;
-    let moving = false;
-    let offset = 0;
-    function paymentRecordsOpen() {
-
-    const records = document.getElementById("pcRecords");
-
-    return page === "Payments" &&
-        records &&
-        !records.hidden;
-
-}
-   function allowed(target) {
-
-    if (
-    document.body.classList.contains(
-        "gym-action-popup-open"
-    )
-) return false;
-
-    if (!mobile.matches || moving) return false;
-    if (workspace.hidden || workspace.inert) return false;
-
-    if (
-        !swipePages.includes(page) &&
-        !getGymMenuBackPage()
-    ) return false;
-        if (document.querySelector("dialog[open]")) return false;
-        if (document.getElementById("gmMenuOverlay")) return false;
-        if (!target.closest("#app")) return false;
-
-      if (target.closest(
-    "input, textarea, select, " +
-    "[contenteditable], dialog, .gm-filters"
-)) {
-    return false;
-}
-
-        let el = target;
-
-        while (el && el !== workspace) {
-
-            if (
-                /auto|scroll/.test(getComputedStyle(el).overflowX) &&
-                el.scrollWidth > el.clientWidth + 2
-            ) return false;
-
-            el = el.parentElement;
-
-        }
-
-        return true;
-
-    }
-
-    function reset() {
-
-        tracking = false;
-        dragging = false;
-        offset = 0;
-
-        app.style.transform = "";
-        app.style.transition = "";
-        app.style.willChange = "";
-
-    }
-
-    workspace.addEventListener("touchstart", e => {
-
-        if (moving) return;
-
-        reset();
-
-        if (e.touches.length !== 1) return;
-        if (!allowed(e.target)) return;
-
-        const touch = e.touches[0];
-
-        if (
-            touch.clientX < 22 ||
-            touch.clientX > innerWidth - 22
-        ) return;
-
-        startX = touch.clientX;
-        startY = touch.clientY;
-        startPage = page;
-        tracking = true;
-
-    }, { passive: true });
-
-    workspace.addEventListener("touchmove", e => {
-
-        if (!tracking) return;
-
-        if (e.touches.length !== 1 || page !== startPage) {
-            reset();
-            return;
-        }
-
-        const dx = e.touches[0].clientX - startX;
-        const dy = e.touches[0].clientY - startY;
-
-        if (!dragging) {
-
-            if (Math.abs(dy) > 12 &&
-                Math.abs(dy) > Math.abs(dx)) {
-                reset();
-                return;
-            }
-
-            if (Math.abs(dx) < 12) return;
-
-            dragging = true;
-
-        }
-
-        if (e.cancelable) e.preventDefault();
-
-        const index = swipePages.indexOf(page);
-
-        const edge = paymentRecordsOpen()
-    ? dx < 0
-    : swipePages.includes(page)
-        ? (
-            (index === 0 && dx > 0) ||
-            (index === swipePages.length - 1 && dx < 0)
-        )
-        : dx < 0;
-         offset = edge ? dx * .18 : dx;
-
-        if (!reduced.matches) {
-
-            app.style.willChange = "transform";
-            app.style.transition = "none";
-
-            app.style.transform =
-                `translate3d(${offset}px,0,0)`;
-
-        }
-
-    }, { passive: false });
-
-    workspace.addEventListener("touchend", async e => {
-
-        if (!tracking) return;
-
-        tracking = false;
-
-        if (!dragging || page !== startPage) {
-            reset();
-            return;
-        }
-
-        const dx = e.changedTouches[0].clientX - startX;
-        const index = swipePages.indexOf(page);
-
-       const fromHomeCard =
-    window.gymHomeCardPage === page;
-
-const next = gymQuickPage === page
-    ? swipePages.indexOf("Overview")
-    : dx < 0
-        ? index + 1
-        : index - 1;
-const menuBackPage = swipePages.includes(page)
-    ? null
-    : getGymMenuBackPage();
-
-const backToMenuOrigin =
-    Boolean(menuBackPage) && dx > 0;
-
-const recordsOpen = paymentRecordsOpen();
-
-const backToPayments = recordsOpen && dx > 0;
-
-const valid =
-    Math.abs(dx) > Math.min(85, innerWidth * .22) &&
-    (
-        menuBackPage
-            ? backToMenuOrigin
-            : recordsOpen
-                ? backToPayments
-                : next >= 0 && next < swipePages.length
-    );
-        if (e.cancelable) {
-    e.preventDefault();
-}
-
-moving = true;
-
-        try {
-
-            if (!valid) {
-
-                if (!reduced.matches) {
-
-                    await app.animate([
-                        { transform: `translateX(${offset}px)` },
-                        { transform: "translateX(0)" }
-                    ], {
-                        duration: 220,
-                        easing: "ease-out"
-                    }).finished;
-
-                }
-
-                return;
-
-            }
-
-            const direction = dx < 0 ? -1 : 1;
-
-            if (!reduced.matches) {
-
-                await app.animate([
-                    { transform: `translateX(${offset}px)` },
-                    { transform: `translateX(${direction * innerWidth}px)` }
-                ], {
-                    duration: 160,
-                    easing: "ease-in"
-                }).finished;
-
-            }
-
-            if (page !== startPage || workspace.hidden) return;
-
-            reset();
-
-         if (backToPayments) {
-
-    document.getElementById("pcBack")?.click();
-
-} else if (backToMenuOrigin) {
-
-    goBackFromGymMenu();
-
-} else {
-
-   window.gymHomeCardPage = null;
-
-go(swipePages[next]);
-
-}
-
-            if (!reduced.matches) {
-
-                await app.animate([
-                    { transform: `translateX(${-direction * innerWidth}px)` },
-                    { transform: "translateX(0)" }
-                ], {
-                    duration: 280,
-                    easing: "cubic-bezier(.22,.8,.25,1)"
-                }).finished;
-
-            }
-
-        } finally {
-
-            reset();
-            moving = false;
-
-        }
-
-    }, { passive: false });
-
-    workspace.addEventListener("touchcancel", reset);
-
-})();
 /* PREMIUM DETAILS POPUP CONTROLLER */
 
 (function () {
 
     const dialog = document.getElementById("modal");
     const fields = document.getElementById("fields");
+    const title = document.getElementById("modalTitle");
 
-    if (!dialog || !fields) return;
+    if (!dialog || !fields || !title) return;
 
     function updateDetailsDesign() {
 
-        const isMember = !!fields.querySelector(
-            ".gm-member-profile"
-        );
+        const modernDetails =
+            !!fields.querySelector(".modern-details");
 
-        const isPayment = !!fields.querySelector(
-            ".gm-detail-amount"
-        );
+        const heading = title.textContent.trim();
+
+        const isMember =
+            !!fields.querySelector(".gm-member-profile") ||
+            (modernDetails && heading === "Member Details");
+
+        const isPayment =
+            !!fields.querySelector(".gm-detail-amount") ||
+            (modernDetails && heading === "Payment Details");
 
         dialog.classList.toggle(
             "gm-premium-member", isMember
@@ -4812,6 +4553,12 @@ go(swipePages[next]);
     observer.observe(fields, {
         childList: true,
         subtree: true
+    });
+
+    observer.observe(title, {
+        childList: true,
+        subtree: true,
+        characterData: true
     });
 
     updateDetailsDesign();
@@ -6786,6 +6533,119 @@ document.getElementById("gaOwnerName")
 
 document.getElementById("gaOwnerInitials")
     .textContent = initials;
+window.renderGymWhatsNew = function () {
+
+    document.getElementById("app").innerHTML = `
+        <div class="gym-mobile-only gm-v2-page">
+            <div id="gymWhatsNew">
+
+                
+
+                <section class="gwn-hero">
+
+                    <div class="gwn-hero-top">
+                        <span class="gwn-spark">✧</span>
+                        <span class="gwn-badge">
+                            Latest Release
+                        </span>
+                    </div>
+
+                    <h2>A better GYM OS.</h2>
+
+                    <p>Discover what's new in your workspace.</p>
+
+                    <span class="gwn-version">
+                        Version 1.0
+                    </span>
+
+                </section>
+
+                <h3 class="gwn-label">NEW FEATURES</h3>
+
+                ${[
+                    [
+                        "sparkles",
+                        "Redesigned Dashboard",
+                        "A fresh and modern glass interface."
+                    ],
+                    [
+                        "users",
+                        "Team Management",
+                        "Manage trainers and their permissions."
+                    ],
+                    [
+                        "shield",
+                        "Account Security",
+                        "Manage devices and review activity."
+                    ],
+                    [
+                        "device",
+                        "Install GYM OS",
+                        "Access GYM OS from your home screen."
+                    ]
+                ].map(item => `
+                    <article class="gwn-card">
+
+                        <div class="gwn-icon">
+                            ${accountIcon(item[0])}
+                        </div>
+
+                        <div class="gwn-card-text">
+                            <h4>${item[1]}</h4>
+                            <p>${item[2]}</p>
+                        </div>
+
+                    </article>
+                `).join("")}
+
+                <h3 class="gwn-label">IMPROVEMENTS</h3>
+
+                <article class="gwn-card">
+                    <div class="gwn-icon">✓</div>
+                    <div class="gwn-card-text">
+                        <h4>Improved Experience</h4>
+                        <p>Updated layouts and mobile responsiveness.</p>
+                    </div>
+                </article>
+
+                <h3 class="gwn-label">VERSION HISTORY</h3>
+
+                <details class="gwn-history">
+                    <summary>Version 1.0</summary>
+                    <p>
+                        Dashboard, membership management,
+                        payments, reports and team management.
+                    </p>
+                </details>
+
+                <h3 class="gwn-label">COMING NEXT</h3>
+
+                <article class="gwn-card">
+                    <div class="gwn-icon">
+                        ${accountIcon("message")}
+                    </div>
+                    <div class="gwn-card-text">
+                        <h4>Feedback & Support</h4>
+                        <p>More powerful tools for your workspace.</p>
+                    </div>
+                </article>
+
+                <footer class="gwn-footer">
+                    GYM OS
+                </footer>
+
+            </div>
+        </div>
+    `;
+
+    
+    const crumb = document.getElementById("crumb");
+
+    if (crumb) {
+        crumb.textContent = "What's New";
+    }
+
+}
 
 /* ACCOUNT ACTIONS */
 
@@ -6884,7 +6744,11 @@ if (action === "share-dashboard") {
                 return;
 
             }
-
+           
+          if (action === "updates") {
+    go("What's New");
+    return;
+}
             /* FEATURES TO BE CONNECTED NEXT */
 
             const title = button
@@ -6912,26 +6776,40 @@ if (action === "share-dashboard") {
 
     }
 
-    const previousRender = render;
+   const previousRender = render;
 
-    render = function (...args) {
+render = function (...args) {
 
-        if (mobile.matches && page === "Account") {
+   if (mobile.matches && page === "What's New") {
 
-            mobileAccount();
-            return;
+    if (typeof window.renderGymWhatsNew !== "function") {
+        mobileAccount();
+    }
 
-        }
+    window.renderGymWhatsNew();
+    return;
 
-        return previousRender.apply(this, args);
+}
 
-    };
+    if (mobile.matches && page === "Account") {
+
+        mobileAccount();
+        return;
+
+    }
+
+    return previousRender.apply(this, args);
+
+};
 
     mobile.addEventListener("change", () => {
 
-        if (!mobile.matches && page === "Account") {
-            go("Overview");
-        }
+        if (
+    !mobile.matches &&
+    ["Account", "What's New"].includes(page)
+) {
+    go("Overview");
+}
 
     });
 
@@ -13391,6 +13269,7 @@ async function openActivityHistory(trainer) {
 
                     <button type="button"
                         id="adRefresh"
+                        style="background: #38a5ff !important; opacity: 1 !important;"
                         aria-label="Refresh devices">
 
                         ${icon("refresh")}
@@ -14082,11 +13961,25 @@ find("#adLogoutOthers").onclick = () => {
                 <div class="ad-section-heading">
                     <span>RECENT ACTIVITY</span>
 
-                    <button type="button"
-                        id="alRefresh"
-                        aria-label="Refresh activities">
-                        ↻
-                    </button>
+                   <button type="button"
+    id="alRefresh"
+    aria-label="Refresh activities">
+
+    <svg viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2.3"
+        stroke-linecap="round"
+        stroke-linejoin="round">
+
+        <path d="M20 7v5h-5"/>
+        <path d="M4 17v-5h5"/>
+        <path d="M6 8a7 7 0 0 1 12-2l2 3"/>
+        <path d="M4 15l2 3a7 7 0 0 0 12-2"/>
+
+    </svg>
+
+</button>
                 </div>
 
                 <div id="alList"></div>
@@ -14433,12 +14326,7 @@ find("#adLogoutOthers").onclick = () => {
                             : "Manage Google account password"
                     )}
 
-                    ${item(
-                        "asMethod",
-                        "◎",
-                        "Sign-in Method",
-                        "View authentication methods"
-                    )}
+                   
 
                 </div>
 
@@ -14511,12 +14399,13 @@ find("#adLogoutOthers").onclick = () => {
 
                 try {
 
-                    if (user.emailVerified) {
+                   if (user.emailVerified) {
 
-                        message.textContent =
-                            "Your email address is verified.";
+    message.textContent = "";
 
-                    } else {
+    gymShowEmailVerified();
+
+} else {
 
                         await user.sendEmailVerification();
 
@@ -14542,67 +14431,225 @@ find("#adLogoutOthers").onclick = () => {
 
             };
 
-        root.querySelector("#asPassword").onclick =
-            async function () {
+        root.querySelector("#asPassword").onclick = function () {
 
-                if (!valid()) return;
+    if (!valid()) return;
 
-                if (!hasPassword) {
+    if (!hasPassword) {
+        message.textContent =
+            "Manage your password through your Google Account.";
+        return;
+    }
 
-                    message.textContent =
-                        "Manage your password through your Google Account.";
+    if (!user.email) return;
 
+    if (document.getElementById("gymResetPopup")) return;
+
+    const trigger = this;
+
+    const popup = document.createElement("dialog");
+
+    popup.id = "gymResetPopup";
+
+    popup.setAttribute("aria-labelledby", "grpTitle");
+
+    popup.innerHTML = `
+        <div class="grp-card">
+
+            <button type="button" class="grp-close"
+                aria-label="Close">×</button>
+
+            <div class="grp-icon">
+                <svg viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="1.8"
+                    stroke-linecap="round"
+                    stroke-linejoin="round">
+
+                    <rect x="4" y="10" width="16"
+                        height="11" rx="3"/>
+
+                    <path d="M8 10V7a4 4 0 0 1 8 0v3"/>
+
+                    <path d="M12 14v3"/>
+                </svg>
+            </div>
+
+            <h2 id="grpTitle">Change Password</h2>
+
+            <p class="grp-description">
+                We'll send a secure password reset link
+                to your registered email address.
+            </p>
+
+            <div class="grp-email-box">
+
+                <svg viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="1.8">
+
+                    <rect x="3" y="5" width="18"
+                        height="14" rx="3"/>
+
+                    <path d="m3 7 9 6 9-6"/>
+                </svg>
+
+                <div>
+                    <small>Registered email</small>
+                    <strong id="grpEmail"></strong>
+                </div>
+
+            </div>
+
+            <p id="grpMessage" role="status"></p>
+
+            <button type="button" id="grpSend">
+                Send Reset Link
+            </button>
+
+            <button type="button" id="grpCancel">
+                Cancel
+            </button>
+
+            <div class="grp-security">
+                ✓ Secure password recovery
+            </div>
+
+        </div>
+    `;
+
+    document.body.appendChild(popup);
+
+    popup.querySelector("#grpEmail").textContent =
+        user.email;
+
+    let sending = false;
+
+    function closePopup() {
+
+        if (sending) return;
+
+        popup.close();
+    }
+
+    popup.addEventListener("close", () => {
+
+        popup.remove();
+
+        if (trigger.isConnected) trigger.focus();
+
+    });
+
+    popup.addEventListener("cancel", (e) => {
+
+        if (sending) e.preventDefault();
+
+    });
+
+    popup.querySelector(".grp-close").onclick =
+        closePopup;
+
+    popup.querySelector("#grpCancel").onclick =
+        closePopup;
+
+    popup.querySelector("#grpSend").onclick =
+        async function () {
+
+            if (!valid()) {
+                closePopup();
+                return;
+            }
+
+            if (sending) return;
+
+            sending = true;
+
+            const sendButton = this;
+
+            sendButton.disabled = true;
+            sendButton.textContent = "Sending...";
+
+            popup.querySelector("#grpCancel").disabled = true;
+
+            popup.querySelector(".grp-close").disabled = true;
+
+            popup.querySelector("#grpMessage").textContent = "";
+
+            try {
+
+                await firebaseAuth.sendPasswordResetEmail(
+                    user.email
+                );
+
+                sending = false;
+
+                if (!valid()) {
+                    closePopup();
                     return;
-
                 }
 
-                if (!user.email) return;
+                popup.querySelector(".grp-card").innerHTML = `
 
-                if (!confirm(
-                    "Send a password reset link to your registered email?"
-                )) return;
+                    <div class="grp-icon grp-success">
 
-                this.disabled = true;
+                        <svg viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2.2"
+                            stroke-linecap="round"
+                            stroke-linejoin="round">
 
-                try {
+                            <path d="m5 12 4 4L19 6"/>
 
-                    await firebaseAuth.sendPasswordResetEmail(
-                        user.email
-                    );
+                        </svg>
 
-                    if (valid()) {
+                    </div>
 
-                        message.textContent =
-                            "Password reset email sent. Check your inbox.";
+                    <h2 id="grpTitle">Check your email</h2>
 
-                    }
+                    <p class="grp-description">
+                        A password reset link has been sent
+                        to your registered email address.
+                    </p>
 
-                } catch (error) {
+                    <button type="button" id="grpDone">
+                        Done
+                    </button>
 
-                    if (valid()) {
+                `;
 
-                        message.textContent =
-                            "Unable to send reset email. Try again.";
+                popup.querySelector("#grpDone").onclick =
+                    closePopup;
 
-                    }
+                popup.querySelector("#grpDone").focus();
 
-                } finally {
+            } catch (error) {
 
-                    this.disabled = false;
+                sending = false;
 
+                if (!valid()) {
+                    closePopup();
+                    return;
                 }
 
-            };
+                popup.querySelector("#grpMessage").textContent =
+                    "Unable to send reset link. Please try again.";
 
-        root.querySelector("#asMethod").onclick = () => {
+                sendButton.disabled = false;
 
-            if (!valid()) return;
+                sendButton.textContent = "Send Reset Link";
 
-            message.textContent =
-                "Sign-in methods: " +
-                (methods || "Unavailable");
+                popup.querySelector("#grpCancel").disabled = false;
+
+                popup.querySelector(".grp-close").disabled = false;
+
+            }
 
         };
+
+    popup.showModal();
+
+};
+
+       
 
         root.querySelector("#asDevices").onclick = () => {
 
@@ -14664,33 +14711,7 @@ find("#adLogoutOthers").onclick = () => {
     });
 
 })();
-/* HOME CARD NAVIGATION SOURCE */
 
-window.gymHomeCardPage = null;
-
-window.gymOpenHomeCard = function (name) {
-
-    window.gymHomeCardPage = [
-        "Members",
-        "Payments",
-        "Reports"
-    ].includes(name) ? name : null;
-
-    go(name);
-
-};
-
-/* RESET SOURCE ON NORMAL NAVIGATION */
-
-document.addEventListener("click", function (e) {
-
-    if (e.target.closest(".gx-action-card")) {
-        return;
-    }
-
-    window.gymHomeCardPage = null;
-
-}, true);
 /* HOME QUICK ACTION NAVIGATION */
 
 let gymQuickPage = null;
@@ -14805,7 +14826,9 @@ go = function (nextPage) {
 
         // Main popup
         css(popup, {
-            "background": dark ? "#171717" : "#ffffff",
+           "background": dark
+    ? "#171717"
+    : "linear-gradient(155deg,#1257ad 0%,#153b91 48%,#292780 100%)",
             "padding": "0",
             "width": "calc(100% - 28px)",
             "max-width": "440px",
@@ -14823,11 +14846,11 @@ go = function (nextPage) {
             "margin": "0",
             "border-bottom": dark
                 ? "1px solid #303030"
-                : "1px solid #edf1f7"
+                : "1px solid #ffffff25"
         });
 
         css(popup.querySelector(".gm-popup-header h2"), {
-            "color": dark ? "#ffffff" : "#14213c",
+            "color": "#ffffff",
             "font-size": "21px",
             "font-weight": "750"
         });
@@ -14868,7 +14891,7 @@ go = function (nextPage) {
             css(el, {
                 "font-size": "13px",
                 "font-weight": "600",
-                "color": dark ? "#dddddd" : "#14213c"
+                "color": dark ? "#dddddd" : "#d5e5ff"
             });
 
         });
@@ -14877,7 +14900,7 @@ go = function (nextPage) {
         popup.querySelectorAll("#profileForm input").forEach(el => {
 
             css(el, {
-                "background": dark ? "#252525" : "#edf4ff",
+                "background": dark ? "#252525" : "#ffffff18",
                 "border": dark
                     ? "1px solid #383838"
                     : "1px solid #cbdcf5",
@@ -14886,7 +14909,7 @@ go = function (nextPage) {
                 "width": "100%",
                 "padding": "0 12px",
                 "font-size": "16px",
-                "color": dark ? "#ffffff" : "#14213c",
+                "color": "#ffffff",
                 "opacity": "1",
                 "box-shadow": "none",
                 "box-sizing": "border-box"
@@ -14896,9 +14919,9 @@ go = function (nextPage) {
 
         // Edit button
         css(popup.querySelector("#ownerEditBtn"), {
-            "background": dark ? "#252525" : "#edf4ff",
+            "background": dark ? "#252525" : "#ffffff18",
             "color": "#0869ed",
-            "border": "1px solid #cbdcf5",
+            "border": "1px solid #ffffff35",
             "border-radius": "12px",
             "height": "46px",
             "font-weight": "700"
@@ -15782,10 +15805,10 @@ go = function (nextPage) {
                     <h2>Reports</h2>
                     <small>Track your gym performance</small>
                 </div>
-                ${monthPicker()}
+              
             </div>
 
-            ${revenueCard(data)}
+          
 
             <div class="gr-metrics">
 
@@ -15857,14 +15880,11 @@ go = function (nextPage) {
 
             </button>
 
-            <h2>${title} Report</h2>
+           ${["Revenue", "Payment"].includes(title) ? monthPicker() : ""}
 
         </div>
-
-        ${monthPicker()}
     `;
 }
-
     function reportRow(label, value) {
 
         return `
@@ -16692,5 +16712,1405 @@ render = function (...args) {
         "change",
         updateQuickPopup
     );
+
+})();
+/* GYM OS - CUSTOM REPORT MONTH PICKER */
+
+(function () {
+
+    const months = [
+        "January", "February", "March",
+        "April", "May", "June",
+        "July", "August", "September",
+        "October", "November", "December"
+    ];
+
+    const calendarIcon = `
+        <svg viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="5" width="18" height="16" rx="3"/>
+            <path d="M7 3v4M17 3v4M3 10h18"/>
+            <path d="M8 14h1M15 14h1M8 17h1M15 17h1"/>
+        </svg>
+    `;
+
+    function openReportMonthPicker(input) {
+
+        if (document.getElementById("gymMonthPopup")) return;
+
+        const today = new Date();
+
+        const values = input.value
+            ? input.value.split("-").map(Number)
+            : [today.getFullYear(), today.getMonth() + 1];
+
+        let year = values[0];
+        let month = values[1] - 1;
+        let firstYear = year - 2;
+
+        const popup = document.createElement("dialog");
+
+        popup.id = "gymMonthPopup";
+
+        popup.innerHTML = `
+            <div class="gmp-sheet">
+
+                <div class="gmp-handle"></div>
+
+                <div class="gmp-heading">
+
+                    <span class="gmp-icon">
+                        ${calendarIcon}
+                    </span>
+
+                    <strong>Select Month & Year</strong>
+
+                    <button type="button" id="gmpClose"
+                        aria-label="Close">×</button>
+
+                </div>
+
+                <div class="gmp-year-navigation">
+
+                    <button type="button" id="gmpPrev"
+                        aria-label="Previous years">‹</button>
+
+                    <div id="gmpYears"></div>
+
+                    <button type="button" id="gmpNext"
+                        aria-label="Next years">›</button>
+
+                </div>
+
+                <div id="gmpMonths"></div>
+
+                <button type="button" id="gmpApply">
+                    ✓ &nbsp; Apply
+                </button>
+
+            </div>
+        `;
+
+        document.body.appendChild(popup);
+
+        function renderPicker() {
+
+            popup.querySelector("#gmpYears").innerHTML =
+                Array.from({ length: 4 }, (_, i) => {
+
+                    const value = firstYear + i;
+
+                    return `
+                        <button type="button"
+                            data-year="${value}"
+                            class="${value === year ? "selected" : ""}">
+                            ${value}
+                        </button>
+                    `;
+
+                }).join("");
+
+            popup.querySelector("#gmpMonths").innerHTML =
+                months.map((name, index) => `
+                    <button type="button"
+                        data-month="${index}"
+                        class="${index === month ? "selected" : ""}">
+
+                        ${name.slice(0, 3)}
+                        ${index === month ? " ✓" : ""}
+
+                    </button>
+                `).join("");
+
+        }
+
+        function closePicker() {
+            popup.close();
+        }
+
+        popup.addEventListener("close", () => {
+            popup.remove();
+        });
+
+        popup.querySelector("#gmpClose").onclick = closePicker;
+
+        popup.querySelector("#gmpPrev").onclick = () => {
+            firstYear -= 4;
+            renderPicker();
+        };
+
+        popup.querySelector("#gmpNext").onclick = () => {
+            firstYear += 4;
+            renderPicker();
+        };
+
+        popup.querySelector("#gmpYears").onclick = (e) => {
+
+            const button = e.target.closest("[data-year]");
+
+            if (!button) return;
+
+            year = Number(button.dataset.year);
+
+            renderPicker();
+
+        };
+
+        popup.querySelector("#gmpMonths").onclick = (e) => {
+
+            const button = e.target.closest("[data-month]");
+
+            if (!button) return;
+
+            month = Number(button.dataset.month);
+
+            renderPicker();
+
+        };
+
+        popup.querySelector("#gmpApply").onclick = () => {
+
+            const selected =
+                `${year}-${String(month + 1).padStart(2, "0")}`;
+
+            input.value = selected;
+
+            closePicker();
+
+            input.dispatchEvent(
+                new Event("input", { bubbles: true })
+            );
+
+            input.dispatchEvent(
+                new Event("change", { bubbles: true })
+            );
+
+            updateReportMonthButtons();
+
+        };
+
+        renderPicker();
+
+        popup.showModal();
+
+    }
+
+    function updateReportMonthButtons() {
+
+        if (!matchMedia("(max-width: 767px)").matches) return;
+
+        if (typeof page === "undefined" || page !== "Reports") return;
+
+        document.querySelectorAll(
+            '#app input[type="month"]'
+        ).forEach(input => {
+
+            if (input.id === "gtReportMonth") return;
+
+            let button = input.previousElementSibling;
+
+            if (!button ||
+                !button.classList.contains("gym-report-month-button")) {
+
+                button = document.createElement("button");
+
+                button.type = "button";
+
+                button.className = "gym-report-month-button";
+
+                input.before(button);
+
+                input.classList.add("gym-report-month-original");
+
+                button.onclick = () => {
+                    openReportMonthPicker(input);
+                };
+
+            }
+
+            const today = new Date();
+
+            const values = input.value
+                ? input.value.split("-").map(Number)
+                : [today.getFullYear(), today.getMonth() + 1];
+
+            const label = `${months[values[1] - 1]} ${values[0]}`;
+
+            if (button.dataset.label === label) return;
+
+            button.dataset.label = label;
+
+            button.innerHTML = `
+                <span class="grm-calendar">
+                    ${calendarIcon}
+                </span>
+
+                <strong>${label}</strong>
+
+                <svg class="grm-arrow" viewBox="0 0 24 24"
+                    fill="none" stroke="currentColor"
+                    stroke-width="2.5"
+                    stroke-linecap="round"
+                    stroke-linejoin="round">
+
+                    <path d="m6 9 6 6 6-6"/>
+
+                </svg>
+            `;
+
+        });
+
+    }
+
+    const app = document.getElementById("app");
+
+    if (app) {
+
+        new MutationObserver(updateReportMonthButtons)
+            .observe(app, {
+                childList: true,
+                subtree: true
+            });
+
+    }
+
+    document.addEventListener(
+        "change",
+        updateReportMonthButtons
+    );
+
+    window.addEventListener(
+        "resize",
+        updateReportMonthButtons
+    );
+
+    updateReportMonthButtons();
+
+})();
+/* =====================================
+   EMAIL VERIFIED POPUP
+===================================== */
+
+function gymShowEmailVerified() {
+
+    if (document.getElementById("gymEmailVerifiedPopup")) {
+        return;
+    }
+
+    const popup = document.createElement("dialog");
+
+    popup.id = "gymEmailVerifiedPopup";
+
+    popup.setAttribute("aria-labelledby", "gevTitle");
+    popup.setAttribute("aria-describedby", "gevMessage");
+
+    popup.innerHTML = `
+
+        <button type="button"
+            class="gev-close"
+            aria-label="Close">
+            ×
+        </button>
+
+        <div class="gev-icon">
+
+            <svg viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="3"
+                stroke-linecap="round"
+                stroke-linejoin="round">
+
+                <path d="M5 12l4 4L19 6"/>
+
+            </svg>
+
+        </div>
+
+        <h3 id="gevTitle">Email Verified</h3>
+
+        <p id="gevMessage">
+            Your email address is already verified.
+        </p>
+
+        <button type="button" class="gev-ok">
+            OK
+        </button>
+
+    `;
+
+    document.body.appendChild(popup);
+
+    popup.querySelector(".gev-ok").onclick = () => {
+        popup.close();
+    };
+
+    popup.querySelector(".gev-close").onclick = () => {
+        popup.close();
+    };
+
+    popup.addEventListener("close", () => {
+        popup.remove();
+    }, { once: true });
+
+    popup.showModal();
+
+}
+/* =====================================
+   PAYMENTS — GLASS TAB FUNCTIONALITY
+===================================== */
+
+document.addEventListener("click", function (e) {
+
+    const tab = e.target.closest("[data-glass-tab]");
+
+    if (!tab) return;
+
+    const dashboard = tab.closest(".pd-dashboard");
+
+    if (!dashboard) return;
+
+    const selected = tab.dataset.glassTab;
+
+    dashboard.querySelectorAll(".pd-glass-tab")
+        .forEach(button => {
+
+            const active =
+                button.dataset.glassTab === selected;
+
+            button.classList.toggle("active", active);
+
+            button.setAttribute("aria-pressed", active);
+
+        });
+
+    const pending = dashboard.querySelector(
+        ".pd-glass-pending"
+    );
+
+    const recent = dashboard.querySelector(
+        ".pd-glass-recent"
+    );
+
+    if (pending) {
+        pending.hidden = selected !== "pending";
+    }
+
+    if (recent) {
+        recent.hidden = selected !== "recent";
+    }
+
+});
+/* ==========================================
+   GYM OS — PHASE 2 SEND FEEDBACK
+========================================== */
+
+(function () {
+
+    const mobile = matchMedia("(max-width: 767px)");
+
+    function renderFeedbackPage() {
+
+        const app = document.getElementById("app");
+
+        app.innerHTML = `
+            <div id="gfFeedbackPage" class="gym-mobile-only">
+
+                <section class="gf-hero">
+
+                    <div class="gf-hero-icon">
+                        <svg viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="1.7">
+                            <path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5H4l2-4A8.5 8.5 0 1 1 21 11.5Z"/>
+                            <path d="M8 10h9M8 14h6"/>
+                        </svg>
+                    </div>
+
+                    <h2>Help us improve.</h2>
+
+                    <p>
+                        Your feedback helps us build
+                        a better GYM OS.
+                    </p>
+
+                </section>
+
+                <form id="gfFeedbackForm" class="gf-form">
+
+                    <label for="gfCategory">
+                        Feedback category
+                    </label>
+
+                    <select id="gfCategory" required>
+
+                        <option value="" disabled selected>
+                            Select category
+                        </option>
+
+                        <option value="bug">
+                            Bug Report
+                        </option>
+
+                        <option value="feature">
+                            Feature Request
+                        </option>
+
+                        <option value="suggestion">
+                            Suggestion
+                        </option>
+
+                        <option value="other">
+                            Other
+                        </option>
+
+                    </select>
+
+                    <label for="gfSubject">Subject</label>
+
+                    <input
+                        id="gfSubject"
+                        type="text"
+                        maxlength="100"
+                        placeholder="Enter feedback subject"
+                        required
+                    >
+
+                    <label for="gfDescription">
+                        Description
+                    </label>
+
+                    <textarea
+                        id="gfDescription"
+                        maxlength="1000"
+                        minlength="10"
+                        placeholder="Tell us about your experience..."
+                        required
+                    ></textarea>
+
+                    <div class="gf-counter">
+                        <span id="gfCount">0</span> / 1000
+                    </div>
+
+                    <button
+                        type="submit"
+                        id="gfSubmit">
+
+                        <svg viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="1.8">
+                            <path d="m22 2-7 20-4-9-9-4Z"/>
+                            <path d="M22 2 11 13"/>
+                        </svg>
+
+                        Submit Feedback
+
+                    </button>
+
+                    <p id="gfMessage"
+                        role="status"
+                        aria-live="polite"></p>
+
+                </form>
+
+                <div class="gf-footer">
+                    Help us make GYM OS better.
+                </div>
+
+            </div>
+        `;
+
+        const root = document.getElementById("gfFeedbackPage");
+
+        const description = root.querySelector("#gfDescription");
+
+        description.addEventListener("input", () => {
+
+            root.querySelector("#gfCount").textContent =
+                description.value.length;
+
+        });
+
+        /* ==========================================
+   FEEDBACK SUBMISSION
+========================================== */
+
+let feedbackSubmitting = false;
+
+let feedbackRequestId = crypto.randomUUID();
+
+const feedbackForm = root.querySelector("#gfFeedbackForm");
+
+const feedbackButton = root.querySelector("#gfSubmit");
+
+const feedbackMessage = root.querySelector("#gfMessage");
+
+const originalButtonHTML = feedbackButton.innerHTML;
+
+feedbackForm.addEventListener("submit", async event => {
+
+    event.preventDefault();
+
+    if (feedbackSubmitting) return;
+
+    const category = root.querySelector("#gfCategory").value;
+
+    const subject = root.querySelector("#gfSubject")
+        .value.trim();
+
+    const description = root.querySelector("#gfDescription")
+        .value.trim();
+
+    if (!category || subject.length < 3 || description.length < 10) {
+
+        feedbackMessage.className = "gf-error";
+
+        feedbackMessage.textContent =
+            "Please complete all fields correctly.";
+
+        return;
+
+    }
+
+    feedbackSubmitting = true;
+
+    feedbackButton.disabled = true;
+
+    feedbackMessage.textContent = "";
+
+    feedbackMessage.className = "";
+
+    feedbackButton.innerHTML = `
+        <span class="gf-spinner"></span>
+        Submitting...
+    `;
+
+    const fields = feedbackForm.querySelectorAll(
+        "input, select, textarea"
+    );
+
+    fields.forEach(field => field.disabled = true);
+
+    try {
+
+        const result = await secureRequest(
+
+            "/api/feedback",
+
+            "POST",
+
+            {
+                category,
+                subject,
+                description,
+                requestId: feedbackRequestId
+            }
+
+        );
+
+        if (!result.success) {
+
+            throw new Error(
+                result.message || "Unable to submit feedback."
+            );
+
+        }
+
+        if (!root.isConnected) return;
+
+        feedbackForm.reset();
+
+        root.querySelector("#gfCount").textContent = "0";
+
+        feedbackRequestId = crypto.randomUUID();
+
+        feedbackMessage.className = "gf-success";
+
+        feedbackMessage.innerHTML = `
+            <svg viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2">
+
+                <circle cx="12" cy="12" r="9"/>
+
+                <path d="m8 12 3 3 5-6"/>
+
+            </svg>
+
+            <div>
+                <strong>Feedback submitted!</strong>
+
+                <small>
+                    Thank you for helping us improve GYM OS.
+                </small>
+            </div>
+        `;
+
+    } catch (error) {
+
+        if (!root.isConnected) return;
+
+        feedbackMessage.className = "gf-error";
+
+        feedbackMessage.textContent =
+            error.message || "Something went wrong. Try again.";
+
+    } finally {
+
+        feedbackSubmitting = false;
+
+        feedbackButton.disabled = false;
+
+        feedbackButton.innerHTML = originalButtonHTML;
+
+        fields.forEach(field => field.disabled = false);
+
+    }
+
+});
+
+        const crumb = document.getElementById("crumb");
+
+        if (crumb) {
+            crumb.textContent = "Send Feedback";
+        }
+
+        document.querySelectorAll(
+            "#gymMobileNav button, #nav button"
+        ).forEach(button => {
+
+            button.classList.remove("active");
+            button.removeAttribute("aria-current");
+
+        });
+
+        app.scrollTop = 0;
+
+        const main = document.querySelector("#workspace main");
+
+        if (main) main.scrollTop = 0;
+
+    }
+
+    /* PAGE RENDER */
+
+    const previousRender = render;
+
+    render = function (...args) {
+
+        if (mobile.matches && page === "Send Feedback") {
+
+            renderFeedbackPage();
+            return;
+
+        }
+
+        return previousRender.apply(this, args);
+
+    };
+
+    /* CONNECT ACCOUNT FEEDBACK BUTTON */
+
+    document.addEventListener("click", function (event) {
+
+        const button = event.target.closest(
+            '[data-ga-action="feedback"]'
+        );
+
+        if (!button || !mobile.matches) return;
+
+        event.preventDefault();
+        event.stopImmediatePropagation();
+
+        go("Send Feedback");
+
+    }, true);
+
+})();
+/* ==========================================
+   GYM OS — HELP & SUPPORT
+   PHASE 1
+========================================== */
+
+(function () {
+
+    const mobile = matchMedia("(max-width: 767px)");
+
+    const icons = {
+
+        support: `
+            <path d="M3 14v-3a9 9 0 0 1 18 0v3"/>
+            <rect x="3" y="12" width="4" height="7" rx="2"/>
+            <rect x="17" y="12" width="4" height="7" rx="2"/>
+            <path d="M19 19c0 3-3 3-7 3"/>
+        `,
+
+        search: `
+            <circle cx="10" cy="10" r="7"/>
+            <path d="m15 15 6 6"/>
+        `,
+
+        book: `
+            <path d="M12 5v16M3 4c4-1 7 0 9 2
+            2-2 5-3 9-2v15c-4-1-7 0-9 2
+            -2-2-5-3-9-2z"/>
+        `,
+
+        help: `
+            <circle cx="12" cy="12" r="9"/>
+            <path d="M9 9a3 3 0 1 1 5 2
+            c-2 1-2 2-2 3M12 17h.01"/>
+        `,
+
+        ticket: `
+            <rect x="3" y="5" width="18"
+                height="14" rx="3"/>
+            <path d="M12 9v6M9 12h6"/>
+        `,
+
+        history: `
+            <circle cx="12" cy="12" r="9"/>
+            <path d="M12 6v6l4 3"/>
+        `,
+
+        mail: `
+            <rect x="3" y="5" width="18"
+                height="14" rx="3"/>
+            <path d="m3 7 9 6 9-6"/>
+        `,
+
+        arrow: `
+            <path d="m9 6 6 6-6 6"/>
+        `
+
+    };
+
+    function supportIcon(name) {
+
+        return `
+            <svg viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.7"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true">
+
+                ${icons[name] || icons.help}
+
+            </svg>
+        `;
+
+    }
+
+    const helpItems = [
+
+        [
+            "book",
+            "Getting Started",
+            "Learn how to use GYM OS",
+            "Getting Started"
+        ],
+
+        [
+            "help",
+            "FAQs",
+            "Find answers to common questions",
+            "FAQs"
+        ]
+
+    ];
+
+    const supportItems = [
+
+        [
+            "ticket",
+            "Create Support Ticket",
+            "Report an issue",
+            "Create Support Ticket"
+        ],
+
+        [
+            "history",
+            "My Support Tickets",
+            "Track your requests",
+            "My Support Tickets"
+        ],
+
+        [
+            "mail",
+            "Contact Support",
+            "Get in touch with us",
+            "Contact Support"
+        ]
+
+    ];
+
+    function supportCard(item) {
+
+        return `
+
+            <button type="button"
+                class="ghs-card"
+                data-ghs-page="${item[3]}">
+
+                <div class="ghs-icon">
+                    ${supportIcon(item[0])}
+                </div>
+
+                <div class="ghs-card-text">
+
+                    <strong>${item[1]}</strong>
+
+                    <small>${item[2]}</small>
+
+                </div>
+
+                <div class="ghs-arrow">
+                    ${supportIcon("arrow")}
+                </div>
+
+            </button>
+
+        `;
+
+    }
+
+    function updateSupportPage(title) {
+
+        const crumb = document.getElementById("crumb");
+
+        if (crumb) {
+            crumb.textContent = title;
+        }
+
+        document.querySelectorAll(
+            "#gymMobileNav button, #nav button"
+        ).forEach(button => {
+
+            button.classList.remove("active");
+            button.removeAttribute("aria-current");
+
+        });
+
+        const app = document.getElementById("app");
+        const main = document.querySelector("#workspace main");
+
+        if (app) app.scrollTop = 0;
+        if (main) main.scrollTop = 0;
+
+        window.scrollTo(0, 0);
+
+    }
+
+    function renderHelpSupport() {
+
+        const app = document.getElementById("app");
+
+        app.innerHTML = `
+
+            <div class="gym-mobile-only gm-v2-page">
+
+                <div id="gymHelpSupport">
+
+                    <section class="ghs-hero">
+
+                        <div class="ghs-hero-icon">
+                            ${supportIcon("support")}
+                        </div>
+
+                        <h2>How can we help?</h2>
+
+                        <p>
+                            Find answers and get support
+                            for your workspace.
+                        </p>
+
+                        <div class="ghs-search">
+
+                            ${supportIcon("search")}
+
+                            <input
+                                type="search"
+                                id="ghsSearch"
+                                aria-label="Search help"
+                                placeholder="Search for help..."
+                                autocomplete="off">
+
+                        </div>
+
+                    </section>
+
+                    <section class="ghs-group">
+
+                        <h3 class="ghs-label">
+                            HELP CENTER
+                        </h3>
+
+                        ${helpItems.map(supportCard).join("")}
+
+                    </section>
+
+                    <section class="ghs-group">
+
+                        <h3 class="ghs-label">
+                            SUPPORT
+                        </h3>
+
+                        ${supportItems.map(supportCard).join("")}
+
+                    </section>
+
+                    <div id="ghsEmpty" hidden>
+
+                        ${supportIcon("search")}
+
+                        <strong>No results found</strong>
+
+                        <p>Try a different search.</p>
+
+                    </div>
+
+                    <footer class="ghs-footer">
+                        GYM OS
+                    </footer>
+
+                </div>
+
+            </div>
+
+        `;
+
+        const root =
+            document.getElementById("gymHelpSupport");
+
+        root.querySelectorAll("[data-ghs-page]")
+            .forEach(button => {
+
+                button.onclick = () => {
+
+                    go(button.dataset.ghsPage);
+
+                };
+
+            });
+
+        /* WORKING SEARCH */
+
+        root.querySelector("#ghsSearch")
+            .addEventListener("input", event => {
+
+                const query = event.target.value
+                    .trim()
+                    .toLowerCase();
+
+                let total = 0;
+
+                root.querySelectorAll(".ghs-group")
+                    .forEach(group => {
+
+                        let visible = 0;
+
+                        group.querySelectorAll(".ghs-card")
+                            .forEach(card => {
+
+                                const match = card.textContent
+                                    .toLowerCase()
+                                    .includes(query);
+
+                                card.hidden = !match;
+
+                                if (match) visible++;
+
+                            });
+
+                        group.hidden = visible === 0;
+
+                        total += visible;
+
+                    });
+
+                root.querySelector("#ghsEmpty")
+                    .hidden = total !== 0;
+
+            });
+
+        updateSupportPage("Help & Support");
+
+    }
+
+    /* SUPPORT SUBPAGES */
+
+    function renderSupportSubpage(title) {
+
+        const item = [...helpItems, ...supportItems]
+            .find(entry => entry[3] === title);
+
+        if (!item) return;
+
+        document.getElementById("app").innerHTML = `
+
+            <div class="gym-mobile-only gm-v2-page">
+
+                <div id="gymHelpSupport">
+
+                    <section class="ghs-hero">
+
+                        <div class="ghs-hero-icon">
+                            ${supportIcon(item[0])}
+                        </div>
+
+                        <h2>${item[1]}</h2>
+
+                        <p>${item[2]}</p>
+
+                    </section>
+
+                    <section class="ghs-placeholder">
+
+                        ${supportIcon(item[0])}
+
+                        <strong>Coming soon</strong>
+
+                        <p>
+                            This feature will be available
+                            in the next update.
+                        </p>
+
+                    </section>
+
+                    <footer class="ghs-footer">
+                        GYM OS
+                    </footer>
+
+                </div>
+
+            </div>
+
+        `;
+
+        updateSupportPage(title);
+
+    }
+
+    /* PAGE RENDER INTEGRATION */
+
+    const previousRender = render;
+
+    render = function (...args) {
+
+        if (mobile.matches) {
+
+            if (page === "Help & Support") {
+
+                renderHelpSupport();
+                return;
+
+            }
+
+            if (
+                [...helpItems, ...supportItems]
+                    .some(item => item[3] === page)
+            ) {
+
+                renderSupportSubpage(page);
+                return;
+
+            }
+
+        }
+
+        return previousRender.apply(this, args);
+
+    };
+
+    /* CONNECT ACCOUNT SUPPORT BUTTON */
+
+    document.addEventListener("click", function (event) {
+
+        const button = event.target.closest(
+            '[data-ga-action="support"]'
+        );
+
+        if (!button || !mobile.matches) return;
+
+        event.preventDefault();
+        event.stopImmediatePropagation();
+
+        go("Help & Support");
+
+    }, true);
+
+})();
+/* ==========================================
+   GYM OS — ACCOUNT INFORMATION
+========================================== */
+
+(function () {
+
+    const mobile = matchMedia("(max-width: 767px)");
+
+    function renderAccountInformation() {
+
+        const app = document.getElementById("app");
+        const user = firebaseAuth?.currentUser;
+
+        if (!user || user.uid !== activeUID) return;
+
+        const profile = ownerProfile || {};
+
+        const name = String(
+            user.displayName ||
+            profile.name ||
+            "Gym Owner"
+        ).trim();
+
+        const email = user.email || "Not available";
+
+        const gymName = profile.gymName || "Not configured";
+
+        const verified = user.emailVerified === true;
+
+        const initials = name
+            .split(/\s+/)
+            .slice(0, 2)
+            .map(word => word.charAt(0))
+            .join("")
+            .toUpperCase();
+
+        const providers = (user.providerData || [])
+            .map(item => {
+
+                if (item.providerId === "google.com") {
+                    return "Google";
+                }
+
+                if (item.providerId === "password") {
+                    return "Email & Password";
+                }
+
+                return item.providerId;
+
+            }).join(", ") || "Not available";
+
+        function formatDate(value) {
+
+            if (!value) return "Not available";
+
+            const date = new Date(value);
+
+            if (isNaN(date.getTime())) {
+                return "Not available";
+            }
+
+            return date.toLocaleDateString("en-IN", {
+                day: "numeric",
+                month: "long",
+                year: "numeric"
+            });
+
+        }
+
+        const shield = `
+            <svg viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round">
+
+                <path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11z"/>
+                <path d="m8 12 3 3 5-6"/>
+
+            </svg>
+        `;
+
+        function infoRow(label, value) {
+
+            return `
+                <div class="gai-row">
+
+                    <span>${esc(label)}</span>
+
+                    <strong>${esc(String(value))}</strong>
+
+                </div>
+            `;
+
+        }
+
+        app.innerHTML = `
+
+            <div class="gym-mobile-only gm-v2-page"
+                id="gymAccountInformation">
+
+                <!-- PROFILE CARD -->
+
+                <section class="gai-profile">
+
+                    <div class="gai-avatar">
+                        ${esc(initials)}
+                    </div>
+
+                    <div class="gai-profile-details">
+
+                        <h2>${esc(name)}</h2>
+
+                        <p>Gym Owner</p>
+
+                        <span class="gai-badge ${
+                            verified ? "verified" : "unverified"
+                        }">
+
+                            ${shield}
+
+                            ${
+                                verified
+                                    ? "Verified account"
+                                    : "Email not verified"
+                            }
+
+                        </span>
+
+                    </div>
+
+                </section>
+
+                <!-- PERSONAL INFORMATION -->
+
+                <h3 class="gai-label">
+                    PERSONAL INFORMATION
+                </h3>
+
+                <section class="gai-card">
+
+                    ${infoRow("Full name", name)}
+
+                    ${infoRow("Email address", email)}
+
+                </section>
+
+                <!-- GYM INFORMATION -->
+
+                <h3 class="gai-label">
+                    GYM INFORMATION
+                </h3>
+
+                <section class="gai-card">
+
+                    ${infoRow("Gym name", gymName)}
+
+                </section>
+
+                <!-- ACCOUNT DETAILS -->
+
+                <h3 class="gai-label">
+                    ACCOUNT DETAILS
+                </h3>
+
+                <section class="gai-card">
+
+                    ${infoRow(
+                        "Account status",
+                        verified ? "Verified" : "Unverified"
+                    )}
+
+                    ${infoRow("Sign-in method", providers)}
+
+                    ${infoRow(
+                        "Member since",
+                        formatDate(user.metadata?.creationTime)
+                    )}
+
+                    ${infoRow(
+                        "Last sign-in",
+                        formatDate(user.metadata?.lastSignInTime)
+                    )}
+
+                </section>
+
+    
+
+                <footer class="gai-footer">
+                    GYM OS
+                </footer>
+
+            </div>
+
+        `;
+
+       
+        const crumb = document.getElementById("crumb");
+
+        if (crumb) {
+            crumb.textContent = "Account Information";
+        }
+
+        document.querySelectorAll(
+            "#gymMobileNav button, #nav button"
+        ).forEach(button => {
+
+            button.classList.remove("active");
+            button.removeAttribute("aria-current");
+
+        });
+
+        app.scrollTop = 0;
+
+        const main = document.querySelector("#workspace main");
+
+        if (main) main.scrollTop = 0;
+
+    }
+
+    /* CONNECT PAGE RENDER */
+
+    const previousRender = render;
+
+    render = function (...args) {
+
+        if (mobile.matches &&
+            page === "Account Information") {
+
+            renderAccountInformation();
+            return;
+
+        }
+
+        return previousRender.apply(this, args);
+
+    };
+
+    /* CONNECT ACCOUNT BUTTON */
+
+    document.addEventListener("click", function (event) {
+
+        const button = event.target.closest(
+            '[data-ga-action="information"]'
+        );
+
+        if (!button || !mobile.matches) return;
+
+        event.preventDefault();
+        event.stopImmediatePropagation();
+
+        go("Account Information");
+
+    }, true);
+
+    mobile.addEventListener("change", () => {
+
+        if (!mobile.matches &&
+            page === "Account Information") {
+
+            go("Overview");
+
+        }
+
+    });
 
 })();

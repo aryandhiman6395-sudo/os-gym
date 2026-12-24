@@ -360,6 +360,7 @@ app.use(helmet({
                 "https://www.googleapis.com",
                 "https://apis.google.com",
                 "https://accounts.google.com",
+                "https://www.google.com",
                 `https://${process.env.FIREBASE_AUTH_DOMAIN}`
             ]
 
@@ -3990,7 +3991,122 @@ app.get("/", (req, res) => {
 /* ==========================================
    GYM OS — SERVER START
 ========================================== */
+/* ==========================================
+   GYM OS — FEEDBACK API
+========================================== */
 
+app.post("/api/feedback", owner, async (req, res) => {
+
+    try {
+
+        const {
+            category,
+            subject,
+            description,
+            requestId
+        } = req.body || {};
+
+        const allowedCategories = [
+            "bug",
+            "feature",
+            "suggestion",
+            "other"
+        ];
+
+        /* VALIDATE FEEDBACK */
+
+        if (
+            !allowedCategories.includes(category) ||
+            typeof subject !== "string" ||
+            typeof description !== "string" ||
+            subject.trim().length < 3 ||
+            subject.trim().length > 100 ||
+            description.trim().length < 10 ||
+            description.trim().length > 1000 ||
+            typeof requestId !== "string" ||
+            !/^[a-zA-Z0-9-]{20,80}$/.test(requestId)
+        ) {
+
+            return res.status(400).json({
+
+                success: false,
+                message: "Please enter valid feedback."
+
+            });
+
+        }
+
+        /* GET VERIFIED USER INFORMATION */
+
+        const user = await getAuth().getUser(req.uid);
+
+        /* GENERATE UNIQUE FEEDBACK ID */
+
+        const feedbackId = req.uid + "_" + requestId;
+
+        const feedbackRef = store
+            .collection("feedback")
+            .doc(feedbackId);
+
+        /* SAVE FEEDBACK WITHOUT DUPLICATES */
+
+        await store.runTransaction(async transaction => {
+
+            const existing = await transaction.get(feedbackRef);
+
+            if (existing.exists) return;
+
+            transaction.set(feedbackRef, {
+
+                feedbackId: feedbackId,
+
+                ownerUid: user.uid,
+
+                ownerName: user.displayName || "Gym Owner",
+
+                ownerEmail: user.email || "",
+
+                category: category,
+
+                subject: subject.trim(),
+
+                description: description.trim(),
+
+                status: "pending",
+
+                createdAt: new Date().toISOString(),
+
+                source: "GYM OS"
+
+            });
+
+        });
+
+        return res.status(200).json({
+
+            success: true,
+
+            feedbackId: feedbackId,
+
+            message: "Feedback submitted successfully."
+
+        });
+
+    } catch (error) {
+
+        console.error("Feedback API Error:", error);
+
+        return res.status(500).json({
+
+            success: false,
+
+            message: "Unable to submit feedback. Please try again."
+
+        });
+
+    }
+
+});
 app.listen(process.env.PORT || 3000, () => {
 
     console.log(
