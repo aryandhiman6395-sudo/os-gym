@@ -30,7 +30,8 @@ function accountRoleError() {
 async function resolveAccountRole(
     transaction,
     uid,
-    requestedRole = null
+    requestedRole = null,
+requireOwnerWorkspace = false
 ) {
 
     const ref = gymAccountRoles.doc(uid);
@@ -94,6 +95,12 @@ async function resolveAccountRole(
     }
 
     if (!role) return null;
+    if (
+    requireOwnerWorkspace &&
+    (role !== "owner" || !hasOwnerAccount)
+) {
+    return null;
+}
 
     if (
         requestedRole === "owner" &&
@@ -260,6 +267,42 @@ async function registerDeviceSession(req, user) {
     const information = getDeviceInformation(
         req.get("User-Agent")
     );
+/* ==========================================
+   GYM OS — FAST DEVICE SESSION VERIFICATION
+========================================== */
+
+const [fastSession, fastRegistry] =
+    await store.getAll(ref, registryRef);
+
+if (fastSession.exists && fastRegistry.exists) {
+
+    const session = fastSession.data();
+    const registry = fastRegistry.data();
+
+    if (
+        session.ownerId !== user.uid ||
+        session.status !== "active" ||
+        Number(session.authTime) !== authTime ||
+        registry.sessionId !== sessionId
+    ) {
+
+        throw invalidDeviceSession(
+            "Device session has ended."
+        );
+
+    }
+
+    const lastActive = Number(
+        session.lastActiveAt || 0
+    );
+
+    if (now - lastActive < 60000) {
+
+        return sessionId;
+
+    }
+
+}
 
     await store.runTransaction(async transaction => {
 
@@ -662,22 +705,66 @@ next();
    GYM OS — OWNER ACCOUNT ISOLATION
 ========================================== */
 
+/* ==========================================
+   GYM OS — OPTIMIZED OWNER AUTHORIZATION
+========================================== */
+
 async function owner(req, res, next) {
 
     return authenticatedAccount(req, res, async () => {
 
         try {
 
-            const role = await store.runTransaction(
-                async transaction => {
+            /* GYM OS — FAST OWNER ROLE VERIFICATION */
 
-                    return resolveAccountRole(
-                        transaction,
-                        req.uid
-                    );
+const [registry, profile, gymWorkspace] =
+    await store.getAll(
 
-                }
+        gymAccountRoles.doc(req.uid),
+
+        store.collection("gymProfiles").doc(req.uid),
+
+        store.collection("gymOwners").doc(req.uid),
+
+        {
+            fieldMask: ["role", "publicGymId"]
+        }
+
+    );
+
+let role = null;
+
+if (
+    registry.exists &&
+    registry.data().role === "owner" &&
+    profile.exists &&
+    gymWorkspace.exists
+) {
+
+    role = "owner";
+
+    req.verifiedGymId =
+        profile.data().publicGymId || null;
+
+} else {
+
+    // Preserve existing account migration
+    // and account conflict verification.
+
+    role = await store.runTransaction(
+        async transaction => {
+
+            return resolveAccountRole(
+                transaction,
+                req.uid,
+                null,
+                true
             );
+
+        }
+    );
+
+}
 
             if (role !== "owner") {
 
@@ -688,31 +775,6 @@ async function owner(req, res, next) {
                     code: "OWNER_ACCESS_REQUIRED",
 
                     message: "Owner account required."
-
-                });
-
-            }
-
-            const [profile, workspace] =
-                await store.getAll(
-
-                    store.collection("gymProfiles")
-                        .doc(req.uid),
-
-                    store.collection("gymOwners")
-                        .doc(req.uid)
-
-                );
-
-            if (!profile.exists || !workspace.exists) {
-
-                return res.status(403).json({
-
-                    success: false,
-
-                    code: "OWNER_ACCESS_REQUIRED",
-
-                    message: "Owner workspace unavailable."
 
                 });
 
@@ -1492,6 +1554,26 @@ async function ensurePermanentGymId(uid) {
         .collection("gymProfiles")
         .doc(uid);
 
+        /* FAST EXISTING GYM ID LOOKUP */
+
+const existingProfile = await profileRef.get();
+
+if (!existingProfile.exists) {
+
+    throw new Error("Owner profile not found.");
+
+}
+
+const savedGymId =
+    existingProfile.data().publicGymId;
+
+if (savedGymId) {
+
+    return savedGymId;
+
+}
+
+
     for (let attempt = 0; attempt < 10; attempt++) {
 
         const candidate = "GYM-" + teamCrypto
@@ -1560,7 +1642,9 @@ app.get("/api/team/gym-id", owner, async (req, res) => {
 
     try {
 
-        const gymId = await ensurePermanentGymId(req.uid);
+        const gymId =
+    req.verifiedGymId ||
+    await ensurePermanentGymId(req.uid);
 
         res.json({
 
@@ -1981,7 +2065,68 @@ app.get("/api/team/my-workspaces", authenticatedAccount, async (req, res) => {
 /* ==========================================
    GYM OS — OWNER TEAM MANAGEMENT
 ========================================== */
+/* ==========================================
+   GYM OS — OPTIMIZED SHARE DASHBOARD API
+========================================== */
 
+app.get("/api/team/share-dashboard", owner, async (req, res) => {
+
+    try {
+
+        const [gymId, snapshot] = await Promise.all([
+
+          req.verifiedGymId ||
+    ensurePermanentGymId(req.uid),
+
+            gymJoinRequests
+                .where("ownerId", "==", req.uid)
+                .get()
+
+        ]);
+
+        const requests = snapshot.docs.map(doc => {
+
+            const data = doc.data();
+
+            return {
+                id: doc.id,
+                name: data.trainerName,
+                email: data.trainerEmail,
+                staffRole: data.staffRole || "Trainer",
+                permissions: data.permissions || {},
+                status: data.status,
+                createdAt: data.createdAt
+            };
+
+        });
+
+        requests.sort(
+            (a, b) => b.createdAt - a.createdAt
+        );
+
+        res.set("Cache-Control", "no-store");
+
+        res.json({
+            success: true,
+            gymId,
+            requests
+        });
+
+    } catch (error) {
+
+        console.error(
+            "Share Dashboard error:",
+            error.message
+        );
+
+        res.status(500).json({
+            success: false,
+            message: "Unable to load Share Dashboard."
+        });
+
+    }
+
+});
 /* GET OWNER JOIN REQUESTS */
 
 app.get("/api/team/requests", owner, async (req, res) => {

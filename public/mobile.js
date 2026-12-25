@@ -1128,7 +1128,7 @@ const percentage = total
 
     const actions = [
         ["Members", "users", "Manage memberships"],
-       ["Join a Gym", "users", "Join another dashboard"],
+       ["Manage Trainer", "users", "Manage your Trainer"],
         ["Reports", "chart", "Track performance"],
         ["Settings", "settings", "Manage your gym"]
     ];
@@ -1229,7 +1229,22 @@ const percentage = total
 
                     </button>
                 `).join("")}
+                 <button type="button"
+    class="gx-home-share"
+    onclick="go('Share Dashboard')">
 
+    <div class="gx-share-icon">
+        ${svg("share")}
+    </div>
+
+    <div class="gx-share-text">
+        <strong>Share Dashboard</strong>
+        <small>Invite your gym trainers</small>
+    </div>
+
+    <span class="gx-share-arrow">›</span>
+
+</button>
             </div>
 
             <div class="gx-section-heading gx-alert-heading">
@@ -6296,13 +6311,6 @@ const accountSections = [
                 "share"
             ],
 
-            [
-    "join-gym",
-    "Join a Gym",
-    "Find and connect to a gym",
-    "users"
-],
-
 
             [
                 "manage-team",
@@ -6900,7 +6908,19 @@ render = function (...args) {
     /* UNIVERSAL BACK ACTION */
 
     goBackFromGymMenu = function () {
+    /* TRAINER DETAILS BACK NAVIGATION */
 
+    const trainerProfile =
+        document.getElementById("mtProfile");
+
+    if (
+        page === "Manage Team" &&
+        trainerProfile &&
+        !trainerProfile.hidden
+    ) {
+        document.getElementById("mtProfileBack")?.click();
+        return;
+    }
         if (recordsOpen()) {
 
             document.getElementById("pcBack")?.click();
@@ -6960,9 +6980,14 @@ render = function (...args) {
 
             const title = existing.querySelector("strong");
 
-            if (title.textContent !== page) {
-                title.textContent = page;
-            }
+            const displayTitle =
+    page === "Manage Team"
+        ? "Manage Trainer"
+        : page;
+
+if (title.textContent !== displayTitle) {
+    title.textContent = displayTitle;
+}
 
             return;
 
@@ -6996,7 +7021,10 @@ render = function (...args) {
 
         `;
 
-        bar.querySelector("strong").textContent = page;
+        bar.querySelector("strong").textContent =
+    page === "Manage Team"
+        ? "Manage Trainer"
+        : page;
 
         bar.querySelector("button").onclick = () => {
 
@@ -7126,133 +7154,110 @@ render = function (...args) {
     const session = captureSettingsSession();
 
     app.innerHTML = `
+<div id="gkSharePage"
+     class="gym-mobile-only gm-v2-page gs-new">
 
-        <div id="gkSharePage"
-            class="gym-mobile-only gm-v2-page">
+    <p class="gs-description">
+        Share your gym dashboard with trainers
+        to give controlled access.
+    </p>
 
-            <section class="gi-section gi-enter">
+    <section class="gs-hero">
 
-                <h2>Your Gym ID</h2>
-
-                <p>Share this ID with your trainers.</p>
-
-                <div class="gi-id-row">
-
-                    <strong id="giGymId">
-                        Loading...
-                    </strong>
-
-                    <button type="button"
-                        id="giCopy"
-                        disabled>
-
-                        <svg viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            stroke-width="1.8">
-
-                            <rect x="8" y="8"
-                                width="12" height="12"
-                                rx="2"/>
-
-                            <path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>
-
-                        </svg>
-
-                        <span>Copy</span>
-
-                    </button>
-
-                </div>
-
-                <small id="giMessage"
-                    role="status"></small>
-
-            </section>
-
-
-            <section class="gi-section gi-enter">
-
-                <div class="gi-heading">
-
-                    <h3>Join requests</h3>
-                    <button type="button" id="giRefresh">
-
-    Refresh
-
-</button>
-
-                </div>
-
-                <div class="gi-empty">
-
-                    <svg viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="1.5">
-
-                        <circle cx="9" cy="7" r="4"/>
-
-                        <path d="M2 21v-3a7 7 0 0 1 14 0v3M19 8v8M15 12h8"/>
-
-                    </svg>
-
-                    <span>Join requests coming soon</span>
-
-               <div id="giJoinRequests">
-
-    <div class="gi-empty">
-
-        Loading requests...
-
-    </div>
-
-</div>
-
-            </section>
-
-
-            <section class="gi-section gi-enter">
-
-                <h3>Connected trainers</h3>
-
-                <div class="gi-empty">
-
-                    <svg viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="1.5">
-
-                        <circle cx="9" cy="7" r="4"/>
-
-                        <path d="M2 21v-3a7 7 0 0 1 14 0v3M17 3a4 4 0 0 1 0 8M22 21v-3a6 6 0 0 0-4-6"/>
-
-                    </svg>
-
-                    <span>Trainer connections coming soon</span>
-
-             <div id="giConnectedTrainers">
-
-    <div class="gi-empty">
-
-        Loading trainers...
-
-    </div>
-
-</div>
-
-            </section>
-
-
-            <footer class="gi-footer">
-
-                G Y M &nbsp; O S
-
-            </footer>
-
+        <div class="gs-hero-title">
+            <h3>Your Gym Dashboard Link</h3>
+            <p>Share your Gym ID with trainers.</p>
         </div>
 
-    `;
+        <div class="gs-code">
+            <strong id="giGymId">Loading...</strong>
+        </div>
+
+        <div class="gs-actions">
+
+    <button id="gsRegenerate" type="button">
+        View
+    </button>
+
+    <button id="giCopy" type="button" disabled>
+        <span>Share</span>
+    </button>
+
+</div>
+
+        <small id="giMessage" role="status"></small>
+
+    </section>
+
+    <div class="gs-stats">
+
+        <button type="button" id="gsShared">
+            <svg viewBox="0 0 24 24">
+                <circle cx="9" cy="7" r="4"/>
+                <path d="M2 21v-3a7 7 0 0 1 14 0v3
+                M17 3a4 4 0 0 1 0 8
+                M22 21v-3a6 6 0 0 0-4-6"/>
+            </svg>
+            <strong id="gsSharedCount">—</strong>
+            <small>Shared With</small>
+        </button>
+
+        <button type="button" id="gsActive">
+            <svg viewBox="0 0 24 24">
+                <circle cx="12" cy="12" r="9"/>
+                <path d="m8 12 3 3 5-6"/>
+            </svg>
+            <strong id="gsActiveCount">—</strong>
+            <small>Active Access</small>
+        </button>
+
+        <button type="button" id="gsPending">
+            <svg viewBox="0 0 24 24">
+                <path d="M6 3h12M6 21h12
+                M7 3v4l5 5-5 5v4
+                M17 3v4l-5 5 5 5v4"/>
+            </svg>
+            <strong id="gsPendingCount">—</strong>
+            <small>Pending</small>
+        </button>
+
+    </div>
+
+    <section class="gs-panel" id="gsRequestsPanel">
+
+        <div class="gs-heading">
+            <h3>Join Requests</h3>
+
+            <button id="giRefresh" type="button"
+                    aria-label="Refresh requests">
+                ↻
+            </button>
+        </div>
+
+        <div id="giJoinRequests">
+            <div class="gi-empty">
+                Loading requests...
+            </div>
+        </div>
+
+    </section>
+
+    <section class="gs-panel" id="gsRecentPanel">
+
+        <div class="gs-heading">
+            <h3>Recent Shares</h3>
+        </div>
+
+        <div id="giConnectedTrainers">
+            <div class="gi-empty">
+                Loading trainers...
+            </div>
+        </div>
+
+    </section>
+
+</div>
+`;
 
     const root = document.getElementById("gkSharePage");
 
@@ -7263,7 +7268,29 @@ render = function (...args) {
     const message = root.querySelector("#giMessage");
 
     let gymId = "";
+/* GYM OS — GYM ID PRIVACY */
 
+const viewButton = root.querySelector("#gsRegenerate");
+
+let gymIdVisible = false;
+
+idText.classList.add("gs-id-blurred");
+
+viewButton.onclick = () => {
+
+    if (!valid() || !gymId) return;
+
+    gymIdVisible = !gymIdVisible;
+
+    idText.classList.toggle(
+        "gs-id-blurred",
+        !gymIdVisible
+    );
+
+    viewButton.textContent =
+        gymIdVisible ? "Hide" : "View";
+
+};
     function valid() {
 
         return root.isConnected &&
@@ -7272,78 +7299,68 @@ render = function (...args) {
 
     }
 
-    async function loadGymId() {
+    async function loadGymId(result) {
 
-        try {
+    if (!valid()) return;
 
-            const result = await secureRequest(
-                "/api/team/gym-id"
+    if (!result?.success || !result.gymId) {
+
+        idText.textContent = "Unavailable";
+        copyButton.disabled = true;
+
+        return;
+
+    }
+
+    gymId = result.gymId;
+
+    idText.textContent = gymId;
+
+    copyButton.disabled = false;
+
+}
+
+   copyButton.onclick = async () => {
+
+    if (!gymId || !valid()) return;
+
+    const shareText =
+        "Join my gym on GYM OS.\n\n" +
+        "Gym ID: " + gymId;
+
+    try {
+
+        if (navigator.share) {
+
+            await navigator.share({
+                title: "Join my gym",
+                text: shareText
+            });
+
+        } else {
+
+            await navigator.clipboard.writeText(
+                shareText
             );
 
-            if (!valid()) return;
-
-            if (!result.success || !result.gymId) {
-
-                throw new Error("Gym ID unavailable.");
-
+            if (valid()) {
+                message.textContent =
+                    "Gym ID copied for sharing.";
             }
 
-            gymId = result.gymId;
+        }
 
-            idText.textContent = gymId;
+    } catch (error) {
 
-            copyButton.disabled = false;
+        if (error.name === "AbortError") return;
 
-        } catch (error) {
-
-            if (!valid()) return;
-
-            idText.textContent = "Unavailable";
-
-            message.textContent =
-                "Unable to load Gym ID. Reopen this page.";
-
+        if (valid()) {
+            prompt("Share your Gym ID:", gymId);
         }
 
     }
 
-    copyButton.onclick = async () => {
-
-        if (!gymId || !valid()) return;
-
-        try {
-
-            await navigator.clipboard.writeText(gymId);
-
-            if (!valid()) return;
-
-            copyButton.querySelector("span")
-                .textContent = "Copied";
-
-            message.textContent = "Gym ID copied.";
-
-            setTimeout(() => {
-
-                if (!valid()) return;
-
-                copyButton.querySelector("span")
-                    .textContent = "Copy";
-
-                message.textContent = "";
-
-            }, 2000);
-
-        } catch {
-
-            if (valid()) {
-
-                prompt("Copy your Gym ID:", gymId);
-
-            }
-
-        }
-
-    };
+};
 
 
     /* HEADER AND NAVIGATION */
@@ -7373,10 +7390,266 @@ const trainersList =
 
 const refreshButton =
     root.querySelector("#giRefresh");
-
+if (refreshButton) {
+    refreshButton.style.setProperty(
+        "display",
+        "none",
+        "important"
+    );
+}
 let teamWorking = false;
+/* SHARE DASHBOARD — INFORMATION PAGES */
 
+let gsRecords = [];
+let gsCurrentView = "";
 
+const gsDetail = document.createElement("section");
+
+gsDetail.id = "gsInformationPage";
+gsDetail.hidden = true;
+
+root.append(gsDetail);
+
+const gsMainSections = Array.from(root.children)
+    .filter(el => el !== gsDetail);
+
+function gsOpenInformation(type) {
+
+    if (!valid()) return;
+
+    gsCurrentView = type;
+root.classList.add("gs-subpage-open");
+    const titles = {
+        shared: "Shared With",
+        active: "Active Access",
+        pending: "Pending Requests"
+    };
+
+    const subtitles = {
+        shared: "Total connected trainers",
+        active: "Trainers with active access",
+        pending: "Awaiting approval"
+    };
+const shareCrumb = document.getElementById("crumb");
+
+if (shareCrumb) {
+    shareCrumb.textContent = titles[type];
+}
+    const records = gsRecords.filter(record => {
+
+        if (type === "shared") {
+            return ["approved", "suspended"]
+                .includes(record.status);
+        }
+
+        if (type === "active") {
+            return record.status === "approved";
+        }
+
+        return record.status === "pending";
+
+    });
+
+    gsMainSections.forEach(el => {
+        el.hidden = true;
+    });
+
+    gsDetail.hidden = false;
+
+    const gsIcons = {
+
+    shared: `
+        <circle cx="9" cy="8" r="3"/>
+        <path d="M3 20v-2a6 6 0 0 1 12 0v2"/>
+        <path d="M16 5a3 3 0 0 1 0 6"/>
+        <path d="M17 14a5 5 0 0 1 4 5v1"/>
+    `,
+
+    active: `
+        <path d="M12 3 21 7v5c0 5-4 8-9 10
+                 -5-2-9-5-9-10V7z"/>
+        <path d="m8 12 3 3 5-6"/>
+    `,
+
+    pending: `
+        <circle cx="12" cy="12" r="9"/>
+        <path d="M12 7v5l4 2"/>
+    `
+
+};
+
+gsDetail.dataset.view = type;
+
+gsDetail.innerHTML = `
+
+    <button type="button" class="gs-info-back">
+        <span>
+            <svg viewBox="0 0 24 24">
+                <path d="m15 6-6 6 6 6"/>
+            </svg>
+        </span>
+        ${titles[type]}
+    </button>
+
+    <div class="gs-info-summary">
+
+        <div class="gs-summary-content">
+            <strong>${records.length}</strong>
+            <span>${subtitles[type]}</span>
+        </div>
+
+        <div class="gs-summary-icon">
+            <svg viewBox="0 0 24 24">
+                ${gsIcons[type]}
+            </svg>
+        </div>
+
+    </div>
+
+    <div class="gs-info-section-head">
+
+        <h3 class="gs-info-heading">
+            ${type === "pending" ? "Join Requests" : "Trainers"}
+        </h3>
+
+        <span class="gs-info-count">
+            ${records.length}
+            ${type === "pending" ? "Requests" : "Trainers"}
+        </span>
+
+    </div>
+
+    <div class="gs-info-list"></div>
+
+    <small class="gs-info-message" role="status"></small>
+
+`;
+
+    const list = gsDetail.querySelector(".gs-info-list");
+
+    if (!records.length) {
+
+        list.innerHTML = `
+
+    <div class="gs-premium-empty">
+
+        <div class="gs-empty-icon">
+            <svg viewBox="0 0 24 24">
+                <path d="M4 4h16l3 10v6H1v-6z"/>
+                <path d="M1 14h6l2 3h6l2-3h6"/>
+            </svg>
+        </div>
+
+        <strong>
+            ${type === "pending"
+                ? "No pending requests"
+                : "No trainers found"}
+        </strong>
+
+        <p>
+            ${type === "pending"
+                ? "New trainer requests will appear here."
+                : "Connected trainers will appear here."}
+        </p>
+
+    </div>
+
+`;
+
+    } else {
+
+        records.forEach(record => {
+
+            list.append(
+                createTeamRow(
+                    record,
+                    type !== "pending"
+                )
+            );
+
+        });
+
+    }
+
+    function gsCloseInformation() {
+
+    gsCurrentView = "";
+
+    root.classList.remove("gs-subpage-open");
+
+    gsDetail.hidden = true;
+
+    gsMainSections.forEach(el => {
+        el.hidden = false;
+    });
+
+    root.querySelector("#gsRecentPanel").hidden = true;
+
+    const shareCrumb = document.getElementById("crumb");
+
+    if (shareCrumb) {
+        shareCrumb.textContent = "Share Dashboard";
+    }
+
+    window.scrollTo(0, 0);
+
+}
+
+gsDetail.querySelector(".gs-info-back").onclick =
+    gsCloseInformation;
+    
+    /* RESET SUBPAGE SCROLL POSITION */
+
+requestAnimationFrame(() => {
+
+    let parent = root;
+
+    while (parent) {
+
+        parent.scrollTop = 0;
+
+        parent = parent.parentElement;
+
+    }
+
+    window.scrollTo(0, 0);
+
+});
+
+    /* SHARE SUBPAGE — INDIVIDUAL HEADER */
+
+const detailBack = gsDetail.querySelector(".gs-info-back");
+
+if (detailBack) {
+
+    detailBack.style.setProperty(
+        "display",
+        "flex",
+        "important"
+    );
+
+    detailBack.setAttribute(
+        "aria-label",
+        "Back to Share Dashboard"
+    );
+
+}
+
+}
+
+root.querySelector("#gsShared").onclick = () => {
+    gsOpenInformation("shared");
+};
+
+root.querySelector("#gsActive").onclick = () => {
+    gsOpenInformation("active");
+};
+
+root.querySelector("#gsPending").onclick = () => {
+    gsOpenInformation("pending");
+};
+
+root.querySelector("#gsRecentPanel").hidden = true;
 /* EMPTY STATE */
 
 function teamEmpty(container, text) {
@@ -7393,6 +7666,112 @@ function teamEmpty(container, text) {
 
 
 /* APPROVE / REJECT / REMOVE */
+
+/* GYM OS — REMOVE ACCESS CONFIRMATION */
+
+function gsConfirmRemove(name) {
+
+    return new Promise(resolve => {
+
+        if (document.getElementById("gsRemoveDialog")) {
+            resolve(false);
+            return;
+        }
+
+        const dialog = document.createElement("dialog");
+
+        dialog.id = "gsRemoveDialog";
+
+        dialog.setAttribute(
+            "aria-labelledby",
+            "gsRemoveTitle"
+        );
+
+        dialog.innerHTML = `
+
+            <div class="gs-remove-icon">
+
+                <svg viewBox="0 0 24 24"
+                     fill="none"
+                     stroke="currentColor"
+                     stroke-width="1.7"
+                     stroke-linecap="round">
+
+                    <circle cx="9" cy="7" r="4"/>
+                    <path d="M2 21v-3a7 7 0 0 1 14 0v3"/>
+                    <path d="M16 10h6"/>
+
+                </svg>
+
+            </div>
+
+            <h2 id="gsRemoveTitle">Remove Access?</h2>
+
+            <p class="gs-remove-description">
+                Are you sure you want to remove
+                dashboard access for
+                <strong id="gsRemoveName"></strong>?
+            </p>
+
+            <div class="gs-remove-warning">
+
+                This trainer will no longer have
+                access to your gym dashboard.
+
+            </div>
+
+            <div class="gs-remove-actions">
+
+                <button type="button"
+                        id="gsRemoveCancel"
+                        autofocus>
+                    Cancel
+                </button>
+
+                <button type="button"
+                        id="gsRemoveConfirm">
+                    Remove
+                </button>
+
+            </div>
+
+        `;
+
+        dialog.querySelector("#gsRemoveName")
+            .textContent = name || "this trainer";
+
+        document.body.appendChild(dialog);
+
+        dialog.addEventListener("close", () => {
+
+            const confirmed =
+                dialog.returnValue === "remove";
+
+            dialog.remove();
+
+            resolve(confirmed);
+
+        }, { once: true });
+
+        dialog.querySelector("#gsRemoveCancel")
+            .onclick = () => dialog.close("cancel");
+
+        dialog.querySelector("#gsRemoveConfirm")
+            .onclick = () => dialog.close("remove");
+
+        dialog.addEventListener("cancel", event => {
+
+            event.preventDefault();
+
+            dialog.close("cancel");
+
+        });
+
+        dialog.showModal();
+
+    });
+
+}
 
 async function updateTrainer(record, action) {
 
@@ -7411,7 +7790,11 @@ async function updateTrainer(record, action) {
 
     }[action];
 
-    if (!confirm(confirmation)) return;
+  const confirmed = action === "revoke"
+    ? await gsConfirmRemove(record.name)
+    : confirm(confirmation);
+
+if (!confirmed || !valid() || teamWorking) return;
 
     if (!valid()) return;
 
@@ -7455,7 +7838,7 @@ async function updateTrainer(record, action) {
 
         }[action];
 
-        await loadTeam();
+       await loadTeam(true);
 
     } catch (error) {
 
@@ -7463,7 +7846,7 @@ async function updateTrainer(record, action) {
 
         message.textContent = error.message;
 
-        await loadTeam();
+        await loadTeam(true);
 
     } finally {
 
@@ -7488,6 +7871,79 @@ async function updateTrainer(record, action) {
 /* CREATE TRAINER ROW */
 
 function createTeamRow(record, connected = false) {
+
+    /* PREMIUM TRAINER CARD — DESIGN 2 */
+
+if (connected && gsCurrentView &&
+    ["shared", "active"].includes(gsCurrentView)) {
+
+    const card = document.createElement("div");
+    card.className = "gs-v2-trainer";
+
+    const avatar = document.createElement("div");
+    avatar.className = "gs-v2-avatar";
+
+    avatar.textContent = (record.name || "Trainer")
+        .trim()
+        .split(/\s+/)
+        .slice(0, 2)
+        .map(word => word.charAt(0))
+        .join("")
+        .toUpperCase();
+
+    const info = document.createElement("div");
+    info.className = "gs-v2-info";
+
+    const name = document.createElement("strong");
+    name.textContent = record.name || "Trainer";
+
+    const status = document.createElement("span");
+    status.className = "gs-v2-status";
+
+    status.dataset.status = record.status;
+
+    status.textContent =
+        record.status === "approved"
+            ? "Approved"
+            : "Suspended";
+
+   info.append(name);
+
+if (gsCurrentView !== "shared") {
+    info.append(status);
+}
+
+    const remove = document.createElement("button");
+
+    remove.type = "button";
+    remove.className = "gs-v2-remove";
+    remove.textContent = "Remove";
+    remove.dataset.teamAction = "revoke";
+
+    remove.title = record.email || record.name || "Trainer";
+
+    remove.onclick = () => {
+        updateTrainer(record, "revoke");
+    };
+
+    card.append(avatar, info);
+
+if (gsCurrentView === "shared") {
+
+    card.style.setProperty(
+        "grid-template-columns",
+        "42px minmax(0, 1fr)",
+        "important"
+    );
+
+} else {
+
+    card.append(remove);
+
+}
+
+    return card;
+}
 
     const row = document.createElement("div");
 
@@ -7561,7 +8017,7 @@ status.textContent = ({
 
         remove.dataset.teamAction = "revoke";
 
-        remove.textContent = "Remove Access";
+        remove.textContent = "Remove";
 
         remove.onclick = () => {
 
@@ -7621,7 +8077,7 @@ status.textContent = ({
 
 let teamLoading = false;
 
-async function loadTeam() {
+async function loadTeam(force = false) {
 
     if (!valid() || teamLoading) return;
 
@@ -7633,13 +8089,24 @@ async function loadTeam() {
 
     try {
 
-        const result = await secureRequest(
-            "/api/team/requests"
-        );
+        const result = await gymShareRequest(
+    "/api/team/share-dashboard",
+    force
+);
 
-        if (!valid()) return;
+if (!valid()) return;
+
+if (
+    !result.success ||
+    !Array.isArray(result.requests)
+) {
+    throw new Error("Unable to load Share Dashboard.");
+}
+
+await loadGymId(result);
 
         const records = result.requests || [];
+        gsRecords = records;
 
         const pending = records.filter(
             record => record.status === "pending"
@@ -7653,7 +8120,25 @@ async function loadTeam() {
             .includes(record.status)
 
 );
+/* SHARE DASHBOARD — LIVE STATISTICS */
 
+const sharedCount = root.querySelector("#gsSharedCount");
+const activeCount = root.querySelector("#gsActiveCount");
+const pendingCount = root.querySelector("#gsPendingCount");
+
+if (sharedCount) {
+    sharedCount.textContent = approved.length;
+}
+
+if (activeCount) {
+    activeCount.textContent = approved.filter(
+        record => record.status === "approved"
+    ).length;
+}
+
+if (pendingCount) {
+    pendingCount.textContent = pending.length;
+}
 
         /* JOIN REQUESTS */
 
@@ -7701,6 +8186,9 @@ async function loadTeam() {
             });
 
         }
+     if (gsCurrentView) {
+    gsOpenInformation(gsCurrentView);
+}   
 
     } catch (error) {
 
@@ -7724,7 +8212,7 @@ async function loadTeam() {
 
             refreshButton.disabled = false;
 
-            refreshButton.textContent = "Refresh";
+           refreshButton.innerHTML = icon("refresh");
 
         }
 
@@ -7734,12 +8222,11 @@ async function loadTeam() {
 
 refreshButton.onclick = () => {
 
-    if (!teamWorking) loadTeam();
+    if (!teamWorking) loadTeam(true);
 
 };
 
 loadTeam();
-    loadGymId();
 
 }
 
@@ -8512,14 +8999,22 @@ if (gym.status === "approved") {
 
         });
 
-        screen.showModal();
+        /* SHOW DASHBOARD ONLY WHEN READY */
 
-        screen.querySelector("#gtCancel").onclick =
-            closeTrainerWorkspace;
+if (!direct) {
+    screen.showModal();
+}
 
-        await refreshTrainerWorkspace(true);
+screen.querySelector("#gtCancel").onclick =
+    closeTrainerWorkspace;
 
-        if (!trainerSessionValid(session)) return;
+await refreshTrainerWorkspace(true);
+
+if (!trainerSessionValid(session)) return;
+
+if (direct && screen.isConnected && !screen.open) {
+    screen.showModal();
+}
 
         trainerTimer = setInterval(() => {
 
@@ -11221,26 +11716,70 @@ function renderTrainerReports(content) {
 
                 );
 
-                const current = trainers.find(
+                const directSelection =
+    window.gymSelectedPermissionTrainer;
 
-                    trainer =>
-                        trainer.id === selected?.id
+window.gymSelectedPermissionTrainer = null;
 
-                );
+const directTrainerId =
+    directSelection?.ownerUid === activeUID
+        ? directSelection.id
+        : null;
+
+if (directTrainerId) {
+
+    root.dataset.directTrainerId = directTrainerId;
+
+}
+
+const targetTrainerId =
+    root.dataset.directTrainerId || selected?.id;
+
+const current = trainers.find(
+
+    trainer => trainer.id === targetTrainerId
+
+);
 
                 if (current) {
 
-                    selectTrainer(current);
+    selectTrainer(current);
 
-                } else {
+} else {
 
-                    selected = null;
+    selected = null;
 
-                    editor.hidden = true;
+    editor.hidden = true;
 
-                }
+}
 
-                renderTrainers();
+renderTrainers();
+
+/* Direct trainer permission mode */
+
+if (root.dataset.directTrainerId) {
+
+    root.querySelectorAll(".gp-trainer")
+        .forEach(button => {
+
+            button.style.setProperty(
+                "display",
+                "none",
+                "important"
+            );
+
+        });
+
+    if (!current) {
+
+        showMessage(
+            "Selected trainer is no longer available.",
+            true
+        );
+
+    }
+
+}
 
             } catch (error) {
 
@@ -11481,7 +12020,7 @@ function renderTrainerReports(content) {
 
                     <div class="mt-heading">
 
-                        <h1>Manage Team</h1>
+                        <h1>Trainer Overview</h1>
 
                         <p>Your people, one workspace.</p>
 
@@ -11495,7 +12034,7 @@ function renderTrainerReports(content) {
 
                             <strong id="mtTotal">—</strong>
 
-                            <span>Total Staff</span>
+                            <span>Total Trainers</span>
 
                         </div>
 
@@ -11535,8 +12074,8 @@ function renderTrainerReports(content) {
 
                         <input type="search"
                             id="mtSearch"
-                            placeholder="Search team members"
-                            aria-label="Search team members">
+                            placeholder="Search trainers"
+                            aria-label="Search trainers">
 
                     </div>
 
@@ -11572,7 +12111,7 @@ function renderTrainerReports(content) {
 
                     <div class="mt-section-heading">
 
-                        <h2>Team Members</h2>
+                        <h2>Trainers</h2>
 
                         <button type="button"
                             id="mtRefresh"
@@ -11881,7 +12420,7 @@ function renderTrainerReports(content) {
                     id="mtProfileBack"
                     class="mt-back">
 
-                    ← Manage Team
+                    ← Manage Trainer
 
                 </button>
 
@@ -11898,92 +12437,56 @@ function renderTrainerReports(content) {
 
                 </section>
 
-                <section class="mt-profile-stats">
+             
 
-                   <section class="mt-profile-stats">
+                  <section class="mt-performance-card">
 
-    <div>
+    <section class="mt-profile-stats">
 
-        <strong id="mtMembersAdded">—</strong>
+        <div>
+            <strong id="mtMembersAdded">—</strong>
+            <small>Members Added</small>
+        </div>
 
-        <small>Members Added</small>
+        <div>
+            <strong id="mtFeesCollected">—</strong>
+            <small>Fees Collected</small>
+        </div>
 
-    </div>
+    </section>
 
-    <div>
+    <section class="mt-performance-breakdown">
 
-        <strong id="mtFeesCollected">—</strong>
+        <div class="mt-performance-row">
+            <span>Cash Collection</span>
+            <strong id="mtCashCollection">—</strong>
+        </div>
 
-        <small>Fees Collected</small>
+        <div class="mt-performance-row">
+            <span>UPI Collection</span>
+            <strong id="mtUPICollection">—</strong>
+        </div>
 
-    </div>
+        <div class="mt-performance-row">
+            <span>Payment Transactions</span>
+            <strong id="mtTransactions">—</strong>
+        </div>
 
-</section>
-
-<section class="mt-performance-breakdown">
-
-    <div class="mt-performance-row">
-
-        <span>Cash Collection</span>
-
-        <strong id="mtCashCollection">—</strong>
-
-    </div>
-
-    <div class="mt-performance-row">
-
-        <span>UPI Collection</span>
-
-        <strong id="mtUPICollection">—</strong>
-
-    </div>
-
-    <div class="mt-performance-row">
-
-        <span>Payment Transactions</span>
-
-        <strong id="mtTransactions">—</strong>
-
-    </div>
+    </section>
 
 </section>
 
 <p id="mtPerformanceMessage"
-    class="mt-note"
-    role="status">
+   class="mt-note"
+   role="status">
 
     Loading staff performance...
 
 </p>
 
-                        <strong>—</strong>
-
-                        <small>Members Added</small>
-
-                    </div>
-
-                    <div>
-
-                        <strong>—</strong>
-
-                        <small>Fees Collected</small>
-
-                    </div>
-
-                </section>
-
-                <p class="mt-note">
-
-                    Staff performance tracking
-                    is not enabled yet.
-
-                </p>
-
-                <div class="mt-group-title">
-
-                    STAFF INFORMATION
-
-                </div>
+                  <div class="mt-group-title">
+    TRAINER INFORMATION
+</div>
 
                 <div class="mt-detail-row">
 
@@ -12011,7 +12514,7 @@ function renderTrainerReports(content) {
 
                 <div class="mt-group-title">
 
-                    STAFF MANAGEMENT
+                    TRAINER MANAGEMENT
 
                 </div>
                      
@@ -12199,9 +12702,7 @@ async function loadStaffPerformance() {
         find("#mtTransactions").textContent =
             stats.transactions;
 
-        message.textContent =
-
-            "Tracked payments and currently retained member records.";
+       message.textContent = "";
 
     } catch (error) {
 
@@ -12282,15 +12783,18 @@ find("#mtActivityHistory").onclick = () => {
     openActivityHistory(trainer);
 
 };
-            find("#mtPermissions").onclick = () => {
+           find("#mtPermissions").onclick = () => {
 
-                if (valid()) {
+    if (!valid()) return;
 
-                    go("Roles & Permissions");
+    window.gymSelectedPermissionTrainer = {
+        id: trainer.id,
+        ownerUid: activeUID
+    };
 
-                }
+    go("Roles & Permissions");
 
-            };
+};
 
 /* ==========================================
    MT.2 — STAFF ROLE AND ACCESS CONTROL
@@ -12305,6 +12809,28 @@ const roleSelect = find("#mtRoleSelect");
 const editRoleButton = find("#mtEditRole");
 
 const accessButton = find("#mtToggleAccess");
+/* Hide unwanted trainer actions */
+
+profile.querySelectorAll("button").forEach(btn => {
+
+    if (
+        /^(Activity History|Suspend Access|Reactivate Access)\s*[›→>]?$/i
+        .test(btn.textContent.trim())
+    ) {
+        btn.style.setProperty(
+            "display",
+            "none",
+            "important"
+        );
+    }
+
+});
+
+accessButton.style.setProperty(
+    "display",
+    "none",
+    "important"
+);
 
 const permissionsButton = find("#mtPermissions");
 
@@ -12491,7 +13017,7 @@ find("#mtSaveRole").onclick = async () => {
 
 
 /* SUSPEND OR REACTIVATE ACCESS */
-
+accessButton.classList.add("mt-hide-access");
 accessButton.onclick = async () => {
 
     if (!valid() || staffUpdating) return;
@@ -16678,6 +17204,9 @@ render = function (...args) {
     }
 
     window.openGymHomePage = function (name) {
+        if (name === "Manage Trainer") {
+    name = "Manage Team";
+}
 
         if (
             !mobile.matches ||

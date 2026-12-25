@@ -13392,3 +13392,8 @@ h2:not(#grsApprovalTitle) {
     }
 
 }
+/* GYM OS — HIDE CHANGE ROLE BUTTON */
+
+#gate #grsAuthBack {
+    display: none !important;
+}

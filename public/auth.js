@@ -101,11 +101,83 @@ function getGymDeviceSession(uid, authTime) {
 }
 // GYM OS 6.1 — Session protection
 
+/* GYM OS — SHARE DASHBOARD SESSION CACHE */
+
+const gymShareCache = new Map();
+const gymSharePending = new Map();
+
+function clearGymShareCache() {
+    gymShareCache.clear();
+    gymSharePending.clear();
+}
+
+async function gymShareRequest(url, force = false) {
+
+    const uid = activeUID;
+    const generation = sessionGeneration;
+
+    if (!uid) {
+        throw new Error("Owner session unavailable.");
+    }
+
+    const key = uid + ":" + generation + ":" + url;
+
+    if (!force && gymShareCache.has(key)) {
+
+        const cached = gymShareCache.get(key);
+
+       if (Date.now() - cached.time < 30000) {
+            return cached.data;
+        }
+    }
+
+    if (gymSharePending.has(key)) {
+
+        if (!force) {
+            return gymSharePending.get(key);
+        }
+
+        await gymSharePending.get(key).catch(() => {});
+        assertSession(uid, generation);
+
+        return gymShareRequest(url, true);
+    }
+
+    const request = secureRequest(url)
+        .then(result => {
+
+            assertSession(uid, generation);
+
+            if (result.success === true) {
+
+                gymShareCache.set(key, {
+                    data: result,
+                    time: Date.now()
+                });
+
+            }
+
+            return result;
+
+        })
+        .finally(() => {
+
+            gymSharePending.delete(key);
+
+        });
+
+    gymSharePending.set(key, request);
+
+    return request;
+}
+
 let sessionGeneration = 0;
 
 let sessionController = new AbortController();
 
 function invalidateSession() {
+
+    clearGymShareCache();
 
     sessionGeneration++;
 
@@ -403,9 +475,18 @@ token = requestToken;
 
     const result = await response.json();
 
-    assertSession(requestUID, generation);
+assertSession(requestUID, generation);
 
-    return result;
+/* INVALIDATE TEAM CACHE AFTER CHANGES */
+
+if (
+    method !== "GET" &&
+    url.startsWith("/api/team/")
+) {
+    clearGymShareCache();
+}
+
+return result;
 
 }
 
@@ -673,10 +754,19 @@ const { profile, cloud } = result;
     workspace.inert = false;
     workspace.hidden = false;
 
+gate.hidden = true;
 
-    gate.hidden = true;
+authMessage("");
 
-    authMessage("");
+/* GYM OS — SHARE DASHBOARD PRELOAD */
+
+gymShareRequest("/api/team/share-dashboard")
+    .catch(error => {
+        console.warn(
+            "Share Dashboard preload:",
+            error.message
+        );
+    });
 
 }
 
@@ -1232,7 +1322,7 @@ async function handleTrainerAccessLost(code, gymName) {
 
 }
 
-function showTrainerApproval(membership) {
+async function showTrainerApproval(membership) {
 
     const screen =
         document.getElementById("grsApproval");
@@ -1300,15 +1390,17 @@ unavailable:
 
     if (status === "approved") {
 
-    openDirectTrainerDashboard(membership)
+    try {
 
-        .catch(error => {
+        await openDirectTrainerDashboard(membership);
 
-            document.getElementById(
-                "grsApprovalDescription"
-            ).textContent = error.message;
+    } catch (error) {
 
-        });
+        document.getElementById(
+            "grsApprovalDescription"
+        ).textContent = error.message;
+
+    }
 
 }
     if (status === "pending" || status === "suspended") {
@@ -1466,11 +1558,13 @@ async function signOutTrainer() {
 
         stopTrainerApprovalTimer();
 
-        clearWorkspace();
+       clearWorkspace();
 
-        await firebaseAuth.signOut();
+await firebaseAuth.signOut();
 
-        location.reload();
+resetGymEntryRole();
+
+location.reload();
 
     } catch (error) {
 
@@ -1617,7 +1711,7 @@ async function continueTrainerAccount(user) {
 
     };
 
-   showTrainerApproval(membership);
+   await showTrainerApproval(membership);
 
 }
 
@@ -2164,6 +2258,39 @@ async function (event) {
 /* =====================================================
    SECURE SIGN OUT
    ===================================================== */
+/* GYM OS — RESET ROLE AFTER LOGOUT */
+
+function resetGymEntryRole() {
+
+    localStorage.removeItem("gymos_entry_role");
+
+    localStorage.removeItem("gymos_pending_gym_code");
+
+    const gate = document.getElementById("gate");
+
+    const roles = document.getElementById("gymRoleSelection");
+
+    const trainer = document.getElementById("gymTrainerEntry");
+
+    const back = document.getElementById("grsAuthBack");
+
+    const input = document.getElementById("grsGymCode");
+
+    const approval = document.getElementById("grsApproval");
+
+    if (gate) gate.dataset.grsView = "roles";
+
+    if (roles) roles.hidden = false;
+
+    if (trainer) trainer.hidden = true;
+
+    if (back) back.hidden = true;
+
+    if (approval) approval.hidden = true;
+
+    if (input) input.value = "";
+
+}
 
 async function signOutOwner() {
 
@@ -2235,9 +2362,11 @@ if (deviceLogoutWorking || busy) return;
 
         clearWorkspace();
 
-        await firebaseAuth.signOut();
+await firebaseAuth.signOut();
 
-        location.reload();
+resetGymEntryRole();
+
+location.reload();
 
     } catch (error) {
 
@@ -2258,7 +2387,19 @@ if (deviceLogoutWorking || busy) return;
 /* =====================================================
    FIREBASE INITIALIZATION & AUTO LOGIN
    ===================================================== */
+/* GYM OS — PREVENT LOGIN SCREEN FLASH */
 
+function finishGymAuthRestore() {
+
+    document.documentElement.classList.remove(
+        "gym-auth-restoring"
+    );
+
+    document.getElementById(
+        "gymStartupLoader"
+    )?.remove();
+
+}
 async function startFirebaseAuth() {
 
     const buttons = document.querySelectorAll("#gate button");
@@ -2309,9 +2450,15 @@ async function startFirebaseAuth() {
 
 }
 
-           if (!user) {
+           /* NO ACTIVE SESSION — SHOW ROLE SELECTION */
+
+if (!user) {
 
     clearWorkspace();
+
+    resetGymEntryRole();
+
+    finishGymAuthRestore();
 
     return;
 
@@ -2330,12 +2477,15 @@ async function startFirebaseAuth() {
                     await firebaseAuth.signOut();
 
                     authMessage("Please verify your email first.");
+                    finishGymAuthRestore();
 
                     return;
 
                 }
 
               /* TRAINER AUTO LOGIN */
+
+/* TRAINER AUTO LOGIN */
 
 if (
     localStorage.getItem(
@@ -2344,6 +2494,8 @@ if (
 ) {
 
     await continueTrainerAccount(user);
+
+    finishGymAuthRestore();
 
     return;
 
@@ -2362,9 +2514,14 @@ if (isGoogleAccount(user)) {
     await openOwnerWorkspace(user, startup);
 
 }
+
+finishGymAuthRestore();
+
             } catch (error) {
 
                 clearWorkspace();
+
+                finishGymAuthRestore();
 
                 authMessage(friendlyAuthError(error));
 
@@ -2373,6 +2530,8 @@ if (isGoogleAccount(user)) {
         });
 
     } catch (error) {
+
+        finishGymAuthRestore();
 
         authMessage(friendlyAuthError(error));
 

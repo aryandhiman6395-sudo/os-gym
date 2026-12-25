@@ -1,0 +1,552 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+
+    <meta name="theme-color" content="#096bc4">
+
+    <link rel="manifest" href="/manifest.webmanifest">
+
+    <title>GYM OS — Connecting</title>
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            min-height: 100%;
+            background: #124cb3;
+        }
+
+        body {
+            min-height: 100vh;
+            min-height: 100dvh;
+            font-family: -apple-system, BlinkMacSystemFont,
+                         "Segoe UI", Arial, sans-serif;
+            color: #ffffff;
+            background: linear-gradient(
+                155deg,
+                #079be7 0%,
+                #096bc4 25%,
+                #124cb3 55%,
+                #282078 100%
+            );
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        [hidden] {
+            display: none !important;
+        }
+
+        /* BACKGROUND DECORATION */
+
+        .background {
+            position: fixed;
+            inset: 0;
+            overflow: hidden;
+            pointer-events: none;
+        }
+
+        .background::before {
+            content: "";
+            position: absolute;
+            width: 360px;
+            height: 360px;
+            border-radius: 50%;
+            background: rgba(100, 210, 255, 0.09);
+            top: -180px;
+            left: -160px;
+        }
+
+        .background::after {
+            content: "";
+            position: absolute;
+            width: 420px;
+            height: 420px;
+            border-radius: 50%;
+            background: rgba(139, 120, 255, 0.12);
+            bottom: -220px;
+            right: -180px;
+        }
+
+        /* MAIN SCREEN */
+
+        .loader {
+            position: relative;
+            z-index: 1;
+            min-height: 100vh;
+            min-height: 100dvh;
+            width: 100%;
+            max-width: 440px;
+            margin: auto;
+
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+
+            padding: 45px 28px 120px;
+            text-align: center;
+
+            animation: fadeIn 0.7s ease both;
+        }
+
+        /* LOGO AREA */
+
+        .logo-area {
+            position: relative;
+            width: 180px;
+            height: 180px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 8px;
+        }
+
+        .logo-area::before,
+        .logo-area::after {
+            content: "";
+            position: absolute;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 50%;
+        }
+
+        .logo-area::before {
+            width: 176px;
+            height: 176px;
+        }
+
+        .logo-area::after {
+            width: 138px;
+            height: 138px;
+        }
+
+        .logo {
+            position: relative;
+            z-index: 2;
+
+            width: 92px;
+            height: 92px;
+            border-radius: 26px;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            background: linear-gradient(
+                145deg,
+                #54c5ff,
+                #087be9 50%,
+                #0045c5
+            );
+
+            border: 1px solid rgba(255, 255, 255, 0.35);
+
+            box-shadow:
+                0 12px 40px rgba(0, 30, 100, 0.25),
+                0 0 45px rgba(100, 200, 255, 0.25),
+                inset 0 1px 0 rgba(255, 255, 255, 0.25);
+
+            animation: logoPulse 3s ease-in-out infinite;
+        }
+
+        .logo svg {
+            width: 56px;
+            height: 56px;
+            color: #ffffff;
+        }
+
+        /* BRAND */
+
+        .brand-title {
+            font-size: 38px;
+            font-weight: 800;
+            letter-spacing: 1.5px;
+            line-height: 1.2;
+        }
+
+        .brand-subtitle {
+            margin-top: 10px;
+            font-size: 10px;
+            font-weight: 500;
+            letter-spacing: 2.5px;
+            color: #c1ddff;
+            text-transform: uppercase;
+        }
+
+        /* CONNECTION CARD */
+
+        .connection-card {
+            width: 100%;
+            max-width: 330px;
+            margin-top: 52px;
+            padding: 25px 20px;
+
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            border-radius: 22px;
+
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+
+            box-shadow: 0 10px 30px rgba(0, 25, 90, 0.08);
+        }
+
+        /* LOADING PROGRESS */
+
+        .progress {
+            width: 100%;
+            height: 4px;
+            overflow: hidden;
+            border-radius: 20px;
+            background: rgba(255, 255, 255, 0.15);
+            margin-bottom: 22px;
+        }
+
+        .bar {
+            width: 40%;
+            height: 100%;
+            border-radius: 20px;
+
+            background: linear-gradient(
+                90deg,
+                #42b8ff,
+                #b1e7ff
+            );
+
+            box-shadow: 0 0 12px rgba(141, 216, 255, 0.5);
+
+            animation: loading 1.8s ease-in-out infinite;
+        }
+
+        /* CONNECTION STATUS */
+
+        .status-line {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 9px;
+        }
+
+        .status-dot {
+            width: 6px;
+            height: 6px;
+            flex-shrink: 0;
+            border-radius: 50%;
+            background: #8dd8ff;
+            box-shadow: 0 0 10px #8dd8ff;
+            animation: dotPulse 1.5s ease infinite;
+        }
+
+        #message {
+            font-size: 13px;
+            font-weight: 600;
+            line-height: 1.5;
+            color: #ffffff;
+        }
+
+        #description {
+            margin-top: 8px;
+            font-size: 11px;
+            font-weight: 400;
+            line-height: 1.6;
+            color: #c1ddff;
+        }
+
+        /* RETRY BUTTON */
+
+        #retry {
+            width: 100%;
+            margin-top: 20px;
+            min-height: 44px;
+            padding: 12px 20px;
+
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            border-radius: 13px;
+
+            background: #38a5ff;
+            color: #ffffff;
+
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+
+            transition: transform 0.2s ease,
+                        background 0.2s ease;
+        }
+
+        #retry:hover {
+            background: #2196f3;
+        }
+
+        #retry:active {
+            transform: scale(0.97);
+        }
+
+        #retry:focus-visible {
+            outline: 2px solid white;
+            outline-offset: 4px;
+        }
+
+        /* CONNECTION STATES */
+
+        .connection-card.is-error .status-dot {
+            background: #ffb5b5;
+            box-shadow: none;
+            animation: none;
+        }
+
+        .connection-card.is-ready .status-dot {
+            background: #9affcb;
+            box-shadow: 0 0 10px #9affcb;
+            animation: none;
+        }
+
+        .connection-card.is-ready .bar {
+            width: 100%;
+            animation: none;
+            transform: none;
+            background: #9affcb;
+        }
+
+        /* BOTTOM FOOTER */
+
+        .footer {
+            position: absolute;
+            bottom: calc(25px + env(safe-area-inset-bottom, 0px));
+            left: 0;
+            right: 0;
+            text-align: center;
+        }
+
+        .security {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+
+            color: #c1ddff;
+            font-size: 10px;
+            letter-spacing: 1.4px;
+            font-weight: 500;
+        }
+
+        .security svg {
+            width: 15px;
+            height: 15px;
+        }
+
+        .copyright {
+            margin-top: 12px;
+            font-size: 10px;
+            color: #a6bce6;
+        }
+
+        /* ANIMATIONS */
+
+        @keyframes loading {
+            from {
+                transform: translateX(-100%);
+            }
+            to {
+                transform: translateX(350%);
+            }
+        }
+
+        @keyframes logoPulse {
+            0%, 100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.045);
+            }
+        }
+
+        @keyframes dotPulse {
+            0%, 100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: 0.4;
+            }
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* SMALL SCREENS */
+
+        @media (max-height: 650px) {
+
+            .loader {
+                padding-top: 20px;
+                padding-bottom: 100px;
+            }
+
+            .logo-area {
+                width: 150px;
+                height: 150px;
+            }
+
+            .logo-area::before {
+                width: 148px;
+                height: 148px;
+            }
+
+            .logo-area::after {
+                width: 120px;
+                height: 120px;
+            }
+
+            .logo {
+                width: 80px;
+                height: 80px;
+                border-radius: 23px;
+            }
+
+            .brand-title {
+                font-size: 32px;
+            }
+
+            .connection-card {
+                margin-top: 30px;
+            }
+
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+
+            .loader,
+            .logo,
+            .bar,
+            .status-dot {
+                animation: none !important;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+    <div class="background" aria-hidden="true"></div>
+
+    <main class="loader">
+
+        <!-- GYM OS LOGO -->
+
+        <div class="logo-area">
+
+            <div class="logo">
+
+                <svg viewBox="0 0 24 24"
+                     fill="none"
+                     stroke="currentColor"
+                     stroke-width="1.8"
+                     stroke-linecap="round"
+                     aria-hidden="true">
+
+                    <path d="M3 9v6M7 5v14M17 5v14M21 9v6M7 12h10"/>
+
+                </svg>
+
+            </div>
+
+        </div>
+
+        <!-- BRAND NAME -->
+
+        <h1 class="brand-title">GYM OS</h1>
+
+        <p class="brand-subtitle">
+            Your Gym. Your Control.
+        </p>
+
+        <!-- CONNECTION STATUS -->
+
+        <section class="connection-card"
+                 id="connectionCard">
+
+            <div class="progress"
+                 id="progress"
+                 aria-hidden="true">
+
+                <div class="bar"></div>
+
+            </div>
+
+            <div class="status-line">
+
+                <span class="status-dot"
+                      aria-hidden="true"></span>
+
+                <div id="message" role="status">
+                    Connecting to secure server...
+                </div>
+
+            </div>
+
+            <p id="description">
+                Preparing your workspace...
+            </p>
+
+            <button id="retry" type="button" hidden>
+                Try Again
+            </button>
+
+        </section>
+
+        <!-- FOOTER -->
+
+        <footer class="footer">
+
+            <div class="security">
+
+                <svg viewBox="0 0 24 24"
+                     fill="none"
+                     stroke="currentColor"
+                     stroke-width="1.7"
+                     stroke-linecap="round"
+                     stroke-linejoin="round"
+                     aria-hidden="true">
+
+                    <path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11z"/>
+
+                    <path d="m9 12 2 2 4-4"/>
+
+                </svg>
+
+                <span>SECURE CONNECTION</span>
+
+            </div>
+
+            <div class="copyright">
+                © 2026 GYM OS
+            </div>
+
+        </footer>
+
+    </main>
+
+</body>
+</html>

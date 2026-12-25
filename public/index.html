@@ -1,4 +1,49 @@
 <!doctype html><html lang="en"><head>
+  <style>
+    html.gym-auth-restoring {
+        background: #124cb3 !important;
+    }
+
+    html.gym-auth-restoring #gate,
+    html.gym-auth-restoring #workspace {
+        visibility: hidden !important;
+        pointer-events: none !important;
+    }
+
+    #gymStartupLoader {
+        display: none;
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        height: 100dvh;
+        border: none;
+        background: #124cb3;
+        z-index: 2147483647;
+    }
+
+    html.gym-auth-restoring #gymStartupLoader {
+        display: block !important;
+    }
+</style>
+
+<script>
+    document.documentElement.classList.add(
+        "gym-auth-restoring"
+    );
+</script>
+
+<script>
+    try {
+        if (
+            localStorage.getItem("gymos_entry_role") === "owner"
+        ) {
+            document.documentElement.classList.add(
+                "gym-auth-restoring"
+            );
+        }
+    } catch (error) {}
+</script>
     <!-- GYM OS PWA -->
 
 <link rel="manifest" href="/manifest.json">
@@ -35,7 +80,16 @@
     #gate .pa-card {
         animation: none !important;
     }
-</style></head><body><!-- GYM OS BRAND INTRO -->
+</style></head><body>
+
+<iframe
+    id="gymStartupLoader"
+    src="/startup-loader.html"
+    title="GYM OS Loading"
+    tabindex="-1">
+</iframe>
+
+<!-- GYM OS BRAND INTRO -->
 
 <div id="gymIntro" hidden aria-hidden="true">
 
@@ -715,6 +769,6 @@
 <script src="/vendor/exceljs.min.js"></script>
 <script src="app.js"></script>
 <script src="mobile.js?v=5"></script>
-<script src="auth.js?v=4"></script>
+<script src="auth.js?v=5"></script>
 </body>
 </html>
