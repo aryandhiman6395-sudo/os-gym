@@ -2617,31 +2617,69 @@ app.get(
                         const canCollect =
     permission.permissions?.collectPayments === true;
 
+const allPayments = gym.data()?.data?.payments || [];
+
 const pendingPayments = canCollect
 
-    ? (gym.data()?.data?.payments || [])
+    ? allPayments.filter(p =>
 
-        .filter(p =>
-            p.paymentStatus === "Unpaid" &&
-            Number(p.dueAmount) > 0 &&
-            records.some(m =>
-                m.id === p.memberId &&
-                m.start === p.cycleStart
-            )
+        p.paymentStatus === "Unpaid" &&
+        Number(p.dueAmount) > 0 &&
+        records.some(m =>
+            m.id === p.memberId &&
+            m.start === p.cycleStart
         )
 
-        .map(p => ({
+    ).map(p => ({
 
-            id: p.id,
-            memberId: p.memberId,
-            dueAmount: Number(p.dueAmount),
-            cycleStart: p.cycleStart,
-            cycleEnd: p.cycleEnd
+        id: p.id,
+        memberId: p.memberId,
+        dueAmount: Number(p.dueAmount),
+        cycleStart: p.cycleStart,
+        cycleEnd: p.cycleEnd,
+        type: "Membership"
 
-        }))
+    }))
 
     : [];
 
+
+/* AUTOMATIC RENEWAL PAYMENT LIST */
+
+if (canCollect) {
+
+    records.forEach(m => {
+
+        const current = allPayments.find(p =>
+            p.memberId === m.id &&
+            p.cycleStart === m.start
+        );
+
+        const fee = Number(m.fee);
+
+        if (
+            trainerMembershipStatus(m, allPayments)
+                !== "Expired" ||
+            !current ||
+            current.paymentStatus === "Unpaid" ||
+            !Number.isFinite(fee) ||
+            fee <= 0
+        ) return;
+
+        pendingPayments.push({
+
+            id: `renewal-${m.id}-${m.start}`,
+            memberId: m.id,
+            dueAmount: fee,
+            cycleStart: m.start,
+            cycleEnd: m.end,
+            type: "Renewal"
+
+        });
+
+    });
+
+}
 
 
     /* TRAINER FINANCIAL REPORTS */
@@ -2667,6 +2705,10 @@ const financialReport = canViewRevenue
     start: m.start || "",
     end: m.end || "",
     frozen: Boolean(m.frozen),
+    membershipStatus: trainerMembershipStatus(
+    m,
+    gym.data()?.data?.payments || []
+),
 
     ...(permission.permissions?.editMembers === true
         ? { fee: Number(m.fee || 0) }
@@ -2966,7 +3008,49 @@ function trainerToday() {
     return `${get("year")}-${get("month")}-${get("day")}`;
 
 }
+/* GYM OS — PAYMENT BASED MEMBERSHIP STATUS */
 
+function trainerMembershipStatus(
+    member,
+    payments = [],
+    today = trainerToday()
+) {
+
+    const remaining = Math.round(
+        (
+            Date.parse(member.end) -
+            Date.parse(today)
+        ) / 86400000
+    );
+
+    if (!Number.isFinite(remaining) || remaining <= 0) {
+        return "Expired";
+    }
+
+    if (member.frozen) {
+        return "Frozen";
+    }
+
+    const payment = payments.find(p =>
+        p.memberId === member.id &&
+        p.cycleStart === member.start
+    );
+
+   if (
+    !payment ||
+    payment.paymentStatus === "Unpaid" ||
+    Number(payment.amount || 0) <= 0 ||
+    !Number.isFinite(Number(payment.amount))
+) {
+    return "Inactive";
+}
+
+    if (remaining <= 2) {
+        return "Expiring";
+    }
+
+    return "Active";
+}
 
 function trainerExpiry(start) {
 
@@ -3608,7 +3692,143 @@ app.post(
                 "collectPayments",
 
                 data => {
+/* AUTOMATIC MEMBERSHIP RENEWAL */
 
+if (req.params.id.startsWith("renewal-")) {
+
+    const member = data.members.find(m =>
+
+        `renewal-${m.id}-${m.start}` ===
+        req.params.id
+
+    );
+
+    if (!member) {
+
+        throw trainerApiError(
+            409,
+            "Membership cycle has changed."
+        );
+
+    }
+
+    const current = data.payments.find(p =>
+
+        p.memberId === member.id &&
+        p.cycleStart === member.start
+
+    );
+
+    if (
+        trainerMembershipStatus(
+            member,
+            data.payments
+        ) !== "Expired" ||
+        !current ||
+        current.paymentStatus === "Unpaid"
+    ) {
+
+        throw trainerApiError(
+            409,
+            "Membership is not eligible for renewal."
+        );
+
+    }
+
+    const amount = Number(member.fee);
+
+    if (
+        !Number.isFinite(amount) ||
+        amount <= 0 ||
+        amount !== expectedAmount
+    ) {
+
+        throw trainerApiError(
+            409,
+            "Membership fee changed. Refresh."
+        );
+
+    }
+
+    if (method === "UPI") {
+
+        if (!reference) {
+
+            throw trainerApiError(
+                400,
+                "Enter UPI transaction reference."
+            );
+
+        }
+
+        if (data.payments.some(p =>
+
+            String(p.reference || "").trim()
+                === reference
+
+        )) {
+
+            throw trainerApiError(
+                409,
+                "UPI transaction already recorded."
+            );
+
+        }
+
+    }
+
+    const start = trainerToday();
+    const end = trainerExpiry(start);
+
+    const paymentId = deviceCrypto.randomUUID();
+
+    data.payments.push({
+
+        id: paymentId,
+        memberId: member.id,
+        memberName: member.name,
+        memberPhone: member.phone,
+
+        cycleStart: start,
+        cycleEnd: end,
+
+        dueAmount: amount,
+        amount: amount,
+
+        method: method,
+        paymentStatus: "Paid",
+
+        date: start,
+        paidAt: new Date().toISOString(),
+
+        reference: method === "UPI"
+            ? reference
+            : "",
+
+        type: "Renewal",
+
+        collectedBy: req.uid,
+        collectedByEmail: req.ownerEmail,
+        collectedByRole: "trainer",
+        verificationType: "Manual"
+
+    });
+
+    member.start = start;
+    member.end = end;
+    member.plan = "Monthly";
+    member.frozen = false;
+
+    return {
+
+        paymentId,
+        amount,
+        method,
+        renewed: true
+
+    };
+
+}
                     const payment = data.payments.find(
 
                         p => p.id === req.params.id
@@ -3781,36 +4001,30 @@ function buildTrainerFinancialReport(data) {
 
     members.forEach(member => {
 
-        const remaining = Math.round(
+       const memberStatus = trainerMembershipStatus(
+    member,
+    payments,
+    today
+);
 
-            (
-                Date.parse(member.end) -
-                Date.parse(today)
-            ) / 86400000
+switch (memberStatus) {
 
-        );
+    case "Active":
+        membership.active++;
+        break;
 
-        if (!Number.isFinite(remaining)) {
+    case "Expiring":
+        membership.expiring++;
+        break;
 
-            membership.expired++;
+    case "Frozen":
+        membership.frozen++;
+        break;
 
-        } else if (remaining <= 0) {
-
-            membership.expired++;
-
-        } else if (member.frozen) {
-
-            membership.frozen++;
-
-        } else if (remaining <= 2) {
-
-            membership.expiring++;
-
-        } else {
-
-            membership.active++;
-
-        }
+    default:
+        membership.expired++;
+        break;
+}
 
 
         /* CURRENT PENDING FEES */

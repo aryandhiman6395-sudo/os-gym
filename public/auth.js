@@ -1501,7 +1501,174 @@ document.getElementById("grsTrainerSignOut")
 /* ==========================================
    GYM OS — SECURE TRAINER DEVICE LOGOUT
 ========================================== */
+/* ==========================================
+   GYM OS — TRAINER LOGOUT POPUP
+========================================== */
 
+function trainerLogoutConfirm(localOnly = false) {
+
+    return new Promise(resolve => {
+
+        if (document.getElementById("gtLogoutDialog")) {
+            resolve(false);
+            return;
+        }
+
+        const workspace =
+            document.getElementById("gtWorkspace");
+
+        const theme =
+            workspace?.dataset.trainerTheme || "default";
+
+        const dialog = document.createElement("dialog");
+
+        dialog.id = "gtLogoutDialog";
+        dialog.dataset.theme = theme;
+
+        dialog.innerHTML = `
+
+            <div class="gtl-panel">
+
+                <button type="button"
+                    id="gtLogoutClose"
+                    aria-label="Close">
+
+                    <svg viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round">
+
+                        <path d="M6 6l12 12M18 6L6 18"/>
+
+                    </svg>
+
+                </button>
+
+                <div class="gtl-icon">
+
+                    <svg viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.8"
+                        stroke-linecap="round"
+                        stroke-linejoin="round">
+
+                        <path d="M10 17l5-5-5-5"/>
+                        <path d="M15 12H3"/>
+                        <path d="M14 3h5a2 2 0 0 1 2 2v14
+                                 a2 2 0 0 1-2 2h-5"/>
+
+                    </svg>
+
+                </div>
+
+                <h2 id="gtLogoutTitle">
+                    ${localOnly ? "Sign out locally?" : "Logout?"}
+                </h2>
+
+                <p id="gtLogoutDescription">
+
+                    ${localOnly
+                        ? "Cloud session could not be closed. Do you want to sign out from this device anyway?"
+                        : "Are you sure you want to log out of your trainer account?"
+                    }
+
+                </p>
+
+                <button type="button"
+                    id="gtLogoutConfirm">
+
+                    ${localOnly ? "Sign out locally" : "Logout"}
+
+                </button>
+
+                <button type="button"
+                    id="gtLogoutCancel">
+
+                    Cancel
+
+                </button>
+
+            </div>
+
+        `;
+
+        dialog.setAttribute(
+            "aria-labelledby",
+            "gtLogoutTitle"
+        );
+
+        dialog.setAttribute(
+            "aria-describedby",
+            "gtLogoutDescription"
+        );
+
+        document.body.appendChild(dialog);
+
+        let finished = false;
+
+        function finish(value) {
+
+            if (finished) return;
+
+            finished = true;
+
+            dialog.close();
+            dialog.remove();
+
+            resolve(value);
+
+        }
+
+        dialog.querySelector("#gtLogoutConfirm")
+            .onclick = () => finish(true);
+
+        dialog.querySelector("#gtLogoutCancel")
+            .onclick = () => finish(false);
+
+        dialog.querySelector("#gtLogoutClose")
+            .onclick = () => finish(false);
+
+        dialog.addEventListener("cancel", event => {
+
+            event.preventDefault();
+
+            finish(false);
+
+        });
+
+        dialog.addEventListener("close", () => {
+
+            finish(false);
+
+        });
+
+        dialog.addEventListener("click", event => {
+
+            if (event.target === dialog) {
+                finish(false);
+            }
+
+        });
+
+        try {
+
+            dialog.showModal();
+
+            dialog.querySelector("#gtLogoutCancel")
+                .focus();
+
+        } catch (error) {
+
+            dialog.remove();
+            resolve(false);
+
+        }
+
+    });
+
+}
 async function signOutTrainer() {
 
     if (
@@ -1510,9 +1677,15 @@ async function signOutTrainer() {
         !firebaseAuth?.currentUser
     ) return;
 
-    if (!confirm(
-        "Sign out of your trainer account?"
-    )) return;
+   const logoutUID = firebaseAuth.currentUser.uid;
+
+if (!(await trainerLogoutConfirm())) return;
+
+if (
+    deviceLogoutWorking ||
+    authWorking ||
+    firebaseAuth.currentUser?.uid !== logoutUID
+) return;
 
     deviceLogoutWorking = true;
 
@@ -1545,10 +1718,11 @@ async function signOutTrainer() {
 
         if (!cloudClosed) {
 
-            const proceed = confirm(
-                "Cloud session could not be closed. " +
-                "Sign out locally anyway?"
-            );
+            const proceed = await trainerLogoutConfirm(true);
+
+if (firebaseAuth.currentUser?.uid !== logoutUID) {
+    return;
+}
 
             if (!proceed) return;
 

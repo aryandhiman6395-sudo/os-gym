@@ -440,7 +440,7 @@ function renderMobileReports() {
     const membershipRows = [
         ["Active Members", active, "active"],
         ["Expiring Soon", expiring, "expiring"],
-        ["Expired Members", expired, "expired"],
+        ["Inactive Members", expired, "expired"],
         ["Frozen Members", frozen, "frozen"]
     ];
 
@@ -9216,6 +9216,32 @@ if (
 
                 <small id="gtWorkspaceCode"></small>
 
+                <div class="gt-theme-heading">
+    APPEARANCE
+</div>
+
+<div class="gt-theme-options">
+
+    <button type="button"
+        data-gt-theme="default">
+
+        <span class="gt-theme-preview gt-theme-blue"></span>
+
+        Blue App
+
+    </button>
+
+    <button type="button"
+        data-gt-theme="black">
+
+        <span class="gt-theme-preview gt-theme-black"></span>
+
+        Black Mode
+
+    </button>
+
+</div>
+
                 <button type="button"
                     id="gtSwitch">
 
@@ -9310,26 +9336,387 @@ if (
         screen.querySelector("#gtGymName")
             .textContent = session.gym.name;
 
+            /* TRAINER APPEARANCE MANAGEMENT */
+
+const trainerThemeKey =
+    "gymos_trainer_theme_" + session.uid;
+
+function applyTrainerTheme(theme) {
+
+    theme = theme === "black"
+        ? "black"
+        : "default";
+
+    screen.dataset.trainerTheme = theme;
+
+    screen.querySelectorAll("[data-gt-theme]")
+        .forEach(button => {
+
+            const selected =
+                button.dataset.gtTheme === theme;
+
+            button.classList.toggle(
+                "selected",
+                selected
+            );
+
+            button.setAttribute(
+                "aria-pressed",
+                String(selected)
+            );
+
+        });
+
+}
+
+let savedTrainerTheme = "default";
+
+try {
+
+    savedTrainerTheme =
+        localStorage.getItem(trainerThemeKey)
+        || "default";
+
+} catch (error) {
+
+    console.warn("Trainer theme unavailable.");
+
+}
+
+applyTrainerTheme(savedTrainerTheme);
+
+screen.querySelectorAll("[data-gt-theme]")
+    .forEach(button => {
+
+        button.onclick = () => {
+
+            const theme = button.dataset.gtTheme;
+
+            applyTrainerTheme(theme);
+
+            try {
+
+                localStorage.setItem(
+                    trainerThemeKey,
+                    theme
+                );
+
+            } catch (error) {
+
+                console.warn(
+                    "Trainer theme could not be saved."
+                );
+
+            }
+
+        };
+
+    });
+
         screen.querySelector("#gtWorkspaceCode")
             .textContent = session.code;
 
-        screen.querySelector("#gtMenuButton")
-            .onclick = () => {
+       /* GYM OS — TRAINER SLIDE MENU */
 
-                const menu = screen.querySelector(
-                    "#gtMenu"
-                );
+const trainerMenu = screen.querySelector("#gtMenu");
+const trainerMenuButton = screen.querySelector("#gtMenuButton");
 
-                menu.hidden = !menu.hidden;
+/* PRESERVE EXISTING THEME AND LOGOUT FUNCTIONS */
 
-            };
+const oldSwitch = trainerMenu.querySelector("#gtSwitch");
+const oldRefresh = trainerMenu.querySelector("#gtRefresh");
+const oldCode = trainerMenu.querySelector("#gtWorkspaceCode");
+
+const themeButtons = Array.from(
+    trainerMenu.querySelectorAll("[data-gt-theme]")
+);
+
+/* NEW MENU LAYOUT */
+
+trainerMenu.innerHTML = `
+
+    <div class="gtm-header">
+
+        <div class="gtm-brand">
+            <strong>GYM OS</strong>
+            <small>Trainer workspace</small>
+        </div>
+
+        <button type="button" id="gtMenuClose"
+            aria-label="Close menu">×</button>
+
+    </div>
+
+    <div class="gtm-list">
+
+        <button type="button" id="gtMenuAccount"
+            class="gtm-item">
+
+            <svg viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="1.8">
+                <circle cx="12" cy="8" r="4"/>
+                <path d="M4 21v-2a8 8 0 0 1 16 0v2"/>
+            </svg>
+
+            <span>Account</span>
+            <b>›</b>
+
+        </button>
+
+        <button type="button" id="gtMenuSettings"
+            class="gtm-item">
+
+            <svg viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="1.8">
+                <circle cx="12" cy="12" r="3"/>
+                <path d="M12 2v4M12 18v4M2 12h4
+                M18 12h4M5 5l3 3M16 16l3 3
+                M5 19l3-3M16 8l3-3"/>
+            </svg>
+
+            <span>Settings</span>
+            <b>›</b>
+
+        </button>
+
+    </div>
+
+    <div class="gtm-footer"></div>
+
+`;
+
+if (oldSwitch) {
+    trainerMenu.querySelector(".gtm-footer")
+        .appendChild(oldSwitch);
+}
+
+if (oldRefresh) {
+    oldRefresh.hidden = true;
+    trainerMenu.appendChild(oldRefresh);
+}
+
+if (oldCode) {
+    oldCode.hidden = true;
+    trainerMenu.appendChild(oldCode);
+}
+
+/* BACKGROUND OVERLAY */
+
+const menuOverlay = document.createElement("div");
+
+menuOverlay.id = "gtMenuOverlay";
+menuOverlay.hidden = true;
+
+screen.appendChild(menuOverlay);
+
+/* APPEARANCE AND ACCOUNT POPUP */
+
+const menuPopup = document.createElement("div");
+
+menuPopup.id = "gtMenuPopup";
+menuPopup.hidden = true;
+
+menuPopup.innerHTML = `
+
+    <div class="gtmp-panel">
+
+        <div class="gtmp-header">
+            <h2 id="gtmpTitle">Appearance</h2>
+            <button type="button" id="gtmpClose"
+                aria-label="Close popup">×</button>
+        </div>
+
+        <div id="gtmpAppearance">
+
+            <p>Choose your app theme</p>
+
+            <div id="gtmpThemes"></div>
+
+        </div>
+
+        <div id="gtmpAccount" hidden>
+
+            <div class="gtmp-account-card">
+                <small>Gym workspace</small>
+                <strong id="gtmpGymName"></strong>
+            </div>
+
+            <div class="gtmp-account-card">
+                <small>Account role</small>
+                <strong>Trainer</strong>
+            </div>
+
+            <div class="gtmp-account-card">
+                <small>Gym ID</small>
+                <strong id="gtmpGymCode"></strong>
+            </div>
+
+        </div>
+
+    </div>
+
+`;
+
+screen.appendChild(menuPopup);
+
+menuPopup.querySelector("#gtmpGymName")
+    .textContent = session.gym.name;
+
+menuPopup.querySelector("#gtmpGymCode")
+    .textContent = session.code;
+
+/* OWNER STYLE TRAINER APPEARANCE */
+
+themeButtons.forEach(button => {
+
+    const isBlack =
+        button.dataset.gtTheme === "black";
+
+    button.innerHTML = `
+
+        <div class="gt-theme-preview
+            ${isBlack ? "gt-preview-black" : "gt-preview-blue"}">
+
+            <div class="gt-preview-header"></div>
+
+            <div class="gt-preview-grid">
+                <div></div>
+                <div></div>
+                <div></div>
+                <div></div>
+            </div>
+
+            <div class="gt-preview-bottom"></div>
+
+        </div>
+
+        <div class="gt-theme-info">
+
+            <strong>
+                ${isBlack ? "Black App" : "Blue App"}
+            </strong>
+
+            <small>
+                ${isBlack ? "Dark appearance" : "Blue glass appearance"}
+            </small>
+
+        </div>
+
+        <span class="gt-theme-radio"></span>
+
+    `;
+
+    menuPopup.querySelector("#gtmpThemes")
+        .appendChild(button);
+
+});
+
+/* MENU OPEN / CLOSE */
+
+function setTrainerMenu(open) {
+
+    trainerMenu.hidden = !open;
+    menuOverlay.hidden = !open;
+
+    screen.classList.toggle("gt-menu-open", open);
+
+    trainerMenuButton.setAttribute(
+        "aria-expanded",
+        String(open)
+    );
+
+}
+
+function closeTrainerMenuPopup() {
+
+    menuPopup.hidden = true;
+    screen.classList.remove("gt-menu-popup-open");
+
+}
+
+trainerMenuButton.onclick = () => {
+
+    closeTrainerMenuPopup();
+
+    setTrainerMenu(trainerMenu.hidden);
+
+};
+
+trainerMenu.querySelector("#gtMenuClose")
+    .onclick = () => setTrainerMenu(false);
+
+menuOverlay.onclick = () => setTrainerMenu(false);
+
+/* OPEN ACCOUNT OR APPEARANCE */
+
+function openTrainerMenuPopup(type) {
+
+    setTrainerMenu(false);
+
+    const appearance = type === "appearance";
+
+    menuPopup.querySelector("#gtmpTitle")
+        .textContent = appearance
+            ? "Appearance"
+            : "Account";
+
+    menuPopup.querySelector("#gtmpAppearance")
+        .hidden = !appearance;
+
+    menuPopup.querySelector("#gtmpAccount")
+        .hidden = appearance;
+
+    menuPopup.hidden = false;
+
+    screen.classList.add("gt-menu-popup-open");
+
+}
+
+trainerMenu.querySelector("#gtMenuAccount")
+    .onclick = () => openTrainerMenuPopup("account");
+
+trainerMenu.querySelector("#gtMenuSettings")
+    .onclick = () => openTrainerMenuPopup("appearance");
+
+menuPopup.querySelector("#gtmpClose")
+    .onclick = closeTrainerMenuPopup;
+
+menuPopup.onclick = event => {
+
+    if (event.target === menuPopup) {
+        closeTrainerMenuPopup();
+    }
+
+};
+
+/* CLOSE MENU WITH ESCAPE */
+
+screen.addEventListener("keydown", event => {
+
+    if (event.key !== "Escape") return;
+
+    if (!menuPopup.hidden || !trainerMenu.hidden) {
+
+        event.preventDefault();
+        event.stopPropagation();
+
+        closeTrainerMenuPopup();
+        setTrainerMenu(false);
+
+    }
+
+}, true);
+
+/* INITIAL STATE */
+
+setTrainerMenu(false);
 
         const switchButton =
     screen.querySelector("#gtSwitch");
 
 if (session.direct) {
 
-    switchButton.textContent = "Sign out";
+    switchButton.textContent = "Logout";
 
     switchButton.onclick = () => {
 
@@ -9362,11 +9749,10 @@ if (session.direct) {
 
                     trainerSearch = "";
 
-                    screen.querySelector("#gtMenu")
-                        .hidden = true;
+                    setTrainerMenu(false);
+closeTrainerMenuPopup();
 
-                    renderTrainerContent();
-
+renderTrainerContent();
                 };
 
             });
@@ -9377,6 +9763,99 @@ if (session.direct) {
 
 
     /* PAGE CONTENT */
+
+    /* ==========================================
+   TRAINER — OVERVIEW FULL SCREEN POPUP
+========================================== */
+
+function openTrainerPagePopup(page) {
+
+    const workspace =
+        document.getElementById("gtWorkspace");
+
+    if (!workspace) return;
+
+    if (!["Members", "Payments", "Reports"]
+        .includes(page)) return;
+
+    if (!trainerSessionValid(trainerSession)) return;
+
+    workspace.classList.add("gt-page-popup-open");
+
+    trainerPage = page;
+    trainerSearch = "";
+
+    renderTrainerContent();
+
+    const header =
+        workspace.querySelector(".gt-header");
+
+    if (!header) return;
+
+    workspace.querySelector("#gtPagePopupHeader")
+        ?.remove();
+
+    const popupHeader = document.createElement("div");
+
+    popupHeader.id = "gtPagePopupHeader";
+
+    popupHeader.innerHTML = `
+
+        <strong>${page}</strong>
+
+        <button type="button"
+            id="gtPagePopupClose"
+            aria-label="Close page">
+
+            <svg viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round">
+
+                <path d="M6 6l12 12M18 6L6 18"/>
+
+            </svg>
+
+        </button>
+
+    `;
+
+    header.after(popupHeader);
+
+    popupHeader.querySelector("#gtPagePopupClose")
+        .onclick = closeTrainerPagePopup;
+
+    const content =
+        document.getElementById("gtContent");
+
+    if (content) content.scrollTop = 0;
+
+}
+
+function closeTrainerPagePopup() {
+
+    const workspace =
+        document.getElementById("gtWorkspace");
+
+    if (!workspace) return;
+
+    workspace.classList.remove("gt-page-popup-open");
+
+    workspace.querySelector("#gtPagePopupHeader")
+        ?.remove();
+
+    trainerPage = "Overview";
+    trainerSearch = "";
+
+    renderTrainerContent();
+
+    const content =
+        document.getElementById("gtContent");
+
+    if (content) content.scrollTop = 0;
+
+}
 
     function renderTrainerContent() {
 
@@ -9406,82 +9885,154 @@ if (session.direct) {
         const members = session.members;
 
 
-        /* OVERVIEW */
+        /* OVERVIEW — PREMIUM TRAINER DASHBOARD */
 
-        if (trainerPage === "Overview") {
+/* TRAINER — CLEAN OVERVIEW DASHBOARD */
 
-            const active = members.filter(m =>
+if (trainerPage === "Overview") {
 
-                ["Active", "Expiring"].includes(status(m))
+    const active = members.filter(m =>
+    ["Active", "Expiring"].includes(
+        m.membershipStatus
+    )
+).length;
 
-            ).length;
+    const total = members.length;
+    const inactive = total - active;
 
-            const inactive = members.length - active;
+    const percentage = total
+        ? Math.round((active / total) * 100)
+        : 0;
 
-            content.innerHTML = `
+    const cards = [
+        ["Members", "View gym members"],
+        ["Payments", "Manage payments"],
+        ["Reports", "Track performance"],
+        ["Settings", "Manage preferences"]
+    ];
 
-                <h1>Overview</h1>
+    const icons = {
+        Members: `<circle cx="9" cy="7" r="3"/>
+                  <path d="M3 21v-3a6 6 0 0 1 12 0v3M16 4a3 3 0 0 1 0 6M21 21v-3a6 6 0 0 0-4-5"/>`,
 
-                <p class="gt-muted">
-                    Gym membership overview
-                </p>
+        Payments: `<rect x="3" y="5" width="18" height="15" rx="3"/>
+                   <path d="M21 11h-6v5h6"/>`,
 
-                <div class="gt-stats">
+        Reports: `<path d="M5 20V12M12 20V4M19 20V8"/>`,
 
-                    <div class="gt-card">
+        Settings: `<circle cx="12" cy="12" r="4"/>
+           <path d="M12 2v4M12 18v4
+                    M2 12h4M18 12h4
+                    M5 5l3 3M16 16l3 3
+                    M5 19l3-3M16 8l3-3"/>`
+    };
 
-                        <small>Active Members</small>
+    content.innerHTML = `
 
-                        <strong>${active}</strong>
+        <div class="gt-final-overview">
 
+            <section class="gt-final-hero">
+
+                <div class="gt-final-main">
+
+                    <div>
+                        <small>Membership overview</small>
+                        <strong class="gt-final-total">
+                            ${total}
+                        </strong>
+                        <span>Total members</span>
                     </div>
 
-                    <div class="gt-card">
+                    <div class="gt-final-ring"
+                         style="--progress:${percentage}%">
 
-                        <small>Inactive Members</small>
-
-                        <strong>${inactive}</strong>
+                        <div class="gt-final-ring-inner">
+                            <strong>${percentage}%</strong>
+                            <small>Active</small>
+                        </div>
 
                     </div>
 
                 </div>
 
-                <h2>Quick access</h2>
+                <div class="gt-final-stats">
 
-                <button type="button"
-                    class="gt-quick"
-                    id="gtViewMembers">
+                    <div>
+                        <small>● Active</small>
+                        <strong>${active}</strong>
+                    </div>
 
-                    <span>View all members</span>
+                    <div>
+                        <small>● Inactive</small>
+                        <strong>${inactive}</strong>
+                    </div>
 
-                    <strong>${members.length} →</strong>
+                </div>
 
-                </button>
+            </section>
 
-                <h2>Recent members</h2>
+            <div class="gt-final-grid">
 
-                <div id="gtMemberList"></div>
+                ${cards.map(([name, description]) => `
 
-            `;
+                    <button type="button"
+                            class="gt-final-tile"
+                            data-gt-shortcut="${name}">
 
-            content.querySelector("#gtViewMembers")
-                .onclick = () => {
+                        <span class="gt-final-icon">
 
-                    trainerPage = "Members";
+                            <svg viewBox="0 0 24 24"
+                                 fill="none"
+                                 stroke="currentColor"
+                                 stroke-width="1.8"
+                                 stroke-linecap="round"
+                                 stroke-linejoin="round">
 
-                    renderTrainerContent();
+                                ${icons[name]}
 
-                };
+                            </svg>
 
-            renderTrainerMembers(
+                        </span>
 
-                members.slice(-5).reverse()
+                        <strong>${name}</strong>
+                        <small>${description}</small>
 
-            );
+                        <span class="gt-final-arrow">›</span>
 
-            return;
+                    </button>
 
-        }
+                `).join("")}
+
+            </div>
+
+        </div>
+
+    `;
+
+    content.querySelectorAll("[data-gt-shortcut]")
+    .forEach(button => {
+
+        button.onclick = () => {
+
+            const page = button.dataset.gtShortcut;
+
+            if (page === "Settings") {
+
+                document.getElementById(
+                    "gtMenuSettings"
+                )?.click();
+
+                return;
+            }
+
+            openTrainerPagePopup(page);
+
+        };
+
+    });
+
+    return;
+}
 
        /* MEMBERS */
 
@@ -9532,9 +10083,27 @@ if (trainerPage === "Members") {
         <input type="search"
             id="gtSearch"
             placeholder="Search members..."
+            
             autocomplete="off">
 
-        <div id="gtMemberList"></div>
+<div id="gtMemberFilters">
+
+    <button type="button" data-filter="all"
+        class="selected">
+        All (0)
+    </button>
+
+    <button type="button" data-filter="active">
+        Active (0)
+    </button>
+
+    <button type="button" data-filter="inactive">
+        Inactive (0)
+    </button>
+
+</div>
+
+<div id="gtMemberList"></div>
 
     `;
 
@@ -9636,22 +10205,320 @@ if (
 
     function filterTrainerMembers() {
 
-        const term = trainerSearch
-            .trim()
-            .toLowerCase();
+    const members = trainerSession.members || [];
 
-        return trainerSession.members.filter(m =>
-
-            String(m.name).toLowerCase().includes(term) ||
-
-            String(m.phone).includes(term)
-
+    const isActive = m =>
+        ["Active", "Expiring"].includes(
+            m.membershipStatus
         );
+
+    const activeCount = members.filter(isActive).length;
+    const inactiveCount = members.length - activeCount;
+
+    const filters = document.getElementById(
+        "gtMemberFilters"
+    );
+
+    const selected =
+        filters?.dataset.selected || "all";
+
+    if (filters) {
+
+        const counts = {
+            all: members.length,
+            active: activeCount,
+            inactive: inactiveCount
+        };
+
+        const labels = {
+            all: "All",
+            active: "Active",
+            inactive: "Inactive"
+        };
+
+        filters.querySelectorAll("button")
+            .forEach(button => {
+
+                const key = button.dataset.filter;
+
+                button.textContent =
+                    `${labels[key]} (${counts[key]})`;
+
+                button.classList.toggle(
+                    "selected",
+                    key === selected
+                );
+
+                button.setAttribute(
+                    "aria-pressed",
+                    String(key === selected)
+                );
+
+                button.onclick = () => {
+
+                    filters.dataset.selected = key;
+
+                    renderTrainerMembers(
+                        filterTrainerMembers()
+                    );
+
+                };
+
+            });
 
     }
 
+    const term = trainerSearch
+        .trim()
+        .toLowerCase();
+
+    return members.filter(m => {
+
+        const matchesSearch =
+            String(m.name || "")
+                .toLowerCase().includes(term) ||
+            String(m.phone || "").includes(term);
+
+        const matchesFilter =
+            selected === "all" ||
+            (selected === "active" && isActive(m)) ||
+            (selected === "inactive" && !isActive(m));
+
+        return matchesSearch && matchesFilter;
+
+    });
+
+}
+
 
     /* READ-ONLY MEMBER LIST */
+/* ==========================================
+   TRAINER — OWNER STYLE MEMBER DETAILS
+========================================== */
+
+function openTrainerMemberDetails(memberId) {
+
+    const session = trainerSession;
+
+    if (
+        !trainerSessionValid(session) ||
+        session.permissions?.viewMembers !== true
+    ) return;
+
+    const member = session.members.find(
+        m => m.id === memberId
+    );
+
+    if (!member) return;
+
+    const screen = document.getElementById("gtWorkspace");
+
+    if (!screen) return;
+
+    screen.querySelector("#gtOwnerDetails")?.remove();
+
+   const memberStatus =
+    member.membershipStatus;
+
+const displayStatus =
+    ["Active", "Expiring"].includes(memberStatus)
+        ? "Active"
+        : "Inactive";
+
+    const day = 86400000;
+
+    const start = Date.parse(member.start);
+    const end = Date.parse(member.end);
+
+    const duration = Number.isFinite(end - start)
+        ? Math.max(1, Math.round((end - start) / day))
+        : 30;
+
+    const remaining = Number.isFinite(end)
+        ? Math.max(0, Math.ceil((end - Date.now()) / day))
+        : 0;
+
+    const percentage = Math.min(
+        100,
+        Math.round(remaining / duration * 100)
+    );
+
+    const overlay = document.createElement("div");
+
+    overlay.id = "gtOwnerDetails";
+
+    overlay.innerHTML = `
+
+        <section class="gtd-panel">
+
+            <div class="gtd-heading">
+
+                <h2>Member Details</h2>
+
+                <button type="button" class="gtd-close">✕</button>
+
+            </div>
+
+            <div class="gtd-profile">
+
+                <div class="gtd-avatar"></div>
+
+                <div class="gtd-person">
+                    <strong class="gtd-name"></strong>
+                    <small class="gtd-id"></small>
+                </div>
+
+                <span class="gtd-member-status"></span>
+
+            </div>
+
+            <div class="gtd-hero">
+
+                <small>Membership</small>
+
+                <strong>${duration} Days</strong>
+
+                <span>${remaining} Days Remaining</span>
+
+                <div class="gtd-progress-row">
+
+                    <div class="gtd-progress">
+
+                        <i style="width:${percentage}%"></i>
+
+                    </div>
+
+                    <b>${percentage}%</b>
+
+                </div>
+
+            </div>
+
+            <div class="gtd-stats">
+
+                <div>
+                    <span>Joined</span>
+                    <strong class="gtd-start"></strong>
+                </div>
+
+                <div>
+                    <span>Expiry</span>
+                    <strong class="gtd-end"></strong>
+                </div>
+
+                <div>
+                    <span>Monthly Fee</span>
+                    <strong class="gtd-fee"></strong>
+                </div>
+
+            </div>
+
+            <div class="gtd-phone">
+
+                <span>Phone</span>
+
+                <strong></strong>
+
+            </div>
+
+            <div class="gtd-actions-section" hidden>
+
+                <h3>Member Actions</h3>
+
+                <div class="gtd-actions"></div>
+
+            </div>
+
+        </section>
+
+    `;
+
+    const find = selector => overlay.querySelector(selector);
+
+    find(".gtd-avatar").textContent =
+        String(member.name || "M")
+            .trim()
+            .split(/\s+/)
+            .slice(0, 2)
+            .map(word => word.charAt(0))
+            .join("")
+            .toUpperCase();
+
+    find(".gtd-name").textContent = member.name;
+
+    find(".gtd-id").textContent =
+        "Member ID: " + member.id;
+
+    const state = find(".gtd-member-status");
+
+    state.textContent = displayStatus;
+
+    state.dataset.state = displayStatus.toLowerCase();
+
+    find(".gtd-start").textContent =
+        trainerDetailDate(member.start);
+
+    find(".gtd-end").textContent =
+        trainerDetailDate(member.end);
+
+    find(".gtd-fee").textContent =
+        member.fee == null
+            ? "—"
+            : trainerMoney(member.fee);
+
+    find(".gtd-phone strong").textContent =
+        member.phone || "—";
+
+    find(".gtd-close").onclick = () => overlay.remove();
+
+    const actions = find(".gtd-actions");
+
+    function addAction(label, callback, danger = false) {
+
+        const button = document.createElement("button");
+
+        button.type = "button";
+
+        button.textContent = label;
+
+        if (danger) button.classList.add("gtd-danger");
+
+        button.onclick = () => {
+
+            if (!trainerSessionValid(session)) return;
+
+            overlay.remove();
+
+            callback();
+
+        };
+
+        actions.append(button);
+
+    }
+
+    if (session.permissions?.editMembers === true) {
+
+        addAction("Edit Member", () => {
+            openTrainerMemberEditor(member.id);
+        });
+
+    }
+
+    if (session.permissions?.deleteMembers === true) {
+
+        addAction("Delete Member", () => {
+            deleteTrainerMember(member.id);
+        }, true);
+
+    }
+
+    find(".gtd-actions-section").hidden =
+        !actions.children.length;
+
+    screen.append(overlay);
+
+}
 
     function renderTrainerMembers(members) {
 
@@ -9677,21 +10544,29 @@ if (
 
         }
 
-        members.forEach(m => {
+       [...members].sort((a, b) =>
+    String(a.name || "").trim().localeCompare(
+        String(b.name || "").trim(),
+        "en",
+        { sensitivity: "base" }
+    )
+).forEach(m => {
 
             const row = document.createElement("div");
 
-            row.className = "gt-member";
+           row.className = "gt-member gt-owner-member-card";
 
             const avatar = document.createElement("div");
 
             avatar.className = "gt-avatar";
 
-            avatar.textContent =
-
-                String(m.name || "M")
-                    .charAt(0)
-                    .toUpperCase();
+           avatar.textContent = String(m.name || "M")
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map(word => word.charAt(0))
+    .join("")
+    .toUpperCase();
 
             const info = document.createElement("div");
 
@@ -9709,19 +10584,34 @@ if (
 
             expiry.textContent = "Expiry: " + m.end;
 
-            info.append(name, phone, expiry);
+            phone.textContent = "+91 " + String(m.phone || "")
+    .replace(/^\+91\s*/, "");
+
+expiry.textContent = "ID: " +
+    String(m.id || "")
+        .slice(-8)
+        .toUpperCase();
+
+info.append(name, phone, expiry);
 
             const state = document.createElement("span");
 
-            const memberStatus = status(m);
+           const memberStatus = m.membershipStatus;
 
-            state.className =
+const isActive = [
+    "Active",
+    "Expiring"
+].includes(memberStatus);
 
-                "gt-status " +
+state.className =
+    "gt-status " +
+    (isActive ? "active" : "inactive");
 
-                memberStatus.toLowerCase();
-
-            state.textContent = memberStatus;
+state.textContent =
+    isActive ? "Active" : "Inactive";
+    memberStatus === "Expired"
+        ? "Inactive"
+        : memberStatus;
 
             row.append(avatar, info, state);
           if (trainerPage === "Members") {
@@ -9804,6 +10694,17 @@ if (
     }
 
 }
+
+row.style.cursor = "pointer";
+
+row.addEventListener("click", event => {
+
+    if (event.target.closest("button")) return;
+
+    openTrainerMemberDetails(m.id);
+
+});
+
             list.append(row);
 
         });
@@ -10124,7 +11025,193 @@ function openTrainerMemberEditor(memberId = null) {
 /* ==========================================
    TRAINER DELETE MEMBER
 ========================================== */
+/* GYM OS — TRAINER DELETE GLASS POPUP */
 
+function trainerDeletePopup(mode, message) {
+
+    return new Promise(resolve => {
+
+        if (document.getElementById("gtDeleteDialog")) {
+            resolve(false);
+            return;
+        }
+
+        const dialog = document.createElement("dialog");
+
+        dialog.id = "gtDeleteDialog";
+        dialog.dataset.mode = mode;
+
+        const isConfirm = mode === "confirm";
+        const isSuccess = mode === "success";
+
+        dialog.innerHTML = `
+
+            <div class="gtd-panel">
+
+                <button type="button"
+                    class="gtd-close"
+                    aria-label="Close">×</button>
+
+                <div class="gtd-icon">
+
+                    ${isSuccess ? `
+
+                        <svg viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2">
+
+                            <circle cx="12" cy="12" r="10"/>
+                            <path d="m7 12 3 3 7-7"/>
+
+                        </svg>
+
+                    ` : `
+
+                        <svg viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="1.8">
+
+                            <path d="M3 6h18"/>
+                            <path d="M8 6V3h8v3"/>
+                            <path d="M5 6l1 15h12l1-15"/>
+                            <path d="M10 10v7M14 10v7"/>
+
+                        </svg>
+
+                    `}
+
+                </div>
+
+                <h2 id="gtdTitle"></h2>
+
+                <p id="gtdDescription"></p>
+
+                ${isConfirm ? `
+
+                    <div class="gtd-member-card">
+
+                        <div id="gtdAvatar"></div>
+
+                        <div class="gtd-member-info">
+                            <strong id="gtdMemberName"></strong>
+                            <small>Gym member</small>
+                        </div>
+
+                    </div>
+
+                    <div class="gtd-warning">
+                        Confirmed payments will remain in
+                        financial reports. Pending fees
+                        will be removed.
+                        This action cannot be undone.
+                    </div>
+
+                ` : ""}
+
+                <button type="button"
+                    class="gtd-primary">
+
+                    ${isConfirm ? "Delete Member" : "Done"}
+
+                </button>
+
+                ${isConfirm ? `
+
+                    <button type="button"
+                        class="gtd-cancel"
+                        autofocus>
+
+                        Cancel
+
+                    </button>
+
+                ` : ""}
+
+            </div>
+
+        `;
+
+        dialog.setAttribute(
+            "aria-labelledby", "gtdTitle"
+        );
+
+        dialog.querySelector("#gtdTitle").textContent =
+            isConfirm
+                ? "Delete Member?"
+                : isSuccess
+                    ? "Member Deleted"
+                    : "Unable to Delete";
+
+        dialog.querySelector("#gtdDescription").textContent =
+            isConfirm
+                ? "Are you sure you want to remove this member?"
+                : message;
+
+        if (isConfirm) {
+
+            dialog.querySelector("#gtdMemberName")
+                .textContent = message;
+
+            dialog.querySelector("#gtdAvatar")
+                .textContent = String(message || "M")
+                    .trim()
+                    .split(/\s+/)
+                    .slice(0, 2)
+                    .map(word => word[0])
+                    .join("")
+                    .toUpperCase();
+
+        }
+
+        let finished = false;
+
+        function finish(value) {
+
+            if (finished) return;
+
+            finished = true;
+
+            dialog.close();
+            dialog.remove();
+
+            resolve(value);
+
+        }
+
+        dialog.querySelector(".gtd-primary").onclick =
+            () => finish(true);
+
+        dialog.querySelector(".gtd-close").onclick =
+            () => finish(false);
+
+        const cancel = dialog.querySelector(".gtd-cancel");
+
+        if (cancel) {
+            cancel.onclick = () => finish(false);
+        }
+
+        dialog.addEventListener("cancel", event => {
+
+            event.preventDefault();
+            finish(false);
+
+        });
+
+        dialog.addEventListener("close", () => {
+            finish(false);
+        });
+
+        document.body.appendChild(dialog);
+
+        dialog.showModal();
+
+        if (cancel) cancel.focus();
+
+    });
+
+}
 async function deleteTrainerMember(memberId) {
 
     const session = trainerSession;
@@ -10143,21 +11230,20 @@ async function deleteTrainerMember(memberId) {
 
     if (!member) return;
 
-    const confirmed = confirm(
-
-        `Delete ${member.name}?\n\n` +
-
-        "Confirmed payments will remain in financial reports.\n" +
-
-        "Pending fees will be removed."
-
-    );
+   const confirmed = await trainerDeletePopup(
+    "confirm",
+    member.name
+);
 
     if (!confirmed) return;
 
-    if (!trainerSessionValid(session)) return;
+   if (
+    !trainerSessionValid(session) ||
+    trainerMemberSaving ||
+    session.permissions?.deleteMembers !== true
+) return;
 
-    trainerMemberSaving = true;
+trainerMemberSaving = true;
 
     try {
 
@@ -10187,11 +11273,23 @@ async function deleteTrainerMember(memberId) {
 
         await refreshTrainerWorkspace();
 
+if (trainerSessionValid(session)) {
+
+    await trainerDeletePopup(
+        "success",
+        `${member.name} has been successfully removed.`
+    );
+
+}
+
     } catch (error) {
 
         if (trainerSessionValid(session)) {
 
-            alert(error.message);
+           await trainerDeletePopup(
+    "error",
+    error.message
+);
 
         }
 
@@ -10245,7 +11343,7 @@ function renderTrainerPayments(content) {
 
     content.innerHTML = `
 
-        <h1>Payments</h1>
+       
 
         <section class="gt-payment-balance">
 
@@ -10325,7 +11423,7 @@ function renderTrainerPayments(content) {
             <button type="button"
                 class="gt-action-button">
 
-                Pay Now
+                Collect
 
             </button>
 
@@ -10344,12 +11442,15 @@ function renderTrainerPayments(content) {
         row.querySelector(".gt-payment-info small")
             .textContent =
 
-            "Pending · " +
-            trainerMoney(payment.dueAmount);
+          (payment.type === "Renewal"
+    ? "Renewal due · "
+    : "Pending · ") +
+
+trainerMoney(payment.dueAmount);
 
         row.querySelector("button").onclick = () => {
 
-            openTrainerPayment(payment.id);
+            openTrainerPaymentDetails(payment.id);
 
         };
 
@@ -10362,6 +11463,311 @@ function renderTrainerPayments(content) {
 
 /* PAYMENT COLLECTION POPUP */
 
+/* ==========================================
+   TRAINER — OWNER STYLE PAYMENT DETAILS
+========================================== */
+
+function openTrainerPaymentDetails(paymentId) {
+
+    const session = trainerSession;
+
+    if (
+        !trainerSessionValid(session) ||
+        trainerPaymentSaving ||
+        session.permissions?.collectPayments !== true
+    ) return;
+
+    const payment = session.pendingPayments.find(
+        p => p.id === paymentId
+    );
+
+    if (!payment) return;
+
+    const member = session.members.find(
+        m => m.id === payment.memberId
+    );
+
+    if (!member) return;
+
+    const screen = document.getElementById("gtWorkspace");
+
+    if (!screen) return;
+
+    screen.querySelector("#gtOwnerDetails")?.remove();
+
+    const overlay = document.createElement("div");
+
+    overlay.id = "gtOwnerDetails";
+
+    overlay.innerHTML = `
+
+        <section class="gtd-panel">
+
+            <div class="gtd-heading">
+
+                <h2>Payment Details</h2>
+
+                <button type="button" class="gtd-close">✕</button>
+
+            </div>
+
+            <div class="gtd-profile">
+
+                <div class="gtd-avatar"></div>
+
+                <div class="gtd-person">
+                    <strong class="gtd-name"></strong>
+                    <small class="gtd-id"></small>
+                </div>
+
+                <span class="gtd-due">Payment Due</span>
+
+            </div>
+
+            <div class="gtd-hero">
+
+                <small>Amount Due</small>
+
+                <strong class="gtd-amount"></strong>
+
+                <span>Membership fee pending</span>
+
+                <div class="gtd-hero-icon">
+                    <svg viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="1.6">
+                        <rect x="3" y="5" width="18"
+                            height="15" rx="3"/>
+                        <path d="M21 11h-6v5h6"/>
+                    </svg>
+                </div>
+
+            </div>
+
+            <div class="gtd-stats">
+
+                <div>
+                    <span>Cycle Start</span>
+                    <strong class="gtd-start"></strong>
+                </div>
+
+                <div>
+                    <span>Expiry</span>
+                    <strong class="gtd-end"></strong>
+                </div>
+
+                <div>
+                    <span>Cycle</span>
+                    <strong>30 Days</strong>
+                </div>
+
+            </div>
+
+            <h3>Choose Payment Method</h3>
+
+            <div class="gtd-methods">
+
+                <button type="button" data-gtd-method="Cash">
+
+                    <svg viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="1.7">
+                        <rect x="3" y="5" width="18"
+                            height="15" rx="3"/>
+                        <path d="M21 11h-6v5h6"/>
+                    </svg>
+
+                    <strong>Cash Payment</strong>
+                    <small>Mark as paid</small>
+
+                </button>
+
+                <button type="button" data-gtd-method="UPI">
+
+                    <svg viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="1.7">
+                        <rect x="3" y="3" width="7" height="7" rx="1"/>
+                        <rect x="14" y="3" width="7" height="7" rx="1"/>
+                        <rect x="3" y="14" width="7" height="7" rx="1"/>
+                        <path d="M14 14h3v3h4v4h-7z"/>
+                    </svg>
+
+                    <strong>Pay via UPI</strong>
+                    <small>Scan & confirm</small>
+
+                </button>
+
+            </div>
+
+        </section>
+
+    `;
+
+    const find = selector => overlay.querySelector(selector);
+
+    find(".gtd-avatar").textContent =
+        String(member.name || "M")
+            .trim()
+            .split(/\s+/)
+            .slice(0, 2)
+            .map(word => word.charAt(0))
+            .join("")
+            .toUpperCase();
+
+    find(".gtd-name").textContent = member.name;
+
+    find(".gtd-id").textContent =
+        "Member ID: " + member.id;
+
+    find(".gtd-amount").textContent =
+        trainerMoney(payment.dueAmount);
+
+    find(".gtd-start").textContent =
+        trainerDetailDate(payment.cycleStart || member.start);
+
+    find(".gtd-end").textContent =
+        trainerDetailDate(payment.cycleEnd || member.end);
+
+    find(".gtd-close").onclick = () => overlay.remove();
+
+    overlay.querySelectorAll("[data-gtd-method]")
+        .forEach(button => {
+
+            button.onclick = () => {
+
+                if (!trainerSessionValid(session)) return;
+
+                const method = button.dataset.gtdMethod;
+
+                overlay.remove();
+
+                openTrainerPayment(paymentId);
+
+                screen.querySelector(
+                    `#gtPaymentEditor [data-method="${method}"]`
+                )?.click();
+
+            };
+
+        });
+
+    screen.append(overlay);
+
+}
+
+
+function trainerDetailDate(value) {
+
+    if (!value) return "—";
+
+    const date = new Date(value);
+
+    if (Number.isNaN(date.getTime())) return "—";
+
+    return date.toLocaleDateString("en-GB", {
+        day: "2-digit",
+        month: "short",
+        year: "numeric"
+    });
+
+}
+/* GYM OS — TRAINER PAYMENT SUCCESS POPUP */
+
+function showTrainerPaymentSuccess(name, amount, method) {
+
+    const screen = document.getElementById("gtWorkspace");
+
+    if (!screen) return;
+
+    screen.querySelector("#gtPaymentSuccess")?.remove();
+
+    const overlay = document.createElement("div");
+
+    overlay.id = "gtPaymentSuccess";
+
+    overlay.innerHTML = `
+
+        <div class="gtps-panel"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="gtpsTitle">
+
+            <div class="gtps-icon">
+
+                <svg viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2.2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round">
+
+                    <circle cx="12" cy="12" r="10"/>
+                    <path d="m7 12 3 3 7-7"/>
+
+                </svg>
+
+            </div>
+
+            <h2 id="gtpsTitle">Payment Successful</h2>
+
+            <p class="gtps-subtitle">
+                Payment recorded successfully
+            </p>
+
+            <div class="gtps-amount-card">
+
+                <small>Amount Received</small>
+
+                <strong id="gtpsAmount"></strong>
+
+            </div>
+
+            <div class="gtps-details">
+
+                <div>
+                    <span>Member</span>
+                    <strong id="gtpsMember"></strong>
+                </div>
+
+                <div>
+                    <span>Payment Method</span>
+                    <strong id="gtpsMethod"></strong>
+                </div>
+
+                <div>
+                    <span>Status</span>
+                    <strong class="gtps-paid">Paid</strong>
+                </div>
+
+            </div>
+
+            <button type="button" id="gtpsDone">
+                Done
+            </button>
+
+        </div>
+
+    `;
+
+    overlay.querySelector("#gtpsMember").textContent =
+        name || "Gym Member";
+
+    overlay.querySelector("#gtpsAmount").textContent =
+        Number(amount).toLocaleString("en-IN", {
+            style: "currency",
+            currency: "INR"
+        });
+
+    overlay.querySelector("#gtpsMethod").textContent =
+        method;
+
+    overlay.querySelector("#gtpsDone").onclick = () => {
+        overlay.remove();
+    };
+
+    screen.appendChild(overlay);
+
+    overlay.querySelector("#gtpsDone").focus();
+
+}
 function openTrainerPayment(paymentId) {
 
     const session = trainerSession;
@@ -10399,103 +11805,224 @@ function openTrainerPayment(paymentId) {
     const overlay = document.createElement("div");
 
     overlay.id = "gtPaymentEditor";
+overlay.innerHTML = `
 
-    overlay.innerHTML = `
+    <form class="gt-editor-panel gtc-panel"
+        data-collection="Cash">
 
-        <form class="gt-editor-panel">
+        <div class="gt-editor-heading">
 
-            <div class="gt-editor-heading">
+            <h2 id="gtCollectionTitle">
+                Cash Collection
+            </h2>
 
-                <h2>Collect Payment</h2>
+            <button type="button"
+                id="gtPaymentClose"
+                aria-label="Close">
 
-                <button type="button"
-                    id="gtPaymentClose"
-                    aria-label="Close">
-
-                    ✕
-
-                </button>
-
-            </div>
-
-            <div class="gt-payment-summary">
-
-                <span id="gtPayMember"></span>
-
-                <strong id="gtPayAmount"></strong>
-
-                <small>Membership Fee</small>
-
-            </div>
-
-            <div class="gt-payment-methods">
-
-                <button type="button"
-                    data-method="Cash"
-                    class="active">
-
-                    Cash
-
-                </button>
-
-                <button type="button"
-                    data-method="UPI">
-
-                    UPI
-
-                </button>
-
-            </div>
-
-            <div id="gtPayQRSection" hidden>
-
-                <img id="gtPayQR"
-                    alt="Gym owner's UPI QR code"
-                    hidden>
-
-                <p id="gtQRMessage"></p>
-
-                <label>
-
-                    UPI Reference (Optional)
-
-                    <input name="reference"
-                        maxlength="100"
-                        placeholder="Transaction reference">
-
-                </label>
-
-            </div>
-
-            <label class="gt-payment-confirm">
-
-                <input type="checkbox"
-                    name="confirmed"
-                    required>
-
-                <span id="gtConfirmText">
-
-                    I have received the cash payment.
-
-                </span>
-
-            </label>
-
-            <p id="gtPayMessage"
-                role="status"></p>
-
-            <button type="submit"
-                id="gtConfirmPayment"
-                class="gt-action-button">
-
-                Confirm Payment
+                ✕
 
             </button>
 
-        </form>
+        </div>
 
-    `;
+        <!-- INTERNAL PAYMENT METHOD CONTROLS -->
 
+        <div class="gt-payment-methods gtc-hidden-methods">
+
+            <button type="button"
+                data-method="Cash"
+                class="active">Cash</button>
+
+            <button type="button"
+                data-method="UPI">UPI</button>
+
+        </div>
+
+        <!-- AMOUNT CARD -->
+
+        <div class="gt-payment-summary gtc-amount-card">
+
+            <div class="gtc-wallet-icon">
+
+                <svg viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.7"
+                    stroke-linecap="round"
+                    stroke-linejoin="round">
+
+                    <rect x="3" y="5"
+                        width="18" height="15" rx="3"/>
+
+                    <path d="M21 11h-6v5h6"/>
+
+                </svg>
+
+            </div>
+
+            <small id="gtcAmountLabel">
+                Amount to collect
+            </small>
+
+            <strong id="gtPayAmount"></strong>
+
+            <span class="gtc-fee-badge">
+                Membership Fee
+            </span>
+
+            <small id="gtcUPIMember"></small>
+
+            <div class="gtc-upi-decoration">
+
+                <span>UPI</span>
+
+                <b>✓</b>
+
+            </div>
+
+        </div>
+
+        <!-- CASH MEMBER DETAILS -->
+
+        <div class="gtc-cash-only">
+
+            <div class="gtc-member-card">
+
+                <div class="gtc-avatar"
+                    id="gtcMemberAvatar"></div>
+
+                <div class="gtc-member-info">
+
+                    <strong id="gtPayMember"></strong>
+
+                    <small>Gym member</small>
+
+                </div>
+
+                <svg viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.6">
+
+                    <circle cx="12" cy="7" r="4"/>
+
+                    <path d="M4 22v-3a8 8 0 0 1 16 0v3z"/>
+
+                </svg>
+
+            </div>
+
+            <div class="gtc-method-row">
+
+                <svg viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.7">
+
+                    <rect x="3" y="5"
+                        width="18" height="15" rx="3"/>
+
+                    <path d="M21 11h-6v5h6"/>
+
+                </svg>
+
+                <span>Payment method</span>
+
+                <strong>Cash</strong>
+
+            </div>
+
+        </div>
+
+        <!-- UPI QR SECTION -->
+
+        <div id="gtPayQRSection" hidden>
+
+            <div class="gtc-qr-card">
+
+                <div class="gtc-qr-frame">
+
+                    <img id="gtPayQR"
+                        alt="Gym owner's UPI QR code"
+                        hidden>
+
+                </div>
+
+                <strong class="gtc-scan-title">
+                    Scan & Pay
+                </strong>
+
+                <div class="gtc-upi-apps">
+
+                    <span>G Pay</span>
+                    <span>PhonePe</span>
+                    <span>Paytm</span>
+                    <span>BHIM</span>
+
+                </div>
+
+                <p id="gtQRMessage"></p>
+
+            </div>
+
+            <label class="gtc-reference">
+
+                UPI Reference ID (Optional)
+
+                <input name="reference"
+                    maxlength="100"
+                    placeholder="Enter reference ID">
+
+            </label>
+
+        </div>
+
+        <!-- PAYMENT CONFIRMATION -->
+
+        <label class="gt-payment-confirm gtc-confirm">
+
+            <input type="checkbox"
+                name="confirmed"
+                required>
+
+            <span id="gtConfirmText">
+
+                I have received the cash payment.
+
+            </span>
+
+        </label>
+
+        <p class="gtc-verification-note">
+
+            Confirm only after checking the received
+            amount in your UPI app.
+
+        </p>
+
+        <p id="gtPayMessage"
+            role="status"></p>
+
+        <button type="submit"
+            id="gtConfirmPayment"
+            class="gt-action-button">
+
+            Confirm & Mark Paid
+
+        </button>
+
+        <button type="button"
+            id="gtcCancel"
+            class="gtc-cancel">
+
+            Cancel
+
+        </button>
+
+    </form>
+
+`;
     screen.append(overlay);
 
     let method = "Cash";
@@ -10515,7 +12042,61 @@ function openTrainerPayment(paymentId) {
 
     find("#gtPayMember").textContent =
         member.name;
+find("#gtcMemberAvatar").textContent =
+    String(member.name || "M")
+        .trim()
+        .split(/\s+/)
+        .slice(0, 2)
+        .map(word => word.charAt(0))
+        .join("")
+        .toUpperCase();
 
+find("#gtcUPIMember").textContent =
+    member.name + " · Membership Fee";
+
+
+function updateCollectionDesign() {
+
+    const isUPI = method === "UPI";
+
+    form.dataset.collection = method;
+
+    find("#gtCollectionTitle").textContent =
+        isUPI ? "UPI PAYMENT" : "Cash Collection";
+
+    find("#gtcAmountLabel").textContent =
+        isUPI ? "Amount to receive" : "Amount to collect";
+
+    find("#gtConfirmText").textContent =
+        isUPI
+            ? "I have verified the payment received."
+            : "I have received the cash payment.";
+
+    submit.textContent = "Confirm & Mark Paid";
+
+    submit.disabled =
+        trainerPaymentSaving ||
+        !form.elements.confirmed.checked ||
+        (isUPI && !hasQR);
+
+}
+
+
+form.elements.confirmed.addEventListener(
+    "change",
+    updateCollectionDesign
+);
+
+
+find("#gtcCancel").onclick = () => {
+
+    if (!trainerPaymentSaving) {
+
+        overlay.remove();
+
+    }
+
+};
     find("#gtPayAmount").textContent =
         trainerMoney(payment.dueAmount);
 
@@ -10534,8 +12115,7 @@ function openTrainerPayment(paymentId) {
 
         qr.hidden = false;
 
-        find("#gtQRMessage").textContent =
-            "Scan the gym owner's QR code.";
+        find("#gtQRMessage").textContent = "";
 
     } else {
 
@@ -10543,7 +12123,7 @@ function openTrainerPayment(paymentId) {
             "Owner has not uploaded a valid UPI QR.";
 
     }
-
+updateCollectionDesign();
 
     /* SELECT PAYMENT METHOD */
 
@@ -10555,6 +12135,13 @@ function openTrainerPayment(paymentId) {
                 if (trainerPaymentSaving) return;
 
                 method = button.dataset.method;
+               find("#gtCollectionTitle").textContent =
+    method === "Cash"
+        ? "Cash Collection"
+        : "UPI PAYMENT";
+    method === "Cash"
+        ? "Cash Collection"
+        : "UPI Payment";
 
                 overlay.querySelectorAll("[data-method]")
                     .forEach(item => {
@@ -10581,9 +12168,7 @@ function openTrainerPayment(paymentId) {
 
                         : "I verified the UPI payment in the receiving account.";
 
-                submit.disabled =
-                    method === "UPI" && !hasQR;
-
+              updateCollectionDesign();
                 message.textContent = "";
 
             };
@@ -10592,7 +12177,6 @@ function openTrainerPayment(paymentId) {
 
 
     /* CLOSE POPUP */
-
     find("#gtPaymentClose").onclick = () => {
 
         if (!trainerPaymentSaving) {
@@ -10708,7 +12292,11 @@ function openTrainerPayment(paymentId) {
 
             if (trainerSessionValid(session)) {
 
-                alert("Payment recorded successfully.");
+                showTrainerPaymentSuccess(
+    member.name,
+    payment.dueAmount,
+    method
+);
 
             }
 
@@ -10733,11 +12321,7 @@ function openTrainerPayment(paymentId) {
 
             if (overlay.isConnected) {
 
-                submit.disabled =
-                    method === "UPI" && !hasQR;
-
-                submit.textContent =
-                    "Confirm Payment";
+              updateCollectionDesign();
 
                 overlay.querySelectorAll("[data-method]")
                     .forEach(button => {
@@ -10952,9 +12536,8 @@ function renderTrainerReports(content) {
 
             <section class="gt-report-card">
 
-                <span>Expired Members</span>
-
-                <strong id="gtReportExpired"></strong>
+                <span>Inactive Members</span>
+<strong id="gtReportExpired"></strong>
 
             </section>
 
@@ -11057,7 +12640,259 @@ function renderTrainerReports(content) {
 
     };
 
+/* GYM OS — CUSTOM REPORT MONTH PICKER */
 
+const monthNames = [
+    "January", "February", "March",
+    "April", "May", "June",
+    "July", "August", "September",
+    "October", "November", "December"
+];
+
+const monthTrigger = document.createElement("button");
+
+monthTrigger.type = "button";
+monthTrigger.id = "gtMonthTrigger";
+
+const [selectedYear, selectedMonth] =
+    selected.split("-").map(Number);
+
+monthTrigger.innerHTML = `
+
+    <svg viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="1.8">
+
+        <rect x="3" y="5" width="18"
+            height="16" rx="3"/>
+
+        <path d="M7 3v4M17 3v4M3 10h18"/>
+
+    </svg>
+
+    <span>
+        ${monthNames[selectedMonth - 1]} ${selectedYear}
+    </span>
+
+    <svg viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="1.8">
+
+        <path d="m7 10 5 5 5-5"/>
+
+    </svg>
+
+`;
+
+monthInput.hidden = true;
+monthInput.after(monthTrigger);
+
+monthTrigger.onclick = () => {
+
+    if (!trainerSessionValid(session)) return;
+
+    if (document.getElementById("gtMonthPicker")) return;
+
+    let pickerYear = selectedYear;
+    let pickerValue = selected;
+
+    const currentYear =
+        Number(report.currentMonth.split("-")[0]);
+
+    const picker = document.createElement("div");
+
+    picker.id = "gtMonthPicker";
+
+    picker.innerHTML = `
+
+        <div class="gtmp-date-panel"
+            role="dialog"
+            aria-label="Select report month">
+
+            <div class="gtmp-date-header">
+
+                <h2>Select Month</h2>
+
+                <button type="button"
+                    id="gtMonthClose"
+                    aria-label="Close">
+
+                    <svg viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round">
+
+                        <path d="M6 6l12 12M18 6L6 18"/>
+
+                    </svg>
+
+                </button>
+
+            </div>
+
+            <div class="gtmp-year-row">
+
+                <button type="button"
+                    id="gtPrevYear"
+                    aria-label="Previous year">‹</button>
+
+                <strong id="gtPickerYear"></strong>
+
+                <button type="button"
+                    id="gtNextYear"
+                    aria-label="Next year">›</button>
+
+            </div>
+
+            <div id="gtPickerMonths"></div>
+
+            <button type="button"
+                id="gtApplyMonth">
+
+                Apply
+
+            </button>
+
+            <button type="button"
+                id="gtCurrentMonth">
+
+                Current Month
+
+            </button>
+
+        </div>
+
+    `;
+
+    const workspace =
+        document.getElementById("gtWorkspace");
+
+    workspace.appendChild(picker);
+
+    workspace.classList.add("gt-month-picker-open");
+
+    const get = selector =>
+        picker.querySelector(selector);
+
+    function closeMonthPicker() {
+
+        picker.remove();
+
+        workspace.classList.remove(
+            "gt-month-picker-open"
+        );
+
+    }
+
+    function renderPickerMonths() {
+
+        get("#gtPickerYear").textContent = pickerYear;
+
+        get("#gtNextYear").disabled =
+            pickerYear >= currentYear;
+
+        const grid = get("#gtPickerMonths");
+
+        grid.innerHTML = "";
+
+        monthNames.forEach((name, index) => {
+
+            const value =
+                pickerYear + "-" +
+                String(index + 1).padStart(2, "0");
+
+            const button =
+                document.createElement("button");
+
+            button.type = "button";
+
+            button.textContent = name.slice(0, 3);
+
+            button.disabled =
+                value > report.currentMonth;
+
+            button.classList.toggle(
+                "selected",
+                value === pickerValue
+            );
+
+            button.onclick = () => {
+
+                pickerValue = value;
+
+                renderPickerMonths();
+
+            };
+
+            grid.appendChild(button);
+
+        });
+
+    }
+
+    get("#gtPrevYear").onclick = () => {
+
+        pickerYear--;
+
+        renderPickerMonths();
+
+    };
+
+    get("#gtNextYear").onclick = () => {
+
+        if (pickerYear >= currentYear) return;
+
+        pickerYear++;
+
+        renderPickerMonths();
+
+    };
+
+    function applyMonth(value) {
+
+        closeMonthPicker();
+
+        if (!trainerSessionValid(session)) return;
+
+        trainerReportMonth = value;
+
+        const liveContent =
+            document.getElementById("gtContent");
+
+        if (liveContent && trainerPage === "Reports") {
+
+            renderTrainerReports(liveContent);
+
+        }
+
+    }
+
+    get("#gtApplyMonth").onclick = () => {
+
+        applyMonth(pickerValue);
+
+    };
+
+    get("#gtCurrentMonth").onclick = () => {
+
+        applyMonth(report.currentMonth);
+
+    };
+
+    get("#gtMonthClose").onclick = closeMonthPicker;
+
+    picker.onclick = event => {
+
+        if (event.target === picker) {
+
+            closeMonthPicker();
+
+        }
+
+    };
+
+    renderPickerMonths();
+
+};
     /* REVENUE BAR CHART */
 
     const chart = find("#gtRevenueChart");
@@ -11131,7 +12966,7 @@ function renderTrainerReports(content) {
 
         ["Expiring Soon", membership.expiring, "expiring"],
 
-        ["Expired Members", membership.expired, "expired"],
+        ["Inactive Members", membership.expired, "expired"],
 
         ["Frozen Members", membership.frozen, "frozen"]
 
