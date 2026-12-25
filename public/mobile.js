@@ -1897,7 +1897,7 @@ function openMemberDetails(memberId) {
 
         freeze: () => freeze(m.id),
 
-        delete: () => removeRecord("members", m.id)
+        delete: () => openGymDeleteMember(m.id)
 
     };
 
@@ -2229,7 +2229,9 @@ const pdMemberName = p =>
         ${pdPendingList.length
             ? pdPendingList.map(p => `
 
-            <div class="pd-list-row">
+            <div class="pd-list-row"
+     data-gx-pay="${esc(p.id)}"
+     style="cursor:pointer;">
 
                 <span class="pd-avatar pd-orange">
                     ${esc(initials(pdMemberName(p)))}
@@ -2296,7 +2298,9 @@ const pdMemberName = p =>
         ${pdRecentList.length
             ? pdRecentList.map(p => `
 
-            <div class="pd-list-row">
+           <div class="pd-list-row"
+     data-gx-pay="${esc(p.id)}"
+     style="cursor:pointer;">
 
                 <span class="pd-avatar pd-green">
                     ${esc(initials(pdMemberName(p)))}
@@ -3665,7 +3669,7 @@ signoutRow.insertAdjacentHTML(
     const themes = [
     {
         id: "default",
-        name: "Light Mode",
+        name: "Blue App",
         description: "Clean and minimal appearance"
     },
     {
@@ -4940,11 +4944,23 @@ window.matchMedia("(max-width: 767px)")
                     <small>Choose your mobile theme</small>
                 </div>
 
-                <button type="button"
-                    class="gm-appearance-close"
-                    aria-label="Close">
-                    &times;
-                </button>
+               <button type="button"
+    class="gm-appearance-close"
+    aria-label="Close">
+
+    <svg width="18" height="18"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2.2"
+        stroke-linecap="round"
+        aria-hidden="true">
+
+        <path d="M6 6L18 18M18 6L6 18"/>
+
+    </svg>
+
+</button>
 
             </div>
 
@@ -5514,127 +5530,81 @@ function openCashReceipt(paymentId) {
     );
 
     receipt.innerHTML = `
+    <div class="cr-header">
+        <span id="crTitle">Cash Collection</span>
+        <button type="button" class="cr-close"
+            aria-label="Close">×</button>
+    </div>
 
-        <div class="cr-header">
-
-            <span>CASH COLLECTION</span>
-
-            <button type="button"
-                class="cr-close"
-                aria-label="Close">
-
-                <svg viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="2"
-                    stroke-linecap="round">
-
-                    <path d="m6 6 12 12M18 6 6 18"/>
-
-                </svg>
-
-            </button>
-
-        </div>
-
-        <div class="cr-amount-card">
-
-            <div class="cr-cash-icon">
-
-                <svg viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="1.7"
-                    stroke-linecap="round"
-                    stroke-linejoin="round">
-
-                    <rect x="2" y="5"
-                        width="20" height="14" rx="3"/>
-
-                    <circle cx="12" cy="12" r="3"/>
-
-                    <path d="M6 12h.01M18 12h.01"/>
-
-                </svg>
-
-            </div>
-
-            <h2 id="crTitle">
-                Confirm Cash Payment
-            </h2>
-
-            <small>Amount Received</small>
-
-            <strong class="cr-amount">
-                ${money(amount)}
-            </strong>
-
-        </div>
-
-        <div class="cr-perforation"></div>
-
-        <div class="cr-information">
-
-            <div class="cr-row">
-
-                <span>Received from</span>
-
-                <strong>${esc(m.name)}</strong>
-
-            </div>
-
-            <div class="cr-row">
-
-                <span>Payment type</span>
-
-                <strong>Membership Fee</strong>
-
-            </div>
-
-            <div class="cr-row">
-
-                <span>Method</span>
-
-                <strong>Cash</strong>
-
-            </div>
-
-        </div>
-
-        <div class="cr-note">
-
-            Confirm only after receiving the cash.
-
-        </div>
-
-        <button type="button"
-            class="cr-confirm">
-
-            <svg viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round">
-
-                <circle cx="12" cy="12" r="9"/>
-
-                <path d="m8 12 3 3 5-6"/>
-
+    <div class="cr-amount-card">
+        <div class="cr-cash-icon">
+            <svg viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="1.6">
+                <rect x="3" y="5" width="18"
+                    height="15" rx="3"/>
+                <path d="M4 5l12-3 2 3"/>
+                <path d="M21 10h-5a3 3 0 0 0 0 6h5"/>
             </svg>
+        </div>
 
-            Confirm &amp; Mark Paid
+        <small>Amount to collect</small>
+        <strong class="cr-amount">
+            ${money(amount)}
+        </strong>
+        <span class="cr-fee-tag">Membership Fee</span>
+    </div>
 
-        </button>
+    <div class="cr-member-card">
+        <div class="cr-avatar">
+            ${esc((m.name || "M").charAt(0).toUpperCase())}
+        </div>
 
-        <button type="button"
-            class="cr-cancel">
+        <div class="cr-member-info">
+            <strong>${esc(m.name)}</strong>
+            <small>Gym member</small>
+        </div>
 
-            Cancel
+        <svg viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="1.6">
+            <circle cx="12" cy="7" r="4"/>
+            <path d="M4 22v-3a8 8 0 0 1 16 0v3z"/>
+        </svg>
+    </div>
 
-        </button>
+    <div class="cr-method-card">
+        <svg viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="1.6">
+            <rect x="3" y="5" width="18"
+                height="15" rx="3"/>
+            <path d="M21 10h-5a3 3 0 0 0 0 6h5"/>
+        </svg>
 
-    `;
+        <span>Payment method</span>
+        <strong>Cash</strong>
+    </div>
+
+    <div class="cr-note">
+        <svg viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="1.7">
+            <path d="M12 2l9 4v6c0 5-9 10-9 10S3 17 3 12V6z"/>
+            <path d="m8 12 3 3 5-6"/>
+        </svg>
+        <span>Confirm only after receiving the cash.</span>
+    </div>
+
+    <button type="button" class="cr-confirm">
+        <svg viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="9"/>
+            <path d="m8 12 3 3 5-6"/>
+        </svg>
+        Confirm &amp; Mark Paid
+    </button>
+
+    <button type="button" class="cr-cancel">
+        Cancel
+    </button>
+`;
 
     document.body.appendChild(receipt);
 
@@ -5830,7 +5800,7 @@ requestAnimationFrame(() => {
         dialog.classList.add("ur-dialog");
 
         document.getElementById("modalTitle")
-            .textContent = "UPI COLLECTION";
+           .textContent = "UPI PAYMENT";
 
         reference.required = false;
 
@@ -5857,9 +5827,12 @@ requestAnimationFrame(() => {
 
                 <h3>Scan & Pay</h3>
 
-                <small>
-                    Google Pay · PhonePe · Paytm · BHIM
-                </small>
+                <div class="ur-app-badges">
+    <span>G Pay</span>
+    <span>PhonePe</span>
+    <span>Paytm</span>
+    <span>BHIM</span>
+</div>
 
             </div>
 
@@ -6402,12 +6375,6 @@ const accountSections = [
 
         items: [
 
-            [
-                "information",
-                "Account Information",
-                "",
-                "user"
-            ],
 
             [
                 "privacy",
@@ -16402,27 +16369,39 @@ go = function (nextPage) {
 
           
 
-            <section class="gr-card">
+           <section class="gr-card gr-report-options">
 
-                <div class="gr-section-head">
-                    <h3>Reports & Downloads</h3>
-                </div>
+    <div class="gr-section-head">
+        <h3>Reports & Downloads</h3>
+    </div>
 
-                <div class="gr-shortcuts">
+    <div class="gr-shortcuts">
 
-                    ${Object.entries(reportIcons).map(([name, icon]) => `
-                        <button onclick="gymOpenReport('${name}')">
+        ${Object.entries(reportIcons).map(([name, icon]) => `
+            <button type="button"
+                onclick="gymOpenReport('${name}')">
 
-                            ${svg(icon)}
+                <span class="gr-option-arrow" aria-hidden="true">
+                    <svg viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2.2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <path d="m9 18 6-6-6-6"/>
+                    </svg>
+                </span>
 
-                            <strong>${name}<br>Report</strong>
+                ${svg(icon)}
 
-                        </button>
-                    `).join("")}
+                <strong>${name}<br>Report</strong>
 
-                </div>
+            </button>
+        `).join("")}
 
-            </section>
+    </div>
+
+</section>
 
             ${downloadButton("Full")}
         `;
@@ -18688,5 +18667,691 @@ feedbackForm.addEventListener("submit", async event => {
         }
 
     });
+
+})();
+/* =========================================
+   GYM OS — EDIT MEMBER DESIGN 3
+========================================= */
+
+(function () {
+
+    const dialog = document.getElementById("modal");
+
+    if (!dialog) return;
+
+    const previousEditMember = editMember;
+
+    const icons = {
+
+        name: `
+            <circle cx="12" cy="7" r="4"/>
+            <path d="M4 21v-3a8 8 0 0 1 16 0v3Z"/>
+        `,
+
+        phone: `
+            <path d="M5 3h4l2 5-3 2
+            a15 15 0 0 0 6 6l2-3 5 2v4
+            a2 2 0 0 1-2 2C10 21 3 14 3 5
+            a2 2 0 0 1 2-2Z"/>
+        `,
+
+        fee: `
+            <path d="M5 4h14M5 9h14
+            M7 4c10 0 10 10 0 10H5l12 8"/>
+        `
+
+    };
+
+    editMember = function (memberId) {
+
+        dialog.classList.remove("gm-edit-design-3");
+
+        const result = previousEditMember.apply(
+            this,
+            arguments
+        );
+
+        if (
+            !memberId ||
+            !dialog.open ||
+            !window.matchMedia(
+                "(max-width: 767px)"
+            ).matches
+        ) {
+            return result;
+        }
+
+        const fields = document.getElementById("fields");
+
+        if (!fields.querySelector(".membership-info")) {
+            return result;
+        }
+
+        dialog.classList.add("gm-edit-design-3");
+
+        document.getElementById("modalTitle")
+            .textContent = "Edit Member";
+
+        const labels = {
+
+            name: "Full Name",
+            phone: "Mobile Number",
+            fee: "Monthly Membership Fee (₹)"
+
+        };
+
+        Object.keys(icons).forEach(key => {
+
+            const input = fields.querySelector(
+                `[name="${key}"]`
+            );
+
+            if (!input) return;
+
+            const label = input.closest("label");
+
+            if (!label) return;
+
+            if (label.firstChild?.nodeType === 3) {
+
+                label.firstChild.textContent = labels[key];
+
+            }
+
+            label.querySelector(".ged-icon")?.remove();
+
+            const icon = document.createElement("span");
+
+            icon.className = "ged-icon";
+
+            icon.innerHTML = `
+                <svg viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                    stroke-linejoin="round">
+
+                    ${icons[key]}
+
+                </svg>
+            `;
+
+            label.prepend(icon);
+
+        });
+
+        const saveButton = dialog.querySelector(
+            'button[type="submit"]'
+        );
+
+        if (saveButton) {
+
+            saveButton.textContent = "✓  Save Details";
+
+        }
+
+        return result;
+
+    };
+
+    dialog.addEventListener("close", () => {
+
+        if (!dialog.open) {
+
+            dialog.classList.remove("gm-edit-design-3");
+
+        }
+
+    });
+
+})();
+/* =========================================
+   EDIT MEMBER — DATE & MOBILE NUMBER FIX
+========================================= */
+
+(function () {
+
+    const dialog = document.getElementById("modal");
+
+    if (!dialog) return;
+
+    const originalEdit = editMember;
+
+    editMember = function (memberId) {
+
+        const result = originalEdit.apply(this, arguments);
+
+        if (!memberId || !dialog.open) {
+            return result;
+        }
+
+        /* DATE FORMAT — DD/MM/YY */
+
+        dialog.querySelectorAll(
+            ".membership-info strong"
+        ).forEach(element => {
+
+            const value = element.textContent.trim();
+
+            const match = value.match(
+                /^(\d{4})-(\d{2})-(\d{2})$/
+            );
+
+            if (match) {
+
+                element.textContent =
+                    `${match[3]}/${match[2]}/${match[1].slice(-2)}`;
+
+            }
+
+        });
+
+        /* EXACTLY 10 DIGIT MOBILE NUMBER */
+
+        const phone = dialog.querySelector(
+            'input[name="phone"]'
+        );
+
+        if (phone) {
+
+            phone.type = "tel";
+            phone.inputMode = "numeric";
+            phone.maxLength = 10;
+            phone.minLength = 10;
+            phone.pattern = "[0-9]{10}";
+            phone.required = true;
+
+            phone.title = "Enter exactly 10 digits";
+
+            function validatePhone() {
+
+                phone.setCustomValidity(
+                    /^[0-9]{10}$/.test(phone.value)
+                        ? ""
+                        : "Enter exactly 10 digits."
+                );
+
+            }
+
+            phone.addEventListener("input", function () {
+
+                this.value = this.value
+                    .replace(/[^0-9]/g, "")
+                    .slice(0, 10);
+
+                validatePhone();
+
+            });
+
+            validatePhone();
+
+        }
+
+        return result;
+
+    };
+
+})();
+/* =========================================
+   GYM OS — RENEW MEMBERSHIP DESIGN 2
+========================================= */
+
+(function () {
+
+    const dialog = document.getElementById("modal");
+
+    if (!dialog) return;
+
+    const originalRenew = renewMembership;
+
+    function formatRenewDate(value) {
+
+        const match = String(value || "").match(
+            /^(\d{4})-(\d{2})-(\d{2})$/
+        );
+
+        return match
+            ? `${match[3]}/${match[2]}/${match[1].slice(-2)}`
+            : "—";
+
+    }
+
+    renewMembership = function (memberId) {
+
+        const m = member(memberId);
+
+        const result = originalRenew.apply(
+            this,
+            arguments
+        );
+
+        if (
+            !m ||
+            !dialog.open ||
+            !window.matchMedia("(max-width: 767px)").matches ||
+            document.getElementById("modalTitle")
+                .textContent.trim().toLowerCase() !== "renew membership"
+        ) {
+            return result;
+        }
+
+        dialog.classList.remove("gm-edit-design-3");
+        dialog.classList.add("gm-renew-design-2");
+
+        document.getElementById("modalTitle")
+            .textContent = "Renew Membership";
+
+        const fields = document.getElementById("fields");
+
+        const oldCard = fields.querySelector(
+            ".membership-info"
+        );
+
+        const start = m.end > date()
+            ? m.end
+            : date();
+
+        const expiry = addMembershipDays(start);
+
+        const initials = String(m.name || "M")
+            .trim()
+            .split(/\s+/)
+            .slice(0, 2)
+            .map(word => word.charAt(0))
+            .join("")
+            .toUpperCase();
+
+        if (oldCard) {
+
+            oldCard.outerHTML = `
+
+                <div class="grn-member">
+
+                    <div class="grn-avatar">
+                        ${esc(initials)}
+                    </div>
+
+                    <div class="grn-member-info">
+                        <strong>${esc(m.name)}</strong>
+                        <small>Gym Member</small>
+                    </div>
+
+                    <span class="grn-badge">
+                        Renewal
+                    </span>
+
+                </div>
+
+                <div class="grn-plan">
+
+                    <div class="grn-plan-heading">
+
+                        <div>
+                            <small>Membership Plan</small>
+                            <strong>30 Days</strong>
+                        </div>
+
+                        <div class="grn-calendar">
+
+                            <svg viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="1.8"
+                                stroke-linecap="round">
+
+                                <rect x="3" y="5"
+                                    width="18" height="16"
+                                    rx="3"/>
+
+                                <path d="M7 2v6M17 2v6M3 11h18"/>
+
+                            </svg>
+
+                        </div>
+
+                    </div>
+
+                    <div class="grn-dates">
+
+                        <div>
+                            <small>New Start Date</small>
+                            <strong>
+                                ${formatRenewDate(start)}
+                            </strong>
+                        </div>
+
+                        <div>
+                            <small>New Expiry Date</small>
+                            <strong>
+                                ${formatRenewDate(expiry)}
+                            </strong>
+                        </div>
+
+                    </div>
+
+                </div>
+
+            `;
+
+        }
+
+        const fee = fields.querySelector(
+            'input[name="fee"]'
+        );
+
+        if (fee) {
+
+            fee.min = "0.01";
+            fee.inputMode = "decimal";
+
+            const label = fee.closest("label");
+
+            if (label) {
+                label.classList.add("grn-fee");
+            }
+
+        }
+
+        const note = document.createElement("div");
+
+        note.className = "grn-note";
+
+        note.textContent =
+            "Membership will be extended for another 30 days.";
+
+        fields.append(note);
+
+        const submit = dialog.querySelector(
+            'button[type="submit"]'
+        );
+
+        if (submit) {
+
+            submit.textContent = "Confirm Renewal";
+
+        }
+
+        return result;
+
+    };
+
+    dialog.addEventListener("close", () => {
+
+        if (!dialog.open) {
+
+            dialog.classList.remove(
+                "gm-renew-design-2"
+            );
+
+        }
+
+    });
+
+})();
+/* GYM OS — DELETE MEMBER DESIGN 2 */
+
+window.openGymDeleteMember = function (memberId) {
+
+    const m = member(memberId);
+
+    if (!m) return;
+
+    if (document.getElementById("gymDeleteDialog")) return;
+
+    const dialog = document.createElement("dialog");
+
+    dialog.id = "gymDeleteDialog";
+
+    dialog.innerHTML = `
+        <div class="gdm-header">
+
+            <div class="gdm-trash">
+                <svg viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                    stroke-linejoin="round">
+
+                    <path d="M3 6h18M9 6V3h6v3
+                    M5 6l1 15h12l1-15
+                    M10 10v7M14 10v7"/>
+
+                </svg>
+            </div>
+
+            <h2>Delete Member</h2>
+
+            <p>This action cannot be undone.</p>
+
+        </div>
+
+        <div class="gdm-body">
+
+            <div class="gdm-member">
+
+                <div class="gdm-avatar"></div>
+
+                <div class="gdm-member-info">
+                    <strong class="gdm-name"></strong>
+                    <small>Gym Member</small>
+                </div>
+
+            </div>
+
+            <div class="gdm-warning">
+
+                <strong>Before you delete</strong>
+
+                <p>Confirmed payments will remain
+                in financial reports.</p>
+
+                <p>Pending fees will be removed.</p>
+
+            </div>
+
+            <button type="button" id="gdmConfirm">
+                Delete Member
+            </button>
+
+            <button type="button" id="gdmCancel">
+                Cancel
+            </button>
+
+        </div>
+    `;
+
+    dialog.querySelector(".gdm-name").textContent =
+        m.name;
+
+    dialog.querySelector(".gdm-avatar").textContent =
+        String(m.name || "Member")
+            .trim()
+            .split(/\s+/)
+            .slice(0, 2)
+            .map(word => word[0])
+            .join("")
+            .toUpperCase();
+
+    document.body.appendChild(dialog);
+
+    document.documentElement.classList.add(
+        "gym-delete-open"
+    );
+
+    dialog.addEventListener("close", () => {
+
+        document.documentElement.classList.remove(
+            "gym-delete-open"
+        );
+
+        dialog.remove();
+
+    }, { once: true });
+
+    dialog.querySelector("#gdmCancel").onclick = () => {
+        dialog.close();
+    };
+
+    dialog.querySelector("#gdmConfirm").onclick = () => {
+
+        dialog.querySelector("#gdmConfirm").disabled = true;
+
+        dialog.close();
+
+        removeRecord("members", memberId, true);
+
+    };
+
+    dialog.showModal();
+
+};
+/* ==========================================
+   GYM OS — UNIVERSAL SCROLL RESTORATION
+========================================== */
+
+(function () {
+
+    const previousGo = go;
+    const previousBack = goBackFromGymMenu;
+
+    const scrollPositions = new Map();
+
+    let returningBack = false;
+    let navigationVersion = 0;
+
+    const mobile = matchMedia("(max-width: 767px)");
+
+    function getScrollElements() {
+
+        const workspace =
+            document.getElementById("workspace");
+
+        return [...new Set([
+            document.scrollingElement,
+            workspace,
+            document.getElementById("app"),
+            ...(workspace
+                ? workspace.querySelectorAll("*")
+                : [])
+        ])].filter(Boolean);
+
+    }
+
+    /* SAVE CURRENT PAGE SCROLL */
+
+    function saveScroll(pageName) {
+
+        const positions = getScrollElements()
+            .filter(el => el.scrollTop > 0)
+            .map(el => ({
+                element: el,
+                id: el.id,
+                top: el.scrollTop
+            }));
+
+        scrollPositions.set(pageName, positions);
+
+    }
+
+    /* RESTORE PREVIOUS PAGE SCROLL */
+
+    function restoreScroll(pageName, version) {
+
+        const positions =
+            scrollPositions.get(pageName) || [];
+
+        requestAnimationFrame(() => {
+
+            requestAnimationFrame(() => {
+
+                if (
+                    page !== pageName ||
+                    version !== navigationVersion
+                ) return;
+
+                positions.forEach(item => {
+
+                    const el = item.element.isConnected
+                        ? item.element
+                        : item.id
+                            ? document.getElementById(item.id)
+                            : null;
+
+                    if (!el) return;
+
+                    el.scrollTo({
+                        top: item.top,
+                        behavior: "instant"
+                    });
+
+                });
+
+            });
+
+        });
+
+    }
+
+    /* TRACK ALL PAGE NAVIGATION */
+
+    go = function (nextPage) {
+
+        const currentPage = page;
+
+        if (
+            !mobile.matches ||
+            currentPage === nextPage
+        ) {
+            return previousGo.apply(this, arguments);
+        }
+
+        const version = ++navigationVersion;
+
+        saveScroll(currentPage);
+
+        const history = Array.isArray(gmMenuHistory)
+            ? gmMenuHistory
+            : [];
+
+        const last = history[history.length - 1];
+
+        const isBack = returningBack || (
+            last &&
+            last.from === nextPage &&
+            last.to === currentPage
+        );
+
+        const result =
+            previousGo.apply(this, arguments);
+
+        if (isBack) {
+
+            restoreScroll(nextPage, version);
+
+        }
+
+        return result;
+
+    };
+
+    /* PRESERVE EXISTING BACK FUNCTION */
+
+    goBackFromGymMenu = function () {
+
+        returningBack = true;
+
+        try {
+
+            return previousBack.apply(this, arguments);
+
+        } finally {
+
+            returningBack = false;
+
+        }
+
+    };
 
 })();

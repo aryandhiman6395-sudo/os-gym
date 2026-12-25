@@ -45,7 +45,7 @@ function go(p) {
 
 function render(){ $('#crumb').textContent=page;$('#nav').innerHTML=pages.map(p=>`<button class="${p===page?'active':''}" onclick="go('${p}')">${p}</button>`).join('');let a=$('#app');if(page==='Overview'||page==='Reports'){let rev=sum(db.payments.filter(x=>x.date.startsWith(month()))),exp=sum(db.expenses.filter(x=>x.date.startsWith(month()))),soon=db.members.filter(m=>status(m)==='Expiring');let months=Array.from({length:6},(_,i)=>{let d=new Date();d.setDate(1);d.setMonth(d.getMonth()-5+i);let k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');return {label:d.toLocaleString('en',{month:'short'}),v:sum(db.payments.filter(x=>x.date.startsWith(k)))}});let max=Math.max(1,...months.map(x=>x.v));a.innerHTML=pageHeader(page==='Overview'?'Gym overview':'Financial reports','Your business at a glance.',btn('+ Add member',"editMember()"))+`<div class="stats">${card('Total members',db.members.length,'All registered members')}${card('Active memberships',db.members.filter(m=>['Active','Expiring'].includes(status(m))).length,'Valid memberships')}${card('Expired memberships',db.members.filter(m=>status(m)==='Expired').length,'Renewal required')}${card('Expiring soon',soon.length,'Within 7 days')}${card('Monthly revenue',money(rev),'Payments received')}${card('Monthly expenses',money(exp),'Recorded expenses')}${card('Net cash flow',money(rev-exp),'Revenue less expenses')}${card('Today’s check-ins',db.attendance.filter(x=>x.date===date()).length,'Attendance records')}</div><div class="panels"><div class="panel"><h2>Revenue trend</h2><p>Last six months</p><div class="bars">${months.map(x=>`<div class="barcol"><span>${money(x.v)}</span><div class="bar" style="height:${x.v/max*75}%"></div>${x.label}</div>`).join('')}</div></div><div class="panel"><h2>Renewal watchlist</h2>${soon.length?soon.map(m=>`<div class="line"><span>${esc(m.name)}</span><span>${days(m)} days left</span></div>`).join(''):'<p>No upcoming expiries.</p>'}</div></div><div class="panel"><h2>Recent members</h2>${memberTable(db.members.slice(-5).reverse())}</div>`;return}if(['Members','Memberships'].includes(page)){a.innerHTML=pageHeader(page,'Manage member records and subscription dates.',btn('+ Add member','editMember()'))+`<div class="panel"><div class="toolbar"><input id="search" placeholder="Search name or phone" value="${esc(query)}"><select id="filter">${['All','Active','Expiring','Expired','Frozen'].map(x=>`<option ${filter===x?'selected':''}>${x}</option>`).join('')}</select></div><div id="results"></div></div>`;const update=()=>{$('#results').innerHTML=memberTable(db.members.filter(m=>(m.name+' '+m.phone).toLowerCase().includes(query.toLowerCase())&&(filter==='All'||status(m)===filter)))};$('#search').oninput=e=>{query=e.target.value;update()};$('#filter').onchange=e=>{filter=e.target.value;update()};update();return}if(page==='Notifications'){a.innerHTML=pageHeader('Notifications','Live renewal and maintenance alerts')+`<div class="panel">${table(['Member','Status','Action'],db.members.filter(m=>['Expired','Expiring'].includes(status(m))).map(m=>`<tr><td>${esc(m.name)}</td><td>${pill(m)}</td><td><a target="_blank" rel="noopener" href="https://wa.me/91${encodeURIComponent(m.phone)}?text=${encodeURIComponent('Hello '+m.name+', your gym membership expiry date is '+m.end+'. Please contact us to renew.')}">WhatsApp reminder</a></td></tr>`))}</div>`;return}if(page==='Settings'){a.innerHTML=pageHeader('Settings','Cloud data and backup')+`<div class="panel"><h2>Data management</h2><p>Records are stored in Firebase. Export regularly.</p>${btn('Export backup','backup()')} <input type="file" id="restore" accept=".json"></div>`;$('#restore').onchange=async e=>{try{let x=JSON.parse(await e.target.files[0].text());if(!Object.keys(db).every(k=>Array.isArray(x[k])))throw Error();if(confirm('Replace all cloud records?')){db=x;save()}}catch{alert('Invalid backup')}};return}let k=page.toLowerCase(),cfg=config[k];a.innerHTML=pageHeader(page,cfg.desc,btn('+ Add record',`editRecord('${k}')`))+`<div class="panel">${table([...cfg.cols,'Actions'],db[k].map(x=>`<tr>${cfg.keys.map(y=>`<td>${esc(y==='memberId'?member(x[y])?.name||'Unknown':y==='amount'?money(x[y]):x[y])}</td>`).join('')}<td><button class="ghost" onclick="editRecord('${k}','${x.id}')">Edit</button> <button class="ghost danger" onclick="removeRecord('${k}','${x.id}')">Delete</button></td></tr>`))}</div>`}
 function memberTable(ms){return table(['Member','Plan','Expiry','Status','Actions'],ms.map(m=>`<tr><td><b>${esc(m.name)}</b><small>${esc(m.phone)}</small></td><td>${esc(m.plan)}</td><td>${esc(m.end)}</td><td>${pill(m)}</td><td><button class="ghost" onclick="editMember('${m.id}')">Edit / Renew</button> <button class="ghost" onclick="freeze('${m.id}')">${m.frozen?'Unfreeze':'Freeze'}</button> <button class="ghost danger" onclick="removeRecord('members','${m.id}')">Delete</button></td></tr>`))}function freeze(i){let m=member(i);m.frozen=!m.frozen;save()}
-function removeRecord(k, i) {
+function removeRecord(k, i, customConfirmed = false) {
 
     if (k === "members") {
 
@@ -53,11 +53,11 @@ function removeRecord(k, i) {
 
         if (!m) return;
 
-        const confirmed = confirm(
-            `Delete ${m.name}?\n\n` +
-            "Confirmed payments will remain in financial reports.\n" +
-            "Pending fees will be removed."
-        );
+       const confirmed = customConfirmed === true || confirm(
+    `Delete ${m.name}?\n\n` +
+    "Confirmed payments will remain in financial reports.\n" +
+    "Pending fees will be removed."
+);
 
         if (!confirmed) return;
 
@@ -292,7 +292,7 @@ function renewMembership(memberId) {
     const pending = currentPayment(m);
 
     if (pending && !paymentPaid(pending)) {
-        alert("Please clear the current membership payment first.");
+        showRenewalPaymentPending();
         return;
     }
 
@@ -6191,3 +6191,132 @@ async function changeRole() {
     });
 
 })();
+/* =====================================================
+   GYM OS — RENEWAL PAYMENT PENDING POPUP
+===================================================== */
+
+function showRenewalPaymentPending() {
+
+    if (document.getElementById("grpPendingDialog")) {
+        return;
+    }
+
+    const previousFocus = document.activeElement;
+
+    const popup = document.createElement("dialog");
+
+    popup.id = "grpPendingDialog";
+
+    popup.setAttribute(
+        "aria-labelledby",
+        "grpPendingTitle"
+    );
+
+    popup.innerHTML = `
+
+        <div class="grp-pending-card">
+
+            <button type="button"
+                class="grp-pending-close"
+                aria-label="Close">
+
+                <svg viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round">
+
+                    <path d="M6 6l12 12M18 6L6 18"/>
+
+                </svg>
+
+            </button>
+
+            <div class="grp-pending-icon">
+
+                <svg viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.7"
+                    stroke-linecap="round"
+                    stroke-linejoin="round">
+
+                    <rect x="3" y="5"
+                        width="18" height="14" rx="3"/>
+
+                    <path d="M21 10h-6a2 2 0 0 0 0 4h6"/>
+
+                    <path d="M15 12h.1"/>
+
+                </svg>
+
+            </div>
+
+            <h2 id="grpPendingTitle">
+                Payment Pending
+            </h2>
+
+            <p class="grp-pending-description">
+
+                Please clear the current membership
+                payment first.
+
+            </p>
+
+            <div class="grp-pending-status">
+
+                <svg viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8">
+
+                    <circle cx="12" cy="12" r="9"/>
+
+                    <path d="M12 7v6M12 16v1"/>
+
+                </svg>
+
+                <span>Membership Payment Due</span>
+
+            </div>
+
+            <button type="button"
+                class="grp-pending-confirm">
+
+                Understood
+
+            </button>
+
+        </div>
+
+    `;
+
+    document.body.appendChild(popup);
+
+    const previousOverflow =
+        document.body.style.overflow;
+
+    popup.addEventListener("close", () => {
+
+        popup.remove();
+
+        document.body.style.overflow =
+            previousOverflow;
+
+        if (previousFocus?.isConnected) {
+            previousFocus.focus();
+        }
+
+    }, { once: true });
+
+    popup.querySelector(".grp-pending-close")
+        .onclick = () => popup.close();
+
+    popup.querySelector(".grp-pending-confirm")
+        .onclick = () => popup.close();
+
+    popup.showModal();
+
+    document.body.style.overflow = "hidden";
+
+}
