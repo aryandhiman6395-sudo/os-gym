@@ -1192,10 +1192,11 @@ const percentage = total
             <div class="gx-section-heading">
                 <h2>Quick actions</h2>
 
-                <button
+               <button
     type="button"
     id="gmHomeAddMember"
     class="gym-floating-add"
+    aria-label="Add new member"
     onclick="editMember()">
 
     <svg viewBox="0 0 24 24"
@@ -1207,8 +1208,6 @@ const percentage = total
         <path d="M12 5v14M5 12h14"/>
 
     </svg>
-
-    <span>Add new member</span>
 
 </button>
             </div>
@@ -6324,7 +6323,7 @@ const accountSections = [
 
             [
                 "security",
-                "Account Security",
+                "Change Password",
                 "Password & security",
                 "lock"
             ]
@@ -6550,7 +6549,7 @@ window.renderGymWhatsNew = function () {
                     ],
                     [
                         "shield",
-                        "Account Security",
+                        "Change Password",
                         "Manage devices and review activity."
                     ],
                     [
@@ -6950,7 +6949,9 @@ render = function (...args) {
             const displayTitle =
     page === "Manage Team"
         ? "Manage Trainer"
-        : page;
+        : page === "Account Security"
+            ? "Change Password"
+            : page;
 
 if (title.textContent !== displayTitle) {
     title.textContent = displayTitle;
@@ -6988,10 +6989,12 @@ if (title.textContent !== displayTitle) {
 
         `;
 
-        bar.querySelector("strong").textContent =
+      bar.querySelector("strong").textContent =
     page === "Manage Team"
         ? "Manage Trainer"
-        : page;
+        : page === "Account Security"
+            ? "Change Password"
+            : page;
 
         bar.querySelector("button").onclick = () => {
 
@@ -13179,8 +13182,6 @@ monthTrigger.onclick = () => {
 
                     </div>
 
-                    <h2>Manage permissions</h2>
-
                     <div id="gpPermissions"></div>
 
                     <div class="gp-owner-note">
@@ -13227,6 +13228,274 @@ monthTrigger.onclick = () => {
 
         const saveButton = find("#gpSave");
 
+      function hasPermissionChanges() {
+
+    if (!selected) return false;
+
+    const inputs = root.querySelectorAll(
+        "#gpPermissions input[type='checkbox']"
+    );
+
+    return Array.from(inputs).some(input => {
+
+        const key = input.dataset.permission;
+
+        const original =
+            selected.permissions?.[key] === true;
+
+        return input.checked !== original;
+
+    });
+}
+
+function updatePermissionSaveButton() {
+
+    const changed = hasPermissionChanges();
+
+    const enabled = changed && !saving && !loading;
+
+    saveButton.disabled = !enabled;
+
+    saveButton.classList.toggle(
+        "gp-has-changes",
+        enabled
+    );
+
+    saveButton.style.setProperty(
+        "background",
+        enabled ? "#168cff" : "#555555",
+        "important"
+    );
+
+    saveButton.style.setProperty(
+        "filter",
+        "none",
+        "important"
+    );
+
+    saveButton.style.setProperty(
+        "opacity",
+        "1",
+        "important"
+    );
+
+    saveButton.style.setProperty(
+        "background-image",
+        "none",
+        "important"
+    );
+
+    saveButton.style.setProperty(
+        "color",
+        "#ffffff",
+        "important"
+    );
+
+    saveButton.style.cursor =
+        enabled ? "pointer" : "not-allowed";
+}
+saveButton.disabled = true;
+
+        /* ROLES & PERMISSIONS — SEPARATE SCREEN */
+
+let permissionDetailOpen = false;
+
+const permissionBack = document.createElement("button");
+
+permissionBack.type = "button";
+permissionBack.id = "gpDetailBack";
+permissionBack.hidden = true;
+
+permissionBack.innerHTML = `
+    <svg viewBox="0 0 24 24"
+         fill="none"
+         stroke="currentColor"
+         stroke-width="2"
+         stroke-linecap="round"
+         stroke-linejoin="round">
+        <path d="m15 18-6-6 6-6"/>
+    </svg>
+    <span>Back</span>
+`;
+
+/* PERMISSIONS — TOP HEADER */
+
+const permissionHeader = document.createElement("div");
+
+permissionHeader.id = "gpDetailHeader";
+
+const permissionTitle = document.createElement("h2");
+
+permissionTitle.textContent = "Manage Permissions";
+
+permissionHeader.appendChild(permissionBack);
+permissionHeader.appendChild(permissionTitle);
+
+editor.before(permissionHeader);
+
+function showPermissionDetail(open) {
+
+    permissionDetailOpen = open;
+
+    root.classList.toggle(
+        "gp-detail-open",
+        open
+    );
+
+    list.hidden = open;
+    editor.hidden = !open;
+    permissionBack.hidden = !open;
+
+    if (open) {
+
+        list.style.setProperty(
+            "display", "none", "important"
+        );
+
+        editor.style.setProperty(
+            "display", "block", "important"
+        );
+
+    } else {
+
+        list.style.removeProperty("display");
+
+        editor.style.setProperty(
+            "display", "none", "important"
+        );
+
+    }
+
+   requestAnimationFrame(() => {
+
+    let parent = root.parentElement;
+
+    while (parent) {
+
+        parent.scrollTop = 0;
+        parent = parent.parentElement;
+
+    }
+
+    root.scrollTop = 0;
+
+    window.scrollTo(0, 0);
+
+});
+
+}
+/* ROLES & PERMISSIONS — UNSAVED CHANGES */
+
+const permissionBackButton =
+    root.querySelector("#gpDetailBack");
+
+function openUnsavedPermissionPopup() {
+
+    if (document.getElementById("gpUnsavedPopup")) return;
+
+    const popup = document.createElement("div");
+
+    popup.id = "gpUnsavedPopup";
+
+    popup.innerHTML = `
+        <div class="gp-unsaved-card">
+
+            <div class="gp-unsaved-icon">
+                <svg viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                    stroke-linejoin="round">
+                    <path d="M12 8v4m0 4h.01"/>
+                    <circle cx="12" cy="12" r="9"/>
+                </svg>
+            </div>
+
+            <h2>Save changes?</h2>
+
+            <p>You have unsaved permission changes.
+            Would you like to save them before leaving?</p>
+
+            <button type="button" id="gpPopupSave">
+                Save Changes
+            </button>
+
+            <button type="button" id="gpPopupDiscard">
+                Discard Changes
+            </button>
+
+            <button type="button" id="gpPopupCancel">
+                Cancel
+            </button>
+
+        </div>
+    `;
+
+    document.body.appendChild(popup);
+
+    const closePopup = () => popup.remove();
+
+    popup.querySelector("#gpPopupCancel").onclick =
+        closePopup;
+
+    popup.querySelector("#gpPopupDiscard").onclick = () => {
+
+        root.querySelectorAll("input[data-permission]")
+            .forEach(input => {
+
+                input.checked =
+                    selected?.permissions?.[
+                        input.dataset.permission
+                    ] === true;
+
+            });
+
+        enforceDependencies();
+        updatePermissionSaveButton();
+
+        closePopup();
+
+        showPermissionDetail(false);
+    };
+
+    popup.querySelector("#gpPopupSave").onclick = async () => {
+
+        if (saving || loading) return;
+
+        closePopup();
+
+        await saveButton.onclick();
+
+        if (valid() && !hasPermissionChanges()) {
+
+            showPermissionDetail(false);
+
+        }
+    };
+}
+
+if (permissionBackButton) {
+
+    permissionBackButton.type = "button";
+
+    permissionBackButton.onclick = function (event) {
+
+        event.preventDefault();
+        event.stopPropagation();
+
+        if (saving || loading) return;
+
+        if (hasPermissionChanges()) {
+
+            openUnsavedPermissionPopup();
+
+            return;
+        }
+
+        showPermissionDetail(false);
+    };
+}
 
         function valid() {
 
@@ -13337,13 +13606,15 @@ monthTrigger.onclick = () => {
                     .textContent =
                         trainer.email || "";
 
-                button.onclick = () => {
+               button.onclick = () => {
 
-                    if (!valid() || saving || loading) return;
+    if (!valid() || saving || loading) return;
 
-                    selectTrainer(trainer);
+    selectTrainer(trainer);
 
-                };
+    showPermissionDetail(true);
+
+};
 
                 list.append(button);
 
@@ -13421,14 +13692,15 @@ monthTrigger.onclick = () => {
 
                         trainer.permissions?.[key] === true;
 
-                    input.onchange = () => {
+                   input.onchange = () => {
 
-                        enforceDependencies();
+    enforceDependencies();
 
-                        showMessage("");
+    showMessage("");
 
-                    };
+    updatePermissionSaveButton();
 
+};
                     container.append(row);
 
                 }
@@ -13439,6 +13711,7 @@ monthTrigger.onclick = () => {
             renderTrainers();
 
             showMessage("");
+            updatePermissionSaveButton();
 
         }
 
@@ -13605,7 +13878,7 @@ if (root.dataset.directTrainerId) {
 
                     find("#gpRefresh").disabled = false;
 
-                    saveButton.disabled = false;
+                    updatePermissionSaveButton();
 
                 }
 
@@ -13617,6 +13890,7 @@ if (root.dataset.directTrainerId) {
         /* SAVE TRAINER PERMISSIONS */
 
         saveButton.onclick = async () => {
+            if (!hasPermissionChanges()) return;
 
             if (
                 !valid() ||
@@ -13719,6 +13993,7 @@ if (root.dataset.directTrainerId) {
                     });
 
                     enforceDependencies();
+                    updatePermissionSaveButton();
 
                 }
 
@@ -13728,6 +14003,7 @@ if (root.dataset.directTrainerId) {
 
 
         find("#gpRefresh").onclick = loadTrainers;
+        showPermissionDetail(false);
 
 
         const crumb = document.getElementById("crumb");
@@ -16659,7 +16935,7 @@ find("#adLogoutOthers").onclick = () => {
             <div id="asPage" class="gym-mobile-only">
 
                 <div class="ad-heading">
-                    <h1>Account Security</h1>
+                    <h1>Change Password</h1>
                     <p>Manage and protect your account.</p>
                 </div>
 
@@ -16695,7 +16971,7 @@ find("#adLogoutOthers").onclick = () => {
                     ${item(
                         "asPassword",
                         "⚿",
-                        "Change Password",
+                        "Account Security",
                         hasPassword
                             ? "Reset your account password"
                             : "Manage Google account password"
@@ -17047,7 +17323,7 @@ find("#adLogoutOthers").onclick = () => {
         const crumb = document.getElementById("crumb");
 
         if (crumb) {
-            crumb.textContent = "Account Security";
+            crumb.textContent = "Change Password";
         }
 
     }
@@ -18935,10 +19211,12 @@ render = function (...args) {
     const mobile = matchMedia("(max-width: 767px)");
 
     const popupPages = [
-        "Members",
-        "Payments",
-        "Reports"
-    ];
+    "Members",
+    "Payments",
+    "Reports",
+    "Manage Team",
+    "Settings"
+];
 
     const previousGo = go;
     const previousRender = render;
@@ -19012,8 +19290,11 @@ render = function (...args) {
         }
 
         document.getElementById(
-            "gapPageTitle"
-        ).textContent = popupPage;
+    "gapPageTitle"
+).textContent =
+    popupPage === "Manage Team"
+        ? "Manage Trainer"
+        : popupPage;
 
     }
 

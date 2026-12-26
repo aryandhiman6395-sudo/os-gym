@@ -23823,18 +23823,22 @@ html body #gate.premium-auth .pa-submit {
             88px + env(safe-area-inset-bottom, 0px)
         ) !important;
 
-        left: 50% !important;
-        right: auto !important;
-        top: auto !important;
+       left: auto !important;
+right: 18px !important;
+top: auto !important;
 
-        transform: translateX(-50%) !important;
+transform: none !important;
 
-        width: max-content !important;
-        min-width: 190px !important;
-        max-width: calc(100vw - 32px) !important;
+width: 56px !important;
+min-width: 56px !important;
+max-width: 56px !important;
 
-        height: 48px !important;
-        min-height: 48px !important;
+height: 56px !important;
+min-height: 56px !important;
+
+padding: 0 !important;
+margin: 0 !important;
+border-radius: 18px !important;
 
         display: flex !important;
         align-items: center !important;
@@ -65089,4 +65093,842 @@ body .gr-metrics :is(
     color: #ffffff !important;
 
     box-shadow: none !important;
+}
+/* ==========================================
+   OWNER HOME — FLOATING PLUS BUTTON
+========================================== */
+
+@media (max-width: 767px) {
+
+    html body #gmHomeAddMember.gym-floating-add:not([hidden]) {
+
+        position: fixed !important;
+
+        bottom: calc(
+            88px + env(safe-area-inset-bottom, 0px)
+        ) !important;
+
+        right: 18px !important;
+        left: auto !important;
+        top: auto !important;
+
+        transform: none !important;
+
+        width: 56px !important;
+        min-width: 56px !important;
+        max-width: 56px !important;
+
+        height: 56px !important;
+        min-height: 56px !important;
+
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+
+        padding: 0 !important;
+        margin: 0 !important;
+
+        border-radius: 19px !important;
+
+        background: linear-gradient(
+            145deg,
+            #168cff,
+            #0055df
+        ) !important;
+
+        border: none !important;
+        color: #ffffff !important;
+
+        box-shadow: 0 5px 18px #006aff40 !important;
+
+        z-index: 100 !important;
+
+    }
+
+    /* PLUS ICON */
+
+    html body #gmHomeAddMember.gym-floating-add svg {
+
+        width: 29px !important;
+        height: 29px !important;
+
+        color: #ffffff !important;
+        stroke: #ffffff !important;
+
+        margin: 0 !important;
+
+    }
+
+    /* REMOVE OLD TEXT */
+
+    #gmHomeAddMember span {
+        display: none !important;
+    }
+
+    /* CLICK ANIMATION */
+
+    html body #gmHomeAddMember.gym-floating-add:active {
+
+        transform: scale(.94) !important;
+
+    }
+
+    /* BLACK APP THEME */
+
+    html[data-gym-theme="black"] body
+    #gmHomeAddMember.gym-floating-add:not([hidden]) {
+
+        background: #303030 !important;
+        background-image: none !important;
+
+        border: 1px solid #444444 !important;
+
+        box-shadow: none !important;
+        color: #ffffff !important;
+
+    }
+
+    /* RESPECT HIDDEN STATE */
+
+    #gmHomeAddMember[hidden] {
+        display: none !important;
+    }
+
+}
+/* OWNER HOME — FINAL RIGHT SIDE PLUS BUTTON */
+
+@media (max-width: 767px) {
+
+    html body #workspace #app
+    #gmHomeAddMember.gym-floating-add:not([hidden]) {
+
+        position: fixed !important;
+
+        inset: auto 18px
+            calc(94px + env(safe-area-inset-bottom, 0px))
+            auto !important;
+
+        left: auto !important;
+        right: 18px !important;
+
+        transform: none !important;
+        translate: none !important;
+
+        width: 56px !important;
+        min-width: 56px !important;
+        max-width: 56px !important;
+
+        height: 56px !important;
+
+        padding: 0 !important;
+        margin: 0 !important;
+
+        border-radius: 18px !important;
+
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+
+    }
+
+    html body #workspace #app
+    #gmHomeAddMember.gym-floating-add:active {
+
+        transform: scale(.95) !important;
+
+    }
+
+}
+/* ==========================================
+   OWNER HOME — PURE BLACK BACKGROUND
+========================================== */
+
+html[data-gym-theme="black"],
+html[data-gym-theme="black"] body {
+
+    background: #000000 !important;
+    background-image: none !important;
+
+}
+
+html[data-gym-theme="black"]
+body #workspace:has(.gx-home),
+
+html[data-gym-theme="black"]
+body #workspace main:has(.gx-home),
+
+html[data-gym-theme="black"]
+body #workspace #app:has(.gx-home),
+
+html[data-gym-theme="black"]
+body #workspace #app .gx-home {
+
+    background: #000000 !important;
+    background-color: #000000 !important;
+    background-image: none !important;
+
+}
+
+/* REMOVE BACKGROUND GRADIENT LAYERS */
+
+html[data-gym-theme="black"]
+body #workspace #app .gx-home::before,
+
+html[data-gym-theme="black"]
+body #workspace #app .gx-home::after {
+
+    background: none !important;
+    box-shadow: none !important;
+
+}
+/* ==========================================
+   OWNER PROFILE — PURE BLACK THEME
+========================================== */
+
+/* POPUP BACKGROUND */
+
+html[data-gym-theme="black"]
+body #workspace #app
+dialog.ob-profile-popup[aria-label="Owner Profile"] {
+
+    background: #000000 !important;
+    background-image: none !important;
+
+    --ob-bg: #000000;
+    --ob-card: #151515;
+    --ob-text: #ffffff;
+    --ob-muted: #aaaaaa;
+    --ob-border: #303030;
+
+    color: #ffffff !important;
+
+}
+
+/* PROFILE CONTAINER */
+
+html[data-gym-theme="black"]
+body #workspace #app
+dialog.ob-profile-popup .ob-bento {
+
+    background: transparent !important;
+
+}
+
+/* ALL PROFILE CARDS */
+
+html[data-gym-theme="black"]
+body #workspace #app
+dialog.ob-profile-popup .ob-bento :is(
+    .ob-identity,
+    .ob-gym-card,
+    .ob-info
+) {
+
+    background: #151515 !important;
+    background-image: none !important;
+
+    border: 1px solid #303030 !important;
+    box-shadow: none !important;
+
+}
+
+/* AD AVATAR AND ALL ICON BACKGROUNDS */
+
+html[data-gym-theme="black"]
+body #workspace #app
+dialog.ob-profile-popup .ob-bento :is(
+    .ob-avatar,
+    .ob-icon,
+    .ob-gym-icon
+) {
+
+    background: #303030 !important;
+    background-image: none !important;
+
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+
+    border-color: #444444 !important;
+    box-shadow: none !important;
+
+}
+
+/* ALL SVG ICONS */
+
+html[data-gym-theme="black"]
+body #workspace #app
+dialog.ob-profile-popup svg {
+
+    color: #ffffff !important;
+    stroke: #ffffff !important;
+
+    opacity: 1 !important;
+    filter: none !important;
+
+}
+
+/* PRIMARY TEXT */
+
+html[data-gym-theme="black"]
+body #workspace #app
+dialog.ob-profile-popup :is(h2, h3, strong, b) {
+
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+
+}
+
+/* SECONDARY TEXT */
+
+html[data-gym-theme="black"]
+body #workspace #app
+dialog.ob-profile-popup :is(small, p, label),
+
+html[data-gym-theme="black"]
+body #workspace #app
+dialog.ob-profile-popup .ob-identity-text span {
+
+    color: #aaaaaa !important;
+    -webkit-text-fill-color: #aaaaaa !important;
+
+}
+
+/* EDIT PROFILE AND CLOSE BUTTON */
+
+html[data-gym-theme="black"]
+body #workspace #app
+dialog.ob-profile-popup button {
+
+    background: #303030 !important;
+    background-image: none !important;
+
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+
+    border-color: #444444 !important;
+    box-shadow: none !important;
+
+}
+
+/* EDIT PROFILE FORM */
+
+html[data-gym-theme="black"]
+body #workspace #app
+dialog[aria-label="Owner Profile"]
+#profileForm :is(input, select, textarea) {
+
+    background: #151515 !important;
+    background-image: none !important;
+
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+
+    border: 1px solid #333333 !important;
+    outline-color: #777777 !important;
+
+    color-scheme: dark !important;
+
+}
+/* MANAGE TRAINER — REMOVE REFRESH BUTTON */
+
+html body #mtPage #mtRefresh {
+
+    display: none !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+
+}
+/* ==========================================
+   ROLES & PERMISSIONS — SEPARATE DETAIL PAGE
+========================================== */
+
+@media (max-width: 767px) {
+
+    html body #gpPage #gpTrainers[hidden],
+    html body #gpPage #gpEditor[hidden],
+    html body #gpPage #gpDetailBack[hidden] {
+
+        display: none !important;
+
+    }
+
+    /* HIDE EDITOR ON TRAINER LIST PAGE */
+
+    html body #gpPage:not(.gp-detail-open)
+    #gpEditor {
+
+        display: none !important;
+
+    }
+
+    /* HIDE TRAINER LIST ON DETAIL PAGE */
+
+    html body #gpPage.gp-detail-open
+    #gpTrainers {
+
+        display: none !important;
+
+    }
+
+    /* PERMISSIONS DETAIL */
+
+    html body #gpPage.gp-detail-open
+    #gpEditor {
+
+        display: block !important;
+
+        margin-top: 12px !important;
+        padding-top: 0 !important;
+
+    }
+
+    /* BACK BUTTON */
+
+    html body #gpPage #gpDetailBack:not([hidden]) {
+
+        display: flex !important;
+        align-items: center !important;
+
+        gap: 10px !important;
+
+        width: 100% !important;
+        min-height: 44px !important;
+
+        margin: 0 0 12px !important;
+        padding: 8px 12px !important;
+
+        background: #ffffff15 !important;
+
+        border: 1px solid #ffffff20 !important;
+        border-radius: 12px !important;
+
+        color: #ffffff !important;
+
+        font-size: 15px !important;
+        font-weight: 650 !important;
+
+        box-shadow: none !important;
+
+    }
+
+    html body #gpDetailBack svg {
+
+        width: 23px !important;
+        height: 23px !important;
+
+        flex-shrink: 0 !important;
+
+        stroke: #ffffff !important;
+
+    }
+
+    /* BLACK APP */
+
+    html[data-gym-theme="black"]
+    body #gpPage #gpDetailBack {
+
+        background: #191919 !important;
+        border-color: #303030 !important;
+
+    }
+
+    html[data-gym-theme="black"]
+    body #gpPage #gpAvatar {
+
+        background: #303030 !important;
+        background-image: none !important;
+
+        color: #ffffff !important;
+
+    }
+
+}
+/* ROLES & PERMISSIONS — FINAL DETAIL FIX */
+
+@media (max-width: 767px) {
+
+    html body #gpPage#gpPage.gp-detail-open
+    #gpTrainers,
+
+    html body #gpPage#gpPage.gp-detail-open
+    .gp-section:has(#gpTrainers),
+
+    html body #gpPage#gpPage.gp-detail-open
+    .gp-heading:has(#gpRefresh) {
+
+        display: none !important;
+
+    }
+
+    html body #gpPage#gpPage.gp-detail-open {
+
+        gap: 10px !important;
+
+    }
+
+    html body #gpPage#gpPage.gp-detail-open
+    #gpEditor {
+
+        margin-top: 0 !important;
+        padding-top: 0 !important;
+        border-top: none !important;
+
+    }
+
+    html body #gpPage#gpPage
+    #gpDetailBack:not([hidden]) {
+
+        width: fit-content !important;
+        min-height: 38px !important;
+
+        margin: 0 0 8px !important;
+        padding: 8px 14px !important;
+
+        border-radius: 10px !important;
+
+    }
+
+}
+/* ROLES & PERMISSIONS — FINAL TOP HEADER FIX */
+
+@media (max-width: 767px) {
+
+    /* REMOVE OLD HEADER ON DETAIL PAGE */
+
+    html body #workspace #app:has(#gpPage.gp-detail-open)
+    #gmUniversalBack {
+
+        display: none !important;
+
+    }
+
+    /* REMOVE EXTRA TOP GAP */
+
+    html body #workspace #app
+    #gpPage.gp-detail-open {
+
+        margin-top: 0 !important;
+        padding-top: 0 !important;
+        gap: 8px !important;
+
+    }
+
+    /* SHIFT BACK BUTTON TO TOP */
+
+    html body #workspace #app
+    #gpPage.gp-detail-open #gpDetailBack {
+
+        position: relative !important;
+        inset: auto !important;
+
+        align-self: flex-start !important;
+
+        width: fit-content !important;
+        min-height: 38px !important;
+
+        margin: 0 0 6px !important;
+        padding: 8px 12px !important;
+
+        border-radius: 10px !important;
+
+    }
+
+    /* REMOVE EXTRA EDITOR GAP */
+
+    html body #workspace #app
+    #gpPage.gp-detail-open #gpEditor {
+
+        margin-top: 0 !important;
+        padding-top: 0 !important;
+
+        border-top: none !important;
+
+        gap: 12px !important;
+
+    }
+
+    html body #workspace #app
+    #gpPage.gp-detail-open .gp-selected {
+
+        margin-top: 0 !important;
+        padding-top: 0 !important;
+
+        border-top: none !important;
+
+    }
+
+}
+/* ==========================================
+   ROLES & PERMISSIONS — TOP HEADER DESIGN
+========================================== */
+
+@media (max-width: 767px) {
+
+    /* HIDE HEADER ON TRAINER LIST */
+
+    html body #gpPage:not(.gp-detail-open)
+    #gpDetailHeader {
+
+        display: none !important;
+
+    }
+
+    /* BACK BUTTON + TITLE */
+
+    html body #gpPage.gp-detail-open
+    #gpDetailHeader {
+
+        display: flex !important;
+        align-items: center !important;
+
+        gap: 14px !important;
+
+        width: 100% !important;
+
+        margin: 0 0 12px !important;
+        padding: 0 !important;
+
+    }
+
+    /* BACK BUTTON */
+
+    html body #workspace #app
+    #gpPage.gp-detail-open #gpDetailBack {
+
+        margin: 0 !important;
+
+        flex-shrink: 0 !important;
+        align-self: center !important;
+
+        min-height: 38px !important;
+
+    }
+
+    /* MANAGE PERMISSIONS TITLE */
+
+    html body #gpPage #gpDetailHeader h2 {
+
+        margin: 0 !important;
+        padding: 0 !important;
+
+        font-size: 18px !important;
+        font-weight: 700 !important;
+
+        line-height: 1.3 !important;
+
+        color: #ffffff !important;
+
+    }
+
+    /* PROFILE GAP */
+
+    html body #gpPage.gp-detail-open
+    .gp-selected {
+
+        margin: 0 0 8px !important;
+        padding: 10px 0 14px !important;
+
+    }
+
+    /* PERMISSIONS LIST GAP */
+
+    html body #gpPage.gp-detail-open
+    #gpPermissions {
+
+        margin-top: 0 !important;
+        padding-top: 0 !important;
+
+    }
+
+    html body #gpPage.gp-detail-open
+    #gpEditor {
+
+        margin: 0 !important;
+        padding: 0 !important;
+
+    }
+
+}
+/* ==========================================
+   ROLES & PERMISSIONS — BLUE ACTIVE TOGGLES
+   BLUE APP + BLACK APP
+========================================== */
+
+/* OFF STATE */
+
+html body #gpPage#gpPage
+#gpPermissions .gp-toggle input:not(:checked) + span {
+
+    background: #666666 !important;
+    background-image: none !important;
+
+    box-shadow: none !important;
+
+}
+
+/* ON STATE — BOTH THEMES */
+
+html body #gpPage#gpPage
+#gpPermissions .gp-toggle input:checked + span,
+
+html[data-gym-theme="black"] body
+#gpPage#gpPage
+#gpPermissions .gp-toggle input:checked + span {
+
+    background: #168cff !important;
+    background-image: none !important;
+
+    border-color: transparent !important;
+    box-shadow: none !important;
+
+}
+
+/* WHITE TOGGLE CIRCLE */
+
+html body #gpPage#gpPage
+#gpPermissions .gp-toggle span::before {
+
+    background: #ffffff !important;
+    background-image: none !important;
+
+    box-shadow: none !important;
+
+}
+/* PERMISSIONS — SMART SAVE BUTTON */
+
+html body #gpPage#gpPage #gpSave {
+
+    background-image: none !important;
+    color: #ffffff !important;
+    border: none !important;
+    box-shadow: none !important;
+    opacity: 1 !important;
+
+    transition: background-color .2s ease !important;
+}
+
+html body #gpPage#gpPage #gpSave:disabled {
+
+    background: #555555 !important;
+    cursor: not-allowed !important;
+}
+
+html body #gpPage#gpPage #gpSave:not(:disabled) {
+
+    background: #168cff !important;
+    cursor: pointer !important;
+}
+/* GYM OS — SAVE PERMISSION COLOR FIX */
+
+#gpSave {
+    filter: none !important;
+    opacity: 1 !important;
+    background-image: none !important;
+    color: #ffffff !important;
+}
+
+#gpSave:disabled {
+    background: #555555 !important;
+}
+
+#gpSave:not(:disabled) {
+    background: #168cff !important;
+}
+/* GYM OS — UNSAVED PERMISSIONS POPUP */
+
+#gpUnsavedPopup {
+    position: fixed !important;
+    inset: 0 !important;
+    z-index: 999999 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    padding: 24px !important;
+    background: rgba(0, 0, 0, .65) !important;
+    backdrop-filter: blur(7px) !important;
+}
+
+#gpUnsavedPopup .gp-unsaved-card {
+    width: 100% !important;
+    max-width: 340px !important;
+    padding: 25px 20px 15px !important;
+    border-radius: 26px !important;
+    background: #1c1c1e !important;
+    border: 1px solid #ffffff20 !important;
+    box-shadow: 0 20px 60px #00000050 !important;
+    text-align: center !important;
+}
+
+#gpUnsavedPopup .gp-unsaved-icon {
+    width: 58px !important;
+    height: 58px !important;
+    margin: 0 auto 16px !important;
+    display: grid !important;
+    place-items: center !important;
+    border-radius: 50% !important;
+    background: #168cff25 !important;
+    color: #168cff !important;
+}
+
+#gpUnsavedPopup .gp-unsaved-icon svg {
+    width: 30px !important;
+    height: 30px !important;
+}
+
+#gpUnsavedPopup h2 {
+    font-size: 23px !important;
+    font-weight: 750 !important;
+    color: #ffffff !important;
+    margin: 0 0 10px !important;
+}
+
+#gpUnsavedPopup p {
+    color: #b5b5bd !important;
+    font-size: 14px !important;
+    line-height: 1.6 !important;
+    margin: 0 0 22px !important;
+}
+
+#gpUnsavedPopup button {
+    display: block !important;
+    width: 100% !important;
+    min-height: 49px !important;
+    border: none !important;
+    border-radius: 14px !important;
+    margin: 0 0 9px !important;
+    font-size: 14px !important;
+    font-weight: 650 !important;
+    filter: none !important;
+    opacity: 1 !important;
+    cursor: pointer !important;
+}
+
+#gpUnsavedPopup #gpPopupSave {
+    background: #168cff !important;
+    color: #ffffff !important;
+}
+
+#gpUnsavedPopup #gpPopupDiscard {
+    background: #303033 !important;
+    color: #ff6969 !important;
+}
+
+#gpUnsavedPopup #gpPopupCancel {
+    background: transparent !important;
+    color: #b5b5bd !important;
+    margin-bottom: 0 !important;
+}
+/* ACTIVE DEVICES — HIDE REFRESH BUTTON */
+
+html body #workspace #app #adPage button#adRefresh {
+    display: none !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+}
+/* ACTIVITY LOGS — REMOVE REFRESH BUTTON */
+
+html body #workspace #app #alPage button#alRefresh {
+    display: none !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
 }
