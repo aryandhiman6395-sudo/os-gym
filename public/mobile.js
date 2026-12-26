@@ -1229,19 +1229,16 @@ const percentage = total
                     </button>
                 `).join("")}
                  <button type="button"
-    class="gx-home-share"
-    onclick="go('Share Dashboard')">
+    class="gx-action-card gx-home-share"
+   onclick="openGymSharePopup()">
 
-    <div class="gx-share-icon">
+    <div class="gx-action-icon">
         ${svg("share")}
     </div>
 
-    <div class="gx-share-text">
-        <strong>Share Dashboard</strong>
-        <small>Invite your gym trainers</small>
-    </div>
+    <strong>Share Dashboard</strong>
 
-    <span class="gx-share-arrow">›</span>
+    <small>Invite your gym trainers</small>
 
 </button>
             </div>
@@ -7230,6 +7227,69 @@ if (title.textContent !== displayTitle) {
 `;
 
     const root = document.getElementById("gkSharePage");
+    /* SHARE DASHBOARD — FINAL LIST DESIGN */
+
+const shareFinalRows = [
+    {
+        countId: "gsSharedCount",
+        title: "Shared With",
+        description: "Trainers connected to your gym"
+    },
+    {
+        countId: "gsActiveCount",
+        title: "Active Access",
+        description: "Trainers with access right now"
+    },
+    {
+        countId: "gsPendingCount",
+        title: "Pending",
+        description: "Join requests waiting for approval"
+    }
+];
+
+shareFinalRows.forEach(item => {
+
+    const count = root.querySelector("#" + item.countId);
+    if (!count) return;
+
+    const button = count.closest("button");
+    if (!button) return;
+
+    const svg = button.querySelector("svg");
+    if (!svg) return;
+
+    button.parentElement.classList.add("gs-final-list");
+    button.classList.add("gs-final-row");
+
+    const icon = document.createElement("span");
+    icon.className = "gs-final-icon";
+    icon.appendChild(svg);
+
+    const text = document.createElement("span");
+    text.className = "gs-final-text";
+
+    text.innerHTML = `
+        <span class="gs-final-title">${item.title}</span>
+        <span class="gs-final-desc">${item.description}</span>
+    `;
+
+    count.classList.add("gs-final-count");
+
+    const arrow = document.createElement("span");
+    arrow.className = "gs-final-arrow";
+
+    arrow.innerHTML = `
+        <svg viewBox="0 0 24 24" fill="none"
+             stroke="currentColor" stroke-width="2.2"
+             stroke-linecap="round"
+             stroke-linejoin="round">
+            <path d="m9 6 6 6-6 6"/>
+        </svg>
+    `;
+
+    button.replaceChildren(icon, text, count, arrow);
+
+});
 
     const idText = root.querySelector("#giGymId");
 
@@ -18447,76 +18507,196 @@ go = function (nextPage) {
         `;
     }
 
-    function overview(data) {
+   function overview(data) {
 
-        return `
+    const formatAmount = value =>
+        Number(value || 0).toLocaleString("en-IN", {
+            style: "currency",
+            currency: "INR",
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+        });
 
-            <div class="gr-heading">
-                <div>
-                    <h2>Reports</h2>
-                    <small>Track your gym performance</small>
-                </div>
-              
-            </div>
+    const inactiveCount =
+        data.expired.length + data.inactive.length;
 
-          
+    return `
 
-            <div class="gr-metrics">
+        <div class="gor-dashboard">
 
-                ${metric("users", data.members.length,
-                    "Total Members", "blue")}
+            <div class="gor-heading">
 
-                ${metric("check",
-                    data.active.length + data.expiring.length,
-                    "Active Members", "green")}
+                <h2>Reports</h2>
 
-               ${metric("clock",
-    data.expired.length + data.inactive.length,
-    "Inactive Members", "pink")}
-                ${metric("wallet", money(data.pending),
-                    "Pending Fees", "orange")}
+                <div class="gor-month-picker">
 
-            </div>
-
-          
-
-           <section class="gr-card gr-report-options">
-
-    <div class="gr-section-head">
-        <h3>Reports & Downloads</h3>
-    </div>
-
-    <div class="gr-shortcuts">
-
-        ${Object.entries(reportIcons).map(([name, icon]) => `
-            <button type="button"
-                onclick="gymOpenReport('${name}')">
-
-                <span class="gr-option-arrow" aria-hidden="true">
                     <svg viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="2.2"
-                        stroke-linecap="round"
-                        stroke-linejoin="round">
-                        <path d="m9 18 6-6-6-6"/>
+                         fill="none"
+                         stroke="currentColor"
+                         stroke-width="1.8">
+                        <rect x="3" y="5" width="18"
+                              height="16" rx="3"/>
+                        <path d="M7 3v4M17 3v4M3 10h18"/>
                     </svg>
-                </span>
 
-                ${svg(icon)}
+                    <span>
+                        ${new Date(selectedMonth + "-01T12:00:00")
+                            .toLocaleDateString("en-GB", {
+                                month: "long",
+                                year: "numeric"
+                            })}
+                    </span>
 
-                <strong>${name}<br>Report</strong>
+                    <svg viewBox="0 0 24 24"
+                         fill="none"
+                         stroke="currentColor"
+                         stroke-width="2">
+                        <path d="m6 9 6 6 6-6"/>
+                    </svg>
+
+                   <input type="month"
+       class="gor-month-input"
+       aria-label="Report month"
+       value="${esc(selectedMonth)}"
+       onchange="gymReportMonth(this.value)">
+                </div>
+
+            </div>
+
+
+            <!-- MONEY RECEIVED -->
+
+            <button type="button"
+                    class="gor-card gor-revenue"
+                    onclick="gymOpenReport('Revenue')">
+
+                <span>Money Received</span>
+
+                <strong>
+                    ${formatAmount(data.revenue)}
+                </strong>
+
+                <small>
+                    ${data.monthly.length} confirmed payments
+                </small>
 
             </button>
-        `).join("")}
 
-    </div>
 
-</section>
+            <!-- PENDING FEES -->
 
-            ${downloadButton("Full")}
-        `;
-    }
+            <div class="gor-card gor-pending">
+
+                <span>Pending Fees</span>
+
+                <div class="gor-pending-value">
+
+                    <strong>
+                        ${formatAmount(data.pending)}
+                    </strong>
+
+                    <svg viewBox="0 0 24 24"
+                         fill="none"
+                         stroke="currentColor"
+                         stroke-width="1.8"
+                         stroke-linecap="round">
+
+                        <circle cx="12" cy="12" r="9"/>
+                        <path d="M12 6v6l4 2"/>
+
+                    </svg>
+
+                </div>
+
+                <small>Current outstanding fees</small>
+
+            </div>
+
+
+            <!-- REVENUE BREAKDOWN -->
+
+            <div class="gor-grid">
+
+                <button type="button"
+                        class="gor-card gor-small"
+                        onclick="gymReportPayment('Cash'); gymOpenReport('Payment')">
+
+                    <span>Cash Revenue</span>
+
+                    <strong>
+                        ${formatAmount(data.cash)}
+                    </strong>
+
+                </button>
+
+
+                <button type="button"
+                        class="gor-card gor-small"
+                        onclick="gymReportPayment('UPI'); gymOpenReport('Payment')">
+
+                    <span>UPI Revenue</span>
+
+                    <strong>
+                        ${formatAmount(data.upi)}
+                    </strong>
+
+                </button>
+
+
+                <button type="button"
+                        class="gor-card gor-small"
+                        onclick="gymOpenReport('Member')">
+
+                    <span>Total Members</span>
+
+                    <strong>
+                        ${data.members.length}
+                    </strong>
+
+                </button>
+
+
+                <button type="button"
+                        class="gor-card gor-small"
+                        onclick="gymReportExpiry('Expired'); gymOpenReport('Expiry')">
+
+                    <span>Inactive Members</span>
+
+                    <strong>
+                        ${inactiveCount}
+                    </strong>
+
+                </button>
+
+            </div>
+
+
+            <!-- OWNER REPORT DOWNLOAD -->
+
+            <button type="button"
+                    class="gor-download"
+                    onclick="gymReportDownload('Full')">
+
+                <svg viewBox="0 0 24 24"
+                     fill="none"
+                     stroke="currentColor"
+                     stroke-width="1.8"
+                     stroke-linecap="round"
+                     stroke-linejoin="round">
+
+                    <path d="M12 3v12m-5-5 5 5 5-5"/>
+                    <path d="M4 16v4h16v-4"/>
+
+                </svg>
+
+                Download Reports
+
+            </button>
+
+        </div>
+
+    `;
+}
 
    function detailHeader(title) {
 
@@ -19077,94 +19257,607 @@ document.querySelector("#workspace main").scrollTop = 0;
 
         const printWindow = window.open("", "_blank");
 
-        if (!printWindow) {
-            alert("Please allow popups to export your report.");
-            return;
+if (!printWindow) {
+    alert("Please allow popups to preview your report.");
+    return;
+}
+
+printWindow.opener = null;
+
+printWindow.document.write(`
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+        content="width=device-width, initial-scale=1">
+
+    <title>GYM OS - ${esc(type)} Report</title>
+
+    <style>
+
+        * {
+            box-sizing: border-box;
         }
 
-        printWindow.opener = null;
+        body {
+            margin: 0;
+            background: #edf2f9;
+            color: #14213d;
+            font-family: -apple-system, BlinkMacSystemFont,
+                "Segoe UI", Arial, sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
 
-        printWindow.document.write(`
-            <!DOCTYPE html>
-            <html>
-            <head>
-                <meta charset="UTF-8">
-                <title>GYM OS - ${type} Report</title>
+        /* STICKY TOP BAR */
 
-                <style>
-                    body {
-                        font-family: Arial, sans-serif;
-                        padding: 30px;
-                        color: #14213d;
-                    }
-                    h1 { color: #0758dc; }
-                    table {
-                        width: 100%;
-                        border-collapse: collapse;
-                        margin: 20px 0;
-                    }
-                    td, th {
-                        padding: 12px;
-                        border: 1px solid #ddd;
-                        text-align: left;
-                    }
-                    th {
-                        background: #edf4ff;
-                    }
-                    tr {
-                        break-inside: avoid;
-                    }
-                </style>
+        .preview-header {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: #10449b;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 14px 18px;
+            box-shadow: 0 4px 16px #0002;
+        }
 
-            </head>
-            <body>
+        .preview-title {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 16px;
+            font-weight: 700;
+        }
+
+        .preview-back {
+            display: grid;
+            place-items: center;
+            border: none;
+            background: transparent;
+            color: white;
+            padding: 4px;
+            cursor: pointer;
+        }
+
+        .preview-download {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            border: none;
+            background: white;
+            color: #10449b;
+            padding: 11px 15px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 750;
+            white-space: nowrap;
+            cursor: pointer;
+        }
+
+        /* REPORT DOCUMENT */
+
+        .report-paper {
+            width: calc(100% - 32px);
+            max-width: 850px;
+            margin: 24px auto;
+            padding: 32px;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 5px 25px #123b8310;
+        }
+
+        .report-brand {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #dce5f1;
+        }
+
+        .report-logo {
+            width: 48px;
+            height: 48px;
+            flex-shrink: 0;
+            display: grid;
+            place-items: center;
+            background: #1264db;
+            color: white;
+            border-radius: 13px;
+        }
+
+        .report-brand h1 {
+            margin: 0;
+            color: #123b83;
+            font-size: 24px;
+        }
+
+        .report-brand p {
+            margin: 5px 0 0;
+            font-size: 12px;
+            color: #64748b;
+        }
+
+        .report-heading {
+            margin: 24px 0;
+        }
+
+        .report-heading h2 {
+            margin: 0 0 8px;
+            font-size: 24px;
+        }
+
+        .report-heading p {
+            margin: 5px 0;
+            color: #64748b;
+            font-size: 13px;
+        }
+
+        /* FINANCIAL SUMMARY */
+
+        .report-revenue {
+            padding: 22px;
+            border-radius: 14px;
+            background: #edf4ff;
+            border: 1px solid #dce8ff;
+            margin-bottom: 12px;
+        }
+
+        .report-revenue span {
+            display: block;
+            color: #31568a;
+            font-size: 14px;
+        }
+
+        .report-revenue strong {
+            display: block;
+            margin-top: 12px;
+            font-size: clamp(26px, 6vw, 38px);
+            color: #10449b;
+            overflow-wrap: anywhere;
+        }
+
+        .report-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+        }
+
+        .report-card {
+            padding: 17px;
+            border: 1px solid #dce5f1;
+            border-radius: 12px;
+            min-width: 0;
+        }
+
+        .report-card span {
+            display: block;
+            font-size: 13px;
+            color: #64748b;
+        }
+
+        .report-card strong {
+            display: block;
+            font-size: clamp(17px, 4vw, 23px);
+            margin-top: 10px;
+            overflow-wrap: anywhere;
+        }
+
+        /* REPORT TABLES */
+
+        .report-section {
+            margin-top: 28px;
+        }
+
+        .report-section h3 {
+            font-size: 18px;
+            margin: 0 0 14px;
+        }
+
+        .report-table-wrap {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        .report-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+
+        .report-table th,
+        .report-table td {
+            padding: 13px 10px;
+            text-align: left;
+            border-bottom: 1px solid #e2e8f0;
+            overflow-wrap: anywhere;
+        }
+
+        .report-table th {
+            background: #edf4ff;
+            color: #123b83;
+        }
+
+        .report-table tr {
+            break-inside: avoid;
+        }
+
+        .report-footer {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #dce5f1;
+            text-align: center;
+            font-size: 12px;
+            color: #64748b;
+        }
+
+        /* MOBILE RESPONSIVENESS */
+
+        @media screen and (max-width: 600px) {
+
+            .preview-header {
+                padding: 12px;
+            }
+
+            .preview-title {
+                font-size: 14px;
+                gap: 7px;
+            }
+
+            .preview-download {
+                padding: 10px;
+                font-size: 12px;
+            }
+
+            .report-paper {
+                width: calc(100% - 20px);
+                margin: 12px auto;
+                padding: 17px;
+                border-radius: 13px;
+            }
+
+            .report-grid {
+                gap: 8px;
+            }
+
+            .report-card {
+                padding: 13px;
+            }
+
+            .report-heading h2 {
+                font-size: 21px;
+            }
+
+            .report-table,
+            .report-table tbody {
+                display: block;
+                width: 100%;
+            }
+
+            .report-table thead {
+                display: none;
+            }
+
+            .report-table tbody tr {
+                display: block;
+                border: 1px solid #dce5f1;
+                border-radius: 12px;
+                margin-bottom: 10px;
+                padding: 8px 12px;
+            }
+
+            .report-table td {
+                display: grid;
+                grid-template-columns: 85px minmax(0, 1fr);
+                gap: 10px;
+                padding: 9px 0;
+                text-align: right;
+                font-size: 13px;
+            }
+
+            .report-table td:last-child {
+                border-bottom: none;
+            }
+
+            .report-table td::before {
+                text-align: left;
+                color: #64748b;
+                font-weight: 500;
+            }
+
+            .payment-table td:nth-child(1)::before {
+                content: "Date";
+            }
+
+            .payment-table td:nth-child(2)::before {
+                content: "Member";
+            }
+
+            .payment-table td:nth-child(3)::before {
+                content: "Method";
+            }
+
+            .payment-table td:nth-child(4)::before {
+                content: "Amount";
+            }
+
+            .member-table td:nth-child(1)::before {
+                content: "Member";
+            }
+
+            .member-table td:nth-child(2)::before {
+                content: "Status";
+            }
+
+        }
+
+        /* FINAL A4 PDF DESIGN */
+
+        @page {
+            size: A4;
+            margin: 12mm;
+        }
+
+        @media print {
+
+            body {
+                background: white !important;
+                color: #14213d !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+
+            .preview-header {
+                display: none !important;
+            }
+
+            .report-paper {
+                width: 100%;
+                max-width: none;
+                margin: 0;
+                padding: 0;
+                border-radius: 0;
+                box-shadow: none;
+            }
+
+            .report-revenue,
+            .report-card,
+            tr {
+                break-inside: avoid;
+            }
+
+            .report-table-wrap {
+                overflow: visible;
+            }
+
+            thead {
+                display: table-header-group;
+            }
+
+            h3 {
+                break-after: avoid;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+    <header class="preview-header">
+
+        <div class="preview-title">
+
+            <button class="preview-back"
+                aria-label="Close report preview"
+                onclick="window.close()">
+
+                <svg width="22" height="22"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round">
+
+                    <path d="M19 12H5m7-7-7 7 7 7"/>
+
+                </svg>
+
+            </button>
+
+            Report Preview
+
+        </div>
+
+        <button class="preview-download"
+            onclick="window.print()">
+
+            <svg width="17" height="17"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round">
+
+                <path d="M12 3v12m-5-5 5 5 5-5"/>
+                <path d="M4 16v4h16v-4"/>
+
+            </svg>
+
+            Download PDF
+
+        </button>
+
+    </header>
+
+    <main class="report-paper">
+
+        <div class="report-brand">
+
+            <div class="report-logo">
+
+                <svg width="29" height="29"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round">
+
+                    <path d="M3 9v6M7 5v14M17 5v14M21 9v6M7 12h10"/>
+
+                </svg>
+
+            </div>
+
+            <div>
 
                 <h1>GYM OS</h1>
-                <h2>${type} Report</h2>
-                <p>Revenue period: ${monthLabel(selectedMonth)}</p>
-                <p>Membership figures reflect current status.</p>
 
-                ${["Full", "Revenue"].includes(type) ? `
-                    <h3>Financial Summary</h3>
-                    <p>Total Revenue: ${money(data.revenue)}</p>
-                    <p>Cash Received: ${money(data.cash)}</p>
-                    <p>UPI Received: ${money(data.upi)}</p>
-                    <p>Current Pending Fees: ${money(data.pending)}</p>
-                ` : ""}
+                <p>Financial & Membership Report</p>
 
-                ${["Full", "Payment"].includes(type) ? `
-                    <h3>Payment Records</h3>
-                    <table>
-                        <tr>
-                            <th>Date</th>
-                            <th>Member</th>
-                            <th>Method</th>
-                            <th>Amount</th>
-                        </tr>
-                        ${paymentRows}
+            </div>
+
+        </div>
+
+        <div class="report-heading">
+
+            <h2>${esc(type)} Report</h2>
+
+            <p>${esc(monthLabel(selectedMonth))}</p>
+
+            <p>Membership figures reflect current status.</p>
+
+        </div>
+
+        ${["Full", "Revenue"].includes(type) ? `
+
+            <div class="report-revenue">
+
+                <span>Money Received</span>
+
+                <strong>${money(data.revenue)}</strong>
+
+            </div>
+
+            <div class="report-grid">
+
+                <div class="report-card">
+                    <span>Cash Revenue</span>
+                    <strong>${money(data.cash)}</strong>
+                </div>
+
+                <div class="report-card">
+                    <span>UPI Revenue</span>
+                    <strong>${money(data.upi)}</strong>
+                </div>
+
+                <div class="report-card">
+                    <span>Pending Fees</span>
+                    <strong>${money(data.pending)}</strong>
+                </div>
+
+                <div class="report-card">
+                    <span>Total Members</span>
+                    <strong>${data.members.length}</strong>
+                </div>
+
+            </div>
+
+        ` : ""}
+
+        ${["Full", "Payment"].includes(type) ? `
+
+            <section class="report-section">
+
+                <h3>Payment Records</h3>
+
+                <div class="report-table-wrap">
+
+                    <table class="report-table payment-table">
+
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Member</th>
+                                <th>Method</th>
+                                <th>Amount</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            ${paymentRows}
+                        </tbody>
+
                     </table>
-                ` : ""}
 
-                ${["Full", "Member", "Expiry"].includes(type) ? `
-                    <h3>Membership Records</h3>
-                    <table>
-                        <tr>
-                            <th>Member</th>
-                            <th>Status</th>
-                        </tr>
-                        ${memberTable}
+                    ${!payments.length
+                        ? "<p>No payment records found.</p>"
+                        : ""}
+
+                </div>
+
+            </section>
+
+        ` : ""}
+
+        ${["Full", "Member", "Expiry"].includes(type) ? `
+
+            <section class="report-section">
+
+                <h3>Membership Records</h3>
+
+                <div class="report-table-wrap">
+
+                    <table class="report-table member-table">
+
+                        <thead>
+                            <tr>
+                                <th>Member</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            ${memberTable}
+                        </tbody>
+
                     </table>
-                ` : ""}
 
-                <p>Generated by GYM OS</p>
+                    ${!members.length
+                        ? "<p>No membership records found.</p>"
+                        : ""}
 
-            </body>
-            </html>
-        `);
+                </div>
 
-        printWindow.document.close();
-        printWindow.focus();
-        printWindow.print();
+            </section>
+
+        ` : ""}
+
+        <footer class="report-footer">
+
+            Generated by GYM OS
+
+        </footer>
+
+    </main>
+
+</body>
+
+</html>
+`);
+
+printWindow.document.close();
+printWindow.focus();
     };
 
    renderFinancialReports = function () {
@@ -19577,7 +20270,30 @@ render = function (...args) {
             '#app input[type="month"]'
         ).forEach(input => {
 
-            if (input.id === "gtReportMonth") return;
+           if (input.id === "gtReportMonth") return;
+
+/* Owner Reports — prevent duplicate month button */
+
+const ownerPicker = input.closest(".gor-month-picker");
+
+if (ownerPicker) {
+
+    ownerPicker.querySelectorAll(
+        ".gym-report-month-button"
+    ).forEach(button => button.remove());
+
+    input.classList.remove("gym-report-month-original");
+
+    ownerPicker.onclick = event => {
+
+        event.preventDefault();
+
+        openReportMonthPicker(input);
+
+    };
+
+    return;
+}
 
             let button = input.previousElementSibling;
 
@@ -21469,5 +22185,350 @@ window.openGymDeleteMember = function (memberId) {
         }
 
     };
+
+})();
+/* =========================================
+   GYM OS — SHARE DASHBOARD GLASS POPUP
+========================================= */
+
+window.openGymSharePopup = async function () {
+
+    if (document.getElementById("gymSharePopup")) return;
+
+    const session = captureSettingsSession();
+
+    const popup = document.createElement("dialog");
+
+    popup.id = "gymSharePopup";
+
+    popup.setAttribute("aria-labelledby", "gspTitle");
+
+    popup.innerHTML = `
+        <div class="gsp-panel">
+
+            <button type="button"
+        class="gsp-close gsp-close-fixed"
+        aria-label="Close">
+
+    <svg viewBox="0 0 24 24"
+         fill="none"
+         stroke="currentColor"
+         stroke-width="2"
+         stroke-linecap="round"
+         aria-hidden="true">
+
+        <path d="M6 6L18 18M18 6L6 18"/>
+
+    </svg>
+
+</button>
+            <div class="gsp-icon">
+                <svg viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.7"
+                    stroke-linecap="round">
+                    <circle cx="9" cy="7" r="4"/>
+                    <path d="M2 21v-3a7 7 0 0 1 14 0v3"/>
+                    <path d="M17 3a4 4 0 0 1 0 8
+                             M22 21v-3a6 6 0 0 0-4-6"/>
+                </svg>
+            </div>
+
+            <h2 id="gspTitle">Share Dashboard</h2>
+
+            <p class="gsp-description">
+                Invite your gym trainers to access your gym.
+            </p>
+
+            <div class="gsp-code-box">
+
+                <label>Your Gym Code</label>
+
+                <div class="gsp-code-row">
+
+                    <strong id="gspCode">Loading...</strong>
+
+                    <button id="gspCopy" type="button"
+                        aria-label="Copy Gym Code" disabled>
+
+                        <svg viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="1.8">
+                            <rect x="8" y="3" width="12"
+                                height="15" rx="2"/>
+                            <path d="M16 21H5V7"/>
+                        </svg>
+
+                    </button>
+
+                </div>
+
+            </div>
+
+            <div class="gsp-actions">
+
+             <button id="gspWhatsApp" disabled>
+
+    <svg class="gsp-wa-original"
+         viewBox="0 0 24 24"
+         xmlns="http://www.w3.org/2000/svg">
+
+        <path fill="#25D366"
+              d="M12 0a12 12 0 0 0-10.4 18L0 24l6.2-1.6A12 12 0 1 0 12 0Z"/>
+
+        <path fill="#FFFFFF"
+              d="M12 3a9 9 0 0 0-7.7 13.7L3 21l4.4-1.2A9 9 0 1 0 12 3Zm0 1.6a7.4 7.4 0 1 1-4.3 13.5l-.3-.2-2.2.6.6-2.2-.2-.3A7.4 7.4 0 0 1 12 4.6Z"/>
+
+        <path fill="#FFFFFF"
+              d="M8.5 7.5c-.3 0-.6.1-.8.4-.3.3-.9.9-.9 2.1s.9 2.4 1 2.6c.1.2 1.8 2.9 4.5 4 .6.3 1.1.4 1.5.5.6.2 1.2.1 1.6 0 .5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.1-1.2-.1-.1-.3-.2-.6-.3l-1.8-.9c-.3-.1-.5-.2-.7.1l-.9 1c-.2.2-.4.2-.7.1-1.5-.7-2.6-1.6-3.4-3-.2-.3 0-.5.1-.6l.6-.7c.1-.2.2-.4.1-.6L9 7.9c-.1-.3-.3-.4-.5-.4Z"/>
+
+    </svg>
+
+    <small>WhatsApp</small>
+
+</button>
+                <button id="gspLink" disabled>
+                    <svg viewBox="0 0 24 24"
+                        fill="none" stroke="currentColor"
+                        stroke-width="1.8"
+                        stroke-linecap="round">
+                        <path d="M10 13a4 4 0 0 0 6 0l4-4
+                        a4 4 0 0 0-6-6l-2 2"/>
+                        <path d="M14 11a4 4 0 0 0-6 0l-4 4
+                        a4 4 0 0 0 6 6l2-2"/>
+                    </svg>
+                    <small>Copy Link</small>
+                </button>
+
+                <button id="gspMore" disabled>
+                    <svg viewBox="0 0 24 24"
+                        fill="none" stroke="currentColor"
+                        stroke-width="1.8">
+                        <circle cx="18" cy="5" r="3"/>
+                        <circle cx="6" cy="12" r="3"/>
+                        <circle cx="18" cy="19" r="3"/>
+                        <path d="m9 10 6-4M9 14l6 4"/>
+                    </svg>
+                    <small>More</small>
+                </button>
+
+            </div>
+
+            <div class="gsp-info">
+                <span>ⓘ</span>
+                <p>
+                    Share this code with your trainer.
+                    They can join your gym using
+                    the Join Gym option.
+                </p>
+            </div>
+
+            <small id="gspMessage" role="status"></small>
+
+            <button type="button" id="gspManage">
+                Manage Access & Requests
+            </button>
+
+        </div>
+    `;
+
+    document.body.appendChild(popup);
+
+    const find = selector => popup.querySelector(selector);
+
+    let gymCode = "";
+
+    const appLink =
+        "https://tight-truth-8605.aryandhiman6395.workers.dev/";
+
+    function valid() {
+        return popup.isConnected &&
+            popup.open &&
+            isSettingsSessionValid(session);
+    }
+
+    function closePopup() {
+        popup.close();
+        popup.remove();
+    }
+
+    popup.addEventListener("close", () => popup.remove());
+
+    find(".gsp-close").onclick = closePopup;
+
+    popup.addEventListener("click", event => {
+        if (event.target === popup) closePopup();
+    });
+
+    find("#gspManage").onclick = () => {
+        closePopup();
+        go("Share Dashboard");
+    };
+
+    popup.showModal();
+
+    function message(text) {
+        if (valid()) {
+            find("#gspMessage").textContent = text;
+        }
+    }
+
+    function shareText() {
+        return "Join my gym on GYM OS.\n\n" +
+            "Gym Code: " + gymCode +
+            "\n\n" + appLink;
+    }
+
+    async function copyText(text, successMessage) {
+
+        if (!valid() || !gymCode) return;
+
+        try {
+            await navigator.clipboard.writeText(text);
+            message(successMessage);
+        } catch {
+            if (valid()) prompt("Copy:", text);
+        }
+    }
+
+    find("#gspCopy").onclick = () => {
+        copyText(gymCode, "Gym Code copied!");
+    };
+
+    find("#gspLink").onclick = () => {
+        copyText(appLink, "App link copied!");
+    };
+
+    find("#gspWhatsApp").onclick = () => {
+
+        if (!valid() || !gymCode) return;
+
+        window.open(
+            "https://wa.me/?text=" +
+            encodeURIComponent(shareText()),
+            "_blank",
+            "noopener,noreferrer"
+        );
+    };
+
+    find("#gspMore").onclick = async () => {
+
+        if (!valid() || !gymCode) return;
+
+        try {
+
+            if (navigator.share) {
+
+                await navigator.share({
+                    title: "Join my gym",
+                    text: shareText()
+                });
+
+            } else {
+                await copyText(
+                    shareText(),
+                    "Invitation copied!"
+                );
+            }
+
+        } catch (error) {
+
+            if (error.name !== "AbortError") {
+                await copyText(
+                    shareText(),
+                    "Invitation copied!"
+                );
+            }
+        }
+    };
+
+    /* LOAD REAL GYM CODE */
+
+    try {
+
+        const result = await gymShareRequest(
+    "/api/team/share-dashboard",
+    true
+);
+
+        if (!valid()) return;
+
+        if (!result.success || !result.gymId) {
+            throw new Error("Gym Code unavailable");
+        }
+
+        gymCode = result.gymId;
+
+        find("#gspCode").textContent = gymCode;
+
+        popup.querySelectorAll("button[disabled]")
+            .forEach(button => {
+                button.disabled = false;
+            });
+
+    } catch (error) {
+
+        if (!valid()) return;
+
+        find("#gspCode").textContent = "Unavailable";
+
+        message("Unable to load Gym Code.");
+
+    }
+};
+/* GYM OS — SHARE POPUP AUTO SCROLL LOCK */
+
+(() => {
+
+    function syncSharePopupScroll() {
+
+        const popup = document.getElementById("gspWhatsApp");
+
+        const isOpen = !!(
+            popup &&
+            popup.getClientRects().length &&
+            getComputedStyle(popup).visibility !== "hidden"
+        );
+
+        document.documentElement.classList.toggle(
+            "gsp-scroll-lock", isOpen
+        );
+
+        document.body.classList.toggle(
+            "gsp-scroll-lock", isOpen
+        );
+
+    }
+
+    const observer = new MutationObserver(
+        syncSharePopupScroll
+    );
+
+    observer.observe(document.body, {
+        childList: true,
+        subtree: true,
+        attributes: true,
+        attributeFilter: ["class", "style", "hidden"]
+    });
+
+    document.addEventListener("touchmove", (e) => {
+
+        if (document.body.classList.contains("gsp-scroll-lock")) {
+            if (e.cancelable) e.preventDefault();
+        }
+
+    }, { passive: false });
+
+    document.addEventListener("wheel", (e) => {
+
+        if (document.body.classList.contains("gsp-scroll-lock")) {
+            if (e.cancelable) e.preventDefault();
+        }
+
+    }, { passive: false });
+
+    syncSharePopupScroll();
 
 })();
