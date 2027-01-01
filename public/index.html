@@ -1,4 +1,39 @@
 <!doctype html><html lang="en"><head>
+    <!-- GYM OS — DEVICE ACCESS CONFIGURATION -->
+
+<script>
+
+    (function () {
+
+        /* =====================================
+           DESKTOP DASHBOARD FEATURE FLAG
+        ===================================== */
+
+        const DESKTOP_APP_ENABLED = false;
+
+
+        /* DETECT MOBILE DEVICES */
+
+        const userAgent = navigator.userAgent || "";
+
+        const isMobileDevice =
+            /Android.*Mobile|iPhone|iPod|Windows Phone/i
+                .test(userAgent) ||
+
+            navigator.userAgentData?.mobile === true;
+
+
+        /* DESKTOP ACCESS REDIRECT */
+
+        if (!DESKTOP_APP_ENABLED && !isMobileDevice) {
+
+            window.location.replace("/desktop.html");
+
+        }
+
+    })();
+
+</script>
   <style>
     html.gym-auth-restoring {
         background: #124cb3 !important;
@@ -10,21 +45,194 @@
         pointer-events: none !important;
     }
 
-    #gymStartupLoader {
-        display: none;
-        position: fixed;
-        inset: 0;
-        width: 100%;
-        height: 100%;
-        height: 100dvh;
-        border: none;
-        background: #124cb3;
-        z-index: 2147483647;
+  
+html.gym-auth-restoring {
+    background: #000000 !important;
+}
+
+html.gym-auth-restoring #gate,
+html.gym-auth-restoring #workspace {
+    visibility: hidden !important;
+    pointer-events: none !important;
+}
+
+#gymStartupLoader {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100dvh;
+    display: grid;
+    place-items: center;
+    background: #000000;
+    z-index: 2147483647;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity .55s ease, visibility 0s linear .55s;
+}
+
+html.gym-auth-restoring #gymStartupLoader {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transition: opacity .25s ease, visibility 0s;
+}
+
+.gym-loader-content {
+    width: min(340px, 86vw);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+}
+
+.gym-infinity {
+    display: block;
+    width: min(245px, 68vw);
+    height: auto;
+    overflow: visible;
+    margin-bottom: 18px;
+    filter: drop-shadow(0 0 9px #087bff);
+}
+
+.gym-infinity-base {
+    fill: none;
+    stroke: #102b4d;
+    stroke-width: 3;
+}
+
+.gym-infinity-glow {
+    fill: none;
+    stroke: #168bff;
+    stroke-width: 8;
+    stroke-linecap: round;
+    stroke-dasharray: 150 850;
+    animation: gymInfinityTravel 2.2s linear infinite;
+    filter: drop-shadow(0 0 8px #087bff);
+}
+
+.gym-infinity-light {
+    fill: none;
+    stroke: #eaf7ff;
+    stroke-width: 3.2;
+    stroke-linecap: round;
+    stroke-dasharray: 42 958;
+    animation: gymInfinityTravel 2.2s linear infinite;
+}
+
+@keyframes gymInfinityTravel {
+    to { stroke-dashoffset: -1000; }
+}
+
+/* GYM OS BRANDING */
+
+
+/* GYM OS — TECH FRAME TYPOGRAPHY */
+
+
+/* GYM OS — TECH FRAME FINAL DESIGN */
+
+.gym-loader-title {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    white-space: nowrap;
+
+    font-family: Arial, sans-serif;
+    font-size: 39px;
+    font-weight: 900;
+    font-style: italic;
+    letter-spacing: -1.5px;
+    line-height: 1.2;
+
+    color: #ffffff;
+    margin: 0;
+}
+
+.gym-loader-title span {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    color: #079cff;
+    font-size: 39px;
+    font-weight: 900;
+    font-style: italic;
+
+    min-width: 91px;
+    padding: 1px 12px 3px;
+    margin: 0;
+
+    border: 2.5px solid #078fff;
+    border-radius: 10px;
+
+    background: linear-gradient(
+        135deg,
+        #087dff22,
+        #00b7ff12
+    );
+
+    box-shadow:
+        0 0 12px #087bff35,
+        inset 0 0 12px #087bff15;
+
+    transform: skew(-9deg);
+}
+
+.gym-loader-caption {
+    color: #8ca9c9;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 1.5px;
+    margin-top: 10px;
+}
+
+
+.gym-loader-caption {
+    color: #8ca9c9;
+    font-family: Arial, sans-serif;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 1.5px;
+    margin-top: 10px;
+}
+
+/* ANIMATED PROGRESS BAR */
+
+.gym-loader-progress {
+    width: 190px;
+    height: 3px;
+    margin-top: 27px;
+    border-radius: 10px;
+    background: #102b4d;
+    overflow: hidden;
+}
+
+
+.gym-loader-progress-fill {
+    display: block;
+    width: 35%;
+    height: 100%;
+    border-radius: 20px;
+    background: #168bff;
+    box-shadow: 0 0 10px #168bff;
+
+    animation: gymLineMove 1.15s ease-in-out infinite !important;
+}
+
+@keyframes gymLineMove {
+    0% {
+        transform: translateX(-110%);
     }
 
-    html.gym-auth-restoring #gymStartupLoader {
-        display: block !important;
+    100% {
+        transform: translateX(290%);
     }
+}
+
+
 </style>
 
 <script>
@@ -63,31 +271,188 @@
   <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
     <meta charset="utf-8"><meta name="viewport"
     content="width=device-width, initial-scale=1.0, viewport-fit=cover"><title>GYM OS — Owner dashboard</title><link rel="stylesheet" href="style.css">
-<link rel="stylesheet" href="mobile.css?v=26">
-<link rel="stylesheet" href="auth-blue.css?v100"><style>
-    #gate[hidden],
-    #workspace[hidden],
-    #gymIntro {
-        display: none !important;
-    }
+<link rel="stylesheet" href="mobile.css?v=31">
+<link rel="stylesheet" href="auth-blue.css?v100">
 
-    #gate #login .pa-heading {
-        display: none !important;
-    }
 
-    #gate,
-    #gate .pa-container,
-    #gate .pa-card {
-        animation: none !important;
-    }
-</style></head><body>
+/* GYM OS STARTUP LOADER */
 
-<iframe
-    id="gymStartupLoader"
-    src="/startup-loader.html"
-    title="GYM OS Loading"
-    tabindex="-1">
-</iframe>
+html.gym-auth-restoring {
+    background: #000000 !important;
+}
+
+html.gym-auth-restoring #gate,
+html.gym-auth-restoring #workspace {
+    visibility: hidden !important;
+    pointer-events: none !important;
+}
+
+#gymStartupLoader {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    height: 100dvh;
+    display: grid;
+    place-items: center;
+    background: #000000;
+    z-index: 2147483647;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity .55s ease, visibility 0s linear .55s;
+}
+
+html.gym-auth-restoring #gymStartupLoader {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transition: opacity .25s ease, visibility 0s;
+}
+
+.gym-loader-content {
+    width: min(340px, 86vw);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+}
+
+.gym-infinity {
+    display: block;
+    width: min(245px, 68vw);
+    height: auto;
+    overflow: visible;
+    margin-bottom: 18px;
+    filter: drop-shadow(0 0 9px #087bff);
+}
+
+.gym-infinity-base {
+    fill: none;
+    stroke: #102b4d;
+    stroke-width: 3;
+}
+
+.gym-infinity-glow {
+    fill: none;
+    stroke: #168bff;
+    stroke-width: 8;
+    stroke-linecap: round;
+    stroke-dasharray: 150 850;
+    animation: gymInfinityTravel 2.2s linear infinite;
+    filter: drop-shadow(0 0 8px #087bff);
+}
+
+.gym-infinity-light {
+    fill: none;
+    stroke: #eaf7ff;
+    stroke-width: 3.2;
+    stroke-linecap: round;
+    stroke-dasharray: 42 958;
+    animation: gymInfinityTravel 2.2s linear infinite;
+}
+
+@keyframes gymInfinityTravel {
+    to {
+        stroke-dashoffset: -1000;
+    }
+}
+
+/* TECH FRAME BRANDING */
+
+.gym-loader-title {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    white-space: nowrap;
+    font-family: Arial, sans-serif;
+    font-size: 39px;
+    font-weight: 900;
+    font-style: italic;
+    letter-spacing: -1.5px;
+    line-height: 1.2;
+    color: #ffffff;
+    margin: 0;
+}
+
+.gym-loader-title span {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: #079cff;
+    font-size: 39px;
+    font-weight: 900;
+    font-style: italic;
+    min-width: 91px;
+    padding: 1px 12px 3px;
+    border: 2.5px solid #078fff;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #087dff22, #00b7ff12);
+    box-shadow: 0 0 12px #087bff35, inset 0 0 12px #087bff15;
+    transform: skew(-9deg);
+}
+
+/* LOADING TEXT FADE */
+
+.gym-loader-caption {
+    color: #8ca9c9;
+    font-family: Arial, sans-serif;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 1.5px;
+    margin-top: 10px;
+    animation: gymTextFade 1.8s ease-in-out infinite;
+}
+
+@keyframes gymTextFade {
+    0%, 100% {
+        opacity: .25;
+    }
+    50% {
+        opacity: 1;
+    }
+}
+
+</head><body>
+
+
+<div id="gymStartupLoader"
+     role="status"
+     aria-label="GYM OS loading">
+
+    <div class="gym-loader-content">
+
+        <svg class="gym-infinity"
+             viewBox="0 0 240 120"
+             xmlns="http://www.w3.org/2000/svg"
+             aria-hidden="true">
+
+            <path class="gym-infinity-base"
+                d="M120 60 C98 34 75 24 57 34 C31 49 31 71 57 86 C75 96 98 86 120 60 C142 34 165 24 183 34 C209 49 209 71 183 86 C165 96 142 86 120 60"/>
+
+            <path class="gym-infinity-glow"
+                pathLength="1000"
+                d="M120 60 C98 34 75 24 57 34 C31 49 31 71 57 86 C75 96 98 86 120 60 C142 34 165 24 183 34 C209 49 209 71 183 86 C165 96 142 86 120 60"/>
+
+            <path class="gym-infinity-light"
+                pathLength="1000"
+                d="M120 60 C98 34 75 24 57 34 C31 49 31 71 57 86 C75 96 98 86 120 60 C142 34 165 24 183 34 C209 49 209 71 183 86 C165 96 142 86 120 60"/>
+
+        </svg>
+
+        <div class="gym-loader-title">
+            GYM <span>OS</span>
+        </div>
+
+        <div class="gym-loader-caption">
+            Loading your workspace...
+        </div>
+    </div>
+
+</div>
+
 
 <!-- GYM OS BRAND INTRO -->
 
