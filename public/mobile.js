@@ -1941,6 +1941,104 @@ function openMemberDetails(memberId) {
 
     function mobilePayments() {
 
+        if (
+    document.documentElement.getAttribute("data-gym-theme")
+    !== "black"
+) {
+
+    const pending = db.members
+        .map(m => currentPayment(m))
+        .filter(p => p && !paymentPaid(p));
+
+    const outstanding = pending.reduce(
+        (total, p) => total + Number(p.dueAmount || 0),
+        0
+    );
+
+    $("#app").innerHTML = `
+        <div class="op-payment-page">
+
+            <section class="op-balance">
+                <span>Outstanding Balance</span>
+
+                <strong>${money(outstanding)}</strong>
+
+                <small>
+                    ${pending.length} pending
+                    ${pending.length === 1 ? "payment" : "payments"}
+                </small>
+            </section>
+
+            <h2 class="op-title">Collect Payments</h2>
+
+            <div class="op-list">
+
+                ${pending.length ? pending.map(p => {
+
+                    const m = paymentMember(p);
+                    const name = m?.name || "Member";
+
+                    return `
+                        <div class="op-row">
+
+                            <div class="op-avatar">
+                                ${esc(name.charAt(0).toUpperCase())}
+                            </div>
+
+                            <div class="op-info">
+
+                                <strong>${esc(name)}</strong>
+
+                                <small>
+                                    ${p.type === "Renewal"
+                                        ? "Renewal due"
+                                        : "Pending"}
+                                    · ${money(p.dueAmount)}
+                                </small>
+
+                            </div>
+
+                            <button type="button"
+                                class="op-collect"
+                                data-op-payment="${esc(p.id)}">
+
+                                Collect
+
+                            </button>
+
+                        </div>
+                    `;
+
+                }).join("") : `
+
+                    <div class="op-empty">
+                        <strong>All payments cleared</strong>
+                        <small>No pending payments.</small>
+                    </div>
+
+                `}
+
+            </div>
+
+            <div id="opPaymentExtras" hidden></div>
+
+        </div>
+    `;
+
+    document.querySelectorAll("[data-op-payment]")
+        .forEach(button => {
+
+            button.onclick = () => {
+                openPaymentDetails(
+                    button.dataset.opPayment
+                );
+            };
+
+        });
+
+    return;
+}
+
         const visiblePayments = db.payments.filter(p =>
     paymentPaid(p) ||
     db.members.some(m => m.id === p.memberId)
@@ -12752,7 +12850,19 @@ monthTrigger.onclick = () => {
 
     if (!trainerSessionValid(session)) return;
 
-    if (document.getElementById("gtMonthPicker")) return;
+   const existingPicker =
+    document.getElementById("gtMonthPicker");
+
+if (existingPicker) {
+
+    existingPicker.remove();
+
+    workspace.classList.remove(
+        "gt-month-picker-open"
+    );
+
+    return;
+}
 
     let pickerYear = selectedYear;
     let pickerValue = selected;
@@ -12912,7 +13022,7 @@ monthTrigger.onclick = () => {
 
     function applyMonth(value) {
 
-        closeMonthPicker();
+
 
         if (!trainerSessionValid(session)) return;
 
@@ -18670,6 +18780,39 @@ go = function (nextPage) {
 
             </div>
 
+            <!-- TOTAL LIFETIME RECEIVED -->
+
+<div class="gor-card gor-lifetime">
+
+    <div class="gor-lifetime-content">
+
+        <span>Total Received</span>
+
+        <strong>
+            ${formatAmount(sum(data.paid))}
+        </strong>
+
+        <small>Lifetime revenue</small>
+
+    </div>
+
+    <svg viewBox="0 0 24 24"
+         fill="none"
+         stroke="currentColor"
+         stroke-width="1.8"
+         stroke-linecap="round"
+         stroke-linejoin="round"
+         aria-hidden="true">
+
+        <rect x="3" y="6"
+              width="18" height="15" rx="3"/>
+
+        <path d="m4 6 13-4 2 4"/>
+        <path d="M21 11h-6v5h6"/>
+
+    </svg>
+
+</div>
 
             <!-- OWNER REPORT DOWNLOAD -->
 
@@ -19276,7 +19419,7 @@ printWindow.document.write(`
         content="width=device-width, initial-scale=1">
 
     <title>GYM OS - ${esc(type)} Report</title>
-
+<script src="${window.location.origin}/html2pdf.bundle.min.js"><\/script>
     <style>
 
         * {
@@ -19679,7 +19822,7 @@ printWindow.document.write(`
         </div>
 
         <button class="preview-download"
-            onclick="window.print()">
+            onclick="downloadGymReportPDF()">
 
             <svg width="17" height="17"
                 viewBox="0 0 24 24"
@@ -19849,7 +19992,97 @@ printWindow.document.write(`
 
         </footer>
 
-    </main>
+   </main>
+
+<script>
+
+    async function downloadGymReportPDF() {
+
+        const button = document.querySelector(
+            ".preview-download"
+        );
+
+        const report = document.querySelector(
+            ".report-paper"
+        );
+
+        const originalContent = button.innerHTML;
+
+        if (typeof html2pdf === "undefined") {
+
+            alert(
+                "PDF service could not load. Please check your internet connection and reopen the report."
+            );
+
+            return;
+        }
+
+        button.disabled = true;
+        button.textContent = "Generating PDF...";
+
+        try {
+
+            await document.fonts.ready;
+
+            const options = {
+
+                margin: 8,
+
+                filename:
+                    "GYM-OS-${esc(type)}-${selectedMonth}.pdf",
+
+                image: {
+                    type: "jpeg",
+                    quality: 0.98
+                },
+
+                html2canvas: {
+                    scale: 2,
+                    useCORS: true,
+                    backgroundColor: "#ffffff",
+                    scrollY: 0
+                },
+
+                jsPDF: {
+                    unit: "mm",
+                    format: "a4",
+                    orientation: "portrait"
+                },
+
+                pagebreak: {
+                    mode: ["css", "legacy"],
+                    avoid: [
+                        "tr",
+                        ".report-card",
+                        ".report-revenue"
+                    ]
+                }
+
+            };
+
+            await html2pdf()
+                .set(options)
+                .from(report)
+                .save();
+
+        } catch (error) {
+
+            console.error("PDF download failed:", error);
+
+            alert(
+                "Unable to download PDF. Please try again."
+            );
+
+        } finally {
+
+            button.disabled = false;
+            button.innerHTML = originalContent;
+
+        }
+
+    }
+
+<\/script>
 
 </body>
 
@@ -20101,7 +20334,19 @@ render = function (...args) {
 
     function openReportMonthPicker(input) {
 
-        if (document.getElementById("gymMonthPopup")) return;
+        const existingPopup =
+    document.getElementById("gymMonthPopup");
+
+if (existingPopup) {
+
+    if (existingPopup.open) {
+        existingPopup.close();
+    }
+
+    existingPopup.remove();
+
+    return;
+}
 
         const today = new Date();
 
@@ -20198,6 +20443,21 @@ render = function (...args) {
         });
 
         popup.querySelector("#gmpClose").onclick = closePicker;
+
+        /* Close date picker on outside tap */
+
+popup.addEventListener("click", event => {
+
+    if (!event.target.closest(".gmp-sheet")) {
+
+        event.preventDefault();
+        event.stopPropagation();
+
+        
+
+    }
+
+});
 
         popup.querySelector("#gmpPrev").onclick = () => {
             firstYear -= 4;
