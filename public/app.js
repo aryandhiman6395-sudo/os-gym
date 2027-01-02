@@ -648,9 +648,21 @@ function renderPayments() {
 
     const rows = visiblePayments
         .filter(p =>
-            paymentFilter === "All" ||
-            (paymentFilter === "Paid" && paymentPaid(p)) ||
-            (paymentFilter === "Unpaid" && !paymentPaid(p))
+           paymentFilter === "All" ||
+
+(paymentFilter === "Paid" && paymentPaid(p)) ||
+
+(paymentFilter === "Unpaid" && !paymentPaid(p)) ||
+
+(window.innerWidth >= 768 &&
+    paymentFilter === "Cash" &&
+    paymentPaid(p) &&
+    p.method === "Cash") ||
+
+(window.innerWidth >= 768 &&
+    paymentFilter === "UPI" &&
+    paymentPaid(p) &&
+    p.method === "UPI")
         )
         .slice()
         .reverse()
@@ -4936,37 +4948,91 @@ layout.append(accountPanel);
 
         `;
 
-        const pendingCard = stats.lastElementChild;
+        /* DESKTOP — FINANCIAL CARD NAVIGATION */
 
-        pendingCard.classList.add("dt-pending-card");
+const financeActions = [
 
-        pendingCard.setAttribute("role", "button");
+    {
+        label: "Open Revenue Report",
+        action: () => {
+            go("Reports");
+        }
+    },
 
-        pendingCard.tabIndex = 0;
-
-        function openPending() {
-
-            if (!desktop.matches) return;
-
-            paymentFilter = "Unpaid";
-
+    {
+        label: "Open Cash Payments",
+        action: () => {
+            paymentFilter = "Cash";
             go("Payments");
+        }
+    },
+
+    {
+        label: "Open UPI Payments",
+        action: () => {
+            paymentFilter = "UPI";
+            go("Payments");
+        }
+    },
+
+    {
+        label: "Open Pending Fees",
+        action: () => {
+            paymentFilter = "Unpaid";
+            go("Payments");
+        }
+    }
+
+];
+
+Array.from(stats.children).forEach((card, index) => {
+
+    const config = financeActions[index];
+
+    if (!config) return;
+
+    card.classList.remove("dt-pending-card");
+    card.classList.add("dt-finance-clickable");
+
+    card.setAttribute("role", "button");
+    card.setAttribute("aria-label", config.label);
+    card.tabIndex = 0;
+
+    card.insertAdjacentHTML("beforeend", `
+        <span class="dt-finance-arrow">
+            <svg viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round">
+
+                <path d="m9 18 6-6-6-6"/>
+
+            </svg>
+        </span>
+    `);
+
+    card.onclick = () => {
+
+        if (!desktop.matches) return;
+
+        config.action();
+
+    };
+
+    card.onkeydown = e => {
+
+        if (e.key === "Enter" || e.key === " ") {
+
+            e.preventDefault();
+            card.click();
 
         }
 
-        pendingCard.onclick = openPending;
+    };
 
-        pendingCard.onkeydown = function (e) {
-
-            if (e.key === "Enter" || e.key === " ") {
-
-                e.preventDefault();
-
-                openPending();
-
-            }
-
-        };
+});
 
         const heading = document.createElement("h2");
 
@@ -6136,24 +6202,61 @@ async function changeRole() {
 
     });
 
-    /* TRAINER JOIN FORM */
+   /* TRAINER JOIN FORM */
 
-    joinForm.onsubmit = function (event) {
+joinForm.onsubmit = async function (event) {
 
-        event.preventDefault();
+    event.preventDefault();
 
-        const code = codeInput.value
-            .trim()
-            .toUpperCase();
+    const code = codeInput.value
+        .trim()
+        .toUpperCase();
 
-        if (!/^GYM-[A-F0-9]{8}$/.test(code)) {
+    if (!/^GYM-[A-F0-9]{8}$/.test(code)) {
 
-            message.textContent =
-                "Enter a valid Gym ID.";
+        message.textContent =
+            "Enter a valid Gym ID.";
 
-            return;
+        return;
+
+    }
+
+    const button = joinForm.querySelector(
+        'button[type="submit"]'
+    );
+
+    if (button) button.disabled = true;
+
+    message.textContent = "Verifying Gym ID...";
+
+    try {
+
+        const response = await fetch(
+            "/api/trainer/verify-gym",
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({ code })
+            }
+        );
+
+        const result = await response.json();
+
+        if (!response.ok || !result.found) {
+
+            throw new Error(
+                result.message ||
+                "Gym not found. Check your Gym ID."
+            );
 
         }
+
+        if (
+            getSavedRole() !== "trainer" ||
+            gate.dataset.grsView !== "trainer"
+        ) return;
 
         localStorage.setItem(
             ROLE_KEY,
@@ -6165,8 +6268,21 @@ async function changeRole() {
             code
         );
 
-        window.signInTrainerWithGoogle(code);
-    };
+        showRoleScreen("owner");
+
+        showAuthView("login");
+
+    } catch (error) {
+
+        message.textContent = error.message;
+
+    } finally {
+
+        if (button) button.disabled = false;
+
+    }
+
+};
 
     /* RESTORE ROLE AFTER REFRESH */
 
@@ -6320,3 +6436,1717 @@ function showRenewalPaymentPending() {
     document.body.style.overflow = "hidden";
 
 }
+/* =========================================
+   GYM OS — DESKTOP MEMBERS GLASS DESIGN
+   DESIGN 02 — CLICKABLE SUMMARY PAGES
+   DESKTOP ONLY
+========================================= */
+
+(function () {
+
+    const desktop = window.matchMedia(
+        "(min-width: 768px)"
+    );
+
+    const originalMembers = renderPremiumMembers;
+
+    let section = "Main";
+    let selectedTab = "Active";
+    let search = "";
+    let currentPage = 1;
+
+    const pageSize = 10;
+
+    function memberState(m) {
+
+        return ["Active", "Expiring"].includes(status(m))
+            ? "Active"
+            : "Inactive";
+
+    }
+
+    function getMembers(type) {
+
+        return db.members.filter(m => {
+
+            if (type === "Total") return true;
+
+            if (type === "Expiring") {
+                return status(m) === "Expiring";
+            }
+
+            return memberState(m) === type;
+
+        }).sort((a, b) =>
+
+            String(a.name || "").trim().localeCompare(
+                String(b.name || "").trim(),
+                "en",
+                { sensitivity: "base" }
+            )
+
+        );
+
+    }
+
+    const titles = {
+        Total: "Total Members",
+        Active: "Active Members",
+        Inactive: "Inactive Members",
+        Expiring: "Expiring Soon"
+    };
+
+    const icons = {
+        Total: "users",
+        Active: "crown",
+        Inactive: "calendar",
+        Expiring: "refresh"
+    };
+
+    const descriptions = {
+        Total: "Registered members",
+        Active: "Valid memberships",
+        Inactive: "Inactive memberships",
+        Expiring: "Within 2 days"
+    };
+
+    function summaryCard(type) {
+
+        return `
+            <button type="button"
+                class="dtm-summary-card"
+                data-dtm-section="${type}">
+
+                <div class="dtm-summary-icon">
+                    ${gymIcon(icons[type])}
+                </div>
+
+                <div class="dtm-summary-info">
+                    <span>${titles[type]}</span>
+                    <strong>${getMembers(type).length}</strong>
+                    <small>${descriptions[type]}</small>
+                </div>
+
+                <span class="dtm-arrow">›</span>
+
+            </button>
+        `;
+
+    }
+
+    function renderTable() {
+
+        const container =
+            document.getElementById("dtmTable");
+
+        if (!container) return;
+
+        const type = section === "Main"
+            ? selectedTab
+            : section;
+
+        const records = getMembers(type).filter(m =>
+
+            `${m.name} ${m.phone} ${m.id}`
+                .toLowerCase()
+                .includes(search.toLowerCase().trim())
+
+        );
+
+        const totalPages = Math.max(
+            1,
+            Math.ceil(records.length / pageSize)
+        );
+
+        currentPage = Math.min(currentPage, totalPages);
+
+        const offset = (currentPage - 1) * pageSize;
+
+        const visible = records.slice(
+            offset,
+            offset + pageSize
+        );
+
+        container.innerHTML = `
+
+            <div class="dtm-table-scroll">
+
+                <table class="dtm-table">
+
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Member Name</th>
+                            <th>Mobile</th>
+                            <th>Joining</th>
+                            <th>Expiry</th>
+                            <th>Remaining</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        ${visible.map((m, index) => {
+
+                            const state = memberState(m);
+
+                            return `
+                                <tr>
+
+                                    <td>
+                                        ${String(offset + index + 1)
+                                            .padStart(2, "0")}
+                                    </td>
+
+                                    <td class="dtm-name">
+                                        ${esc(m.name)}
+                                    </td>
+
+                                    <td>${esc(m.phone)}</td>
+
+                                    <td>${esc(m.start || "—")}</td>
+
+                                    <td>${esc(m.end || "—")}</td>
+
+                                    <td>
+                                        ${Math.max(0, days(m))} days
+                                    </td>
+
+                                    <td>
+                                        <span class="dtm-status
+                                            ${state.toLowerCase()}">
+
+                                            <i></i>
+                                            ${state}
+
+                                        </span>
+                                    </td>
+
+                                    <td>
+                                        <div class="dtm-actions">
+
+                                            <button type="button"
+                                                data-dtm-view="${esc(m.id)}">
+                                                View
+                                            </button>
+
+                                            <button type="button"
+                                                data-dtm-edit="${esc(m.id)}">
+                                                Edit
+                                            </button>
+
+                                        </div>
+                                    </td>
+
+                                </tr>
+                            `;
+
+                        }).join("")}
+
+                    </tbody>
+
+                </table>
+
+                ${!records.length ? `
+                    <div class="dtm-empty">
+
+                        ${gymIcon("users")}
+
+                        <h3>No members found</h3>
+
+                        <p>No records available in this section.</p>
+
+                    </div>
+                ` : ""}
+
+            </div>
+
+            <div class="dtm-table-footer">
+
+                <span>
+                    Showing ${records.length ? offset + 1 : 0}
+                    – ${Math.min(offset + pageSize, records.length)}
+                    of ${records.length} members
+                </span>
+
+                <div class="dtm-pagination">
+
+                    <button id="dtmPrev"
+                        ${currentPage === 1 ? "disabled" : ""}>
+                        ‹
+                    </button>
+
+                    <span>${currentPage} / ${totalPages}</span>
+
+                    <button id="dtmNext"
+                        ${currentPage === totalPages ? "disabled" : ""}>
+                        ›
+                    </button>
+
+                </div>
+
+            </div>
+
+        `;
+
+        container.querySelectorAll("[data-dtm-edit]")
+            .forEach(button => {
+
+                button.onclick = () => {
+
+                    editMember(button.dataset.dtmEdit);
+
+                };
+
+            });
+
+        container.querySelectorAll("[data-dtm-view]")
+            .forEach(button => {
+
+                button.onclick = () => {
+
+                    const m = db.members.find(
+                        item => String(item.id) === button.dataset.dtmView
+                    );
+
+                    if (m) openDetails(m);
+
+                };
+
+            });
+
+        document.getElementById("dtmPrev").onclick = () => {
+
+            if (currentPage > 1) {
+                currentPage--;
+                renderTable();
+            }
+
+        };
+
+        document.getElementById("dtmNext").onclick = () => {
+
+            if (currentPage < totalPages) {
+                currentPage++;
+                renderTable();
+            }
+
+        };
+
+    }
+
+    function openDetails(m) {
+
+        const dialog = document.createElement("dialog");
+
+        dialog.className = "dtm-detail-dialog";
+
+        dialog.innerHTML = `
+
+            <div class="dtm-detail-heading">
+
+                <h2>Member Details</h2>
+
+                <button type="button" data-close>×</button>
+
+            </div>
+
+            <h2>${esc(m.name)}</h2>
+
+            <div class="dtm-detail-grid">
+
+                <div>
+                    <small>Mobile Number</small>
+                    <strong>${esc(m.phone)}</strong>
+                </div>
+
+                <div>
+                    <small>Membership Status</small>
+                    <strong>${memberState(m)}</strong>
+                </div>
+
+                <div>
+                    <small>Joining Date</small>
+                    <strong>${esc(m.start || "—")}</strong>
+                </div>
+
+                <div>
+                    <small>Expiry Date</small>
+                    <strong>${esc(m.end || "—")}</strong>
+                </div>
+
+                <div>
+                    <small>Monthly Fee</small>
+                    <strong>${money(Number(m.fee || 0))}</strong>
+                </div>
+
+                <div>
+                    <small>Remaining Days</small>
+                    <strong>${Math.max(0, days(m))} days</strong>
+                </div>
+
+            </div>
+
+            <button type="button"
+                class="dtm-primary"
+                data-edit>
+                Edit Member
+            </button>
+
+        `;
+
+        document.body.appendChild(dialog);
+
+        dialog.addEventListener("close", () => dialog.remove());
+
+        dialog.querySelector("[data-close]").onclick = () => {
+
+            dialog.close();
+
+        };
+
+        dialog.querySelector("[data-edit]").onclick = () => {
+
+            dialog.close();
+
+            editMember(m.id);
+
+        };
+
+        dialog.showModal();
+
+    }
+
+    function renderDesktopMembers() {
+
+        if (!desktop.matches || page !== "Members") return;
+
+        const app = document.getElementById("app");
+
+        if (!app) return;
+
+        const main = section === "Main";
+
+        app.innerHTML = `
+
+            <div class="dtm-page">
+
+                <div class="dtm-heading">
+
+                    <div>
+
+                        ${!main ? `
+                            <button type="button"
+                                id="dtmBack"
+                                class="dtm-back">
+                                ‹ Back
+                            </button>
+                        ` : ""}
+
+                        <h1>
+                            ${main ? "Members" : titles[section]}
+                        </h1>
+
+                        <p>
+                            ${main
+                                ? "Manage your gym members, memberships and status."
+                                : descriptions[section]}
+                        </p>
+
+                    </div>
+
+                    <button type="button"
+                        class="dtm-primary"
+                        id="dtmAdd">
+
+                        + Add New Member
+
+                    </button>
+
+                </div>
+
+                ${main ? `
+
+                    <div class="dtm-tabs">
+
+                        ${["Active", "Inactive"].map(type => `
+
+                            <button type="button"
+                                data-dtm-tab="${type}"
+                                class="${selectedTab === type
+                                    ? "selected" : ""}">
+
+                                ${gymIcon(icons[type])}
+
+                                ${titles[type]}
+                                (${getMembers(type).length})
+
+                            </button>
+
+                        `).join("")}
+
+                    </div>
+
+                    <div class="dtm-summary-grid">
+
+                        ${["Total", "Active", "Inactive", "Expiring"]
+                            .map(summaryCard).join("")}
+
+                    </div>
+
+                ` : ""}
+
+                <div class="dtm-toolbar">
+
+                    <div class="dtm-search">
+
+                        ${gymIcon("search")}
+
+                        <input id="dtmSearch"
+                            placeholder="Search name, mobile or ID..."
+                            value="${esc(search)}"
+                            autocomplete="off">
+
+                    </div>
+
+                    <div class="dtm-sort">
+                        Sort: A – Z
+                    </div>
+
+                </div>
+
+                <div id="dtmTable"
+                    class="dtm-table-panel">
+                </div>
+
+            </div>
+
+        `;
+
+        app.querySelectorAll("[data-dtm-section]")
+            .forEach(button => {
+
+                button.onclick = () => {
+
+                    section = button.dataset.dtmSection;
+
+                    search = "";
+                    currentPage = 1;
+
+                    renderDesktopMembers();
+
+                };
+
+            });
+
+        app.querySelectorAll("[data-dtm-tab]")
+            .forEach(button => {
+
+                button.onclick = () => {
+
+                    selectedTab = button.dataset.dtmTab;
+
+                    search = "";
+                    currentPage = 1;
+
+                    renderDesktopMembers();
+
+                };
+
+            });
+
+        const back = document.getElementById("dtmBack");
+
+        if (back) {
+
+            back.onclick = () => {
+
+                section = "Main";
+
+                search = "";
+                currentPage = 1;
+
+                renderDesktopMembers();
+
+            };
+
+        }
+
+        document.getElementById("dtmAdd").onclick = () => {
+
+            editMember();
+
+        };
+
+        document.getElementById("dtmSearch").oninput = e => {
+
+            search = e.target.value;
+            currentPage = 1;
+
+            renderTable();
+
+        };
+
+        renderTable();
+
+    }
+
+    renderPremiumMembers = function (...args) {
+
+        if (!desktop.matches) {
+
+            return originalMembers.apply(this, args);
+
+        }
+
+        renderDesktopMembers();
+
+    };
+
+    const originalGo = go;
+
+    go = function (...args) {
+
+        if (desktop.matches) {
+
+            section = "Main";
+            selectedTab = "Active";
+            search = "";
+            currentPage = 1;
+
+        }
+
+        return originalGo.apply(this, args);
+
+    };
+
+    if (desktop.matches && page === "Members") {
+
+        renderDesktopMembers();
+
+    }
+
+})();
+/* =========================================
+   GYM OS — DESKTOP ADD MEMBER DESIGN
+========================================= */
+
+(function () {
+
+    const dialog = document.getElementById("modal");
+
+    if (!dialog) return;
+
+    function upgradeAddMember() {
+
+        if (!window.matchMedia(
+            "(min-width: 768px)"
+        ).matches) return;
+
+        if (!dialog.open) return;
+
+        const title = document.getElementById("modalTitle");
+        const fields = document.getElementById("fields");
+
+        if (!title || !fields) return;
+
+        if (!/^(Register new member|Add New Member)$/i
+            .test(title.textContent.trim())) return;
+
+        if (dialog.classList.contains(
+            "dt-add-member-premium"
+        )) return;
+
+        dialog.classList.add("dt-add-member-premium");
+
+        /* HEADER DESIGN */
+
+        title.innerHTML = `
+            <div class="dtam-header">
+                <div class="dtam-header-icon">
+                    <svg viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.8"
+                        stroke-linecap="round">
+                        <circle cx="9" cy="7" r="4"/>
+                        <path d="M2 21v-3a7 7 0 0 1 14 0v3"/>
+                        <path d="M19 8v6M16 11h6"/>
+                    </svg>
+                </div>
+
+                <div class="dtam-heading">
+                    <strong>Add New Member</strong>
+                    <small>Register a new gym membership</small>
+                </div>
+            </div>
+        `;
+
+        /* INPUT ICONS AND PLACEHOLDERS */
+
+        const config = {
+
+            name: {
+                placeholder: "Enter member's full name",
+                icon: `
+                    <circle cx="12" cy="7" r="4"/>
+                    <path d="M4 21v-2a8 8 0 0 1 16 0v2"/>
+                `
+            },
+
+            phone: {
+                placeholder: "Enter 10-digit mobile number",
+                icon: `
+                    <rect x="6" y="2" width="12"
+                        height="20" rx="3"/>
+                    <path d="M10 18h4"/>
+                `
+            },
+
+            fee: {
+                placeholder: "Enter membership fee",
+                icon: `
+                    <path d="M5 4h14M5 9h14
+                    M7 4c10 0 10 10 0 10H5l12 8"/>
+                `
+            }
+
+        };
+
+        Object.entries(config).forEach(([name, data]) => {
+
+            const input = fields.querySelector(
+                `input[name="${name}"]`
+            );
+
+            if (!input) return;
+
+            input.placeholder = data.placeholder;
+
+            const wrapper = document.createElement("div");
+
+            wrapper.className = "dtam-input-wrapper";
+
+            input.before(wrapper);
+
+            const icon = document.createElement("span");
+
+            icon.className = "dtam-input-icon";
+
+            icon.innerHTML = `
+                <svg viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.7"
+                    stroke-linecap="round"
+                    stroke-linejoin="round">
+                    ${data.icon}
+                </svg>
+            `;
+
+            wrapper.append(icon, input);
+
+        });
+
+        /* MEMBERSHIP DETAILS HEADING */
+
+        const info = fields.querySelector(".membership-info");
+
+        if (info) {
+
+            const heading = document.createElement("div");
+
+            heading.className = "dtam-info-heading";
+
+            heading.innerHTML = `
+                <svg viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linecap="round">
+                    <rect x="3" y="5" width="18"
+                        height="16" rx="3"/>
+                    <path d="M7 2v6M17 2v6M3 11h18"/>
+                </svg>
+
+                <span>Membership details</span>
+            `;
+
+            info.prepend(heading);
+
+        }
+
+        /* SAVE BUTTON */
+
+        const saveButton = dialog.querySelector(
+            'button[type="submit"]'
+        );
+
+        if (saveButton) {
+
+            saveButton.innerHTML = `
+                <svg viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round">
+                    <circle cx="12" cy="12" r="9"/>
+                    <path d="m8 12 3 3 5-6"/>
+                </svg>
+
+                <span>Save Details</span>
+            `;
+
+        }
+
+    }
+
+    const observer = new MutationObserver(() => {
+
+        if (dialog.open) {
+
+            upgradeAddMember();
+
+        } else {
+
+            dialog.classList.remove(
+                "dt-add-member-premium"
+            );
+
+        }
+
+    });
+
+    observer.observe(dialog, {
+        attributes: true,
+        attributeFilter: ["open"]
+    });
+
+    upgradeAddMember();
+
+})();
+/* =========================================
+   GYM OS — DESKTOP CUSTOM JOINING CALENDAR
+========================================= */
+
+(function () {
+
+    const dialog = document.getElementById("modal");
+
+    if (!dialog) return;
+
+    function setupJoiningCalendar() {
+
+        if (!window.matchMedia(
+            "(min-width: 768px)"
+        ).matches) return;
+
+        if (!dialog.open) return;
+
+        if (!dialog.classList.contains(
+            "dt-add-member-premium"
+        )) return;
+
+        const fields = dialog.querySelector("#fields");
+
+        if (!fields) return;
+
+        const info = fields.querySelector(
+            ".membership-info"
+        );
+
+        if (!info) return;
+
+        if (info.querySelector(".dtcal-trigger")) return;
+
+        const rows = Array.from(info.children);
+
+        const joiningRow = rows.find(row =>
+            /^Joining date/i.test(row.textContent.trim())
+        );
+
+        const expiryRow = rows.find(row =>
+            /^Expiry date/i.test(row.textContent.trim())
+        );
+
+        if (!joiningRow || !expiryRow) return;
+
+        let selected = date();
+
+        let current = new Date(
+            selected + "T00:00:00Z"
+        );
+
+        let year = current.getUTCFullYear();
+        let month = current.getUTCMonth();
+
+        /* SUBMIT SELECTED DATE WITH FORM */
+
+        let hidden = fields.querySelector(
+            'input[name="start"]'
+        );
+
+        if (!hidden) {
+
+            hidden = document.createElement("input");
+
+            hidden.type = "hidden";
+            hidden.name = "start";
+
+            fields.appendChild(hidden);
+
+        }
+
+        hidden.value = selected;
+
+        /* JOINING DATE BUTTON */
+
+        joiningRow.innerHTML = `
+            <span>Joining date</span>
+
+            <button type="button"
+                class="dtcal-trigger"
+                aria-expanded="false">
+
+                <span class="dtcal-value">
+                    ${selected}
+                </span>
+
+                <svg viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linecap="round">
+
+                    <rect x="3" y="5"
+                        width="18" height="16" rx="3"/>
+
+                    <path d="M7 2v6M17 2v6M3 11h18"/>
+
+                </svg>
+
+            </button>
+        `;
+
+        const trigger = joiningRow.querySelector(
+            ".dtcal-trigger"
+        );
+
+        /* CUSTOM CALENDAR PANEL */
+
+        const calendar = document.createElement("section");
+
+        calendar.className = "dtcal-panel";
+        calendar.hidden = true;
+
+        joiningRow.after(calendar);
+
+        function updateDates() {
+
+            hidden.value = selected;
+
+            trigger.querySelector(
+                ".dtcal-value"
+            ).textContent = selected;
+
+            expiryRow.innerHTML = `
+                <span>Expiry date</span>
+                <strong class="dtcal-expiry">
+                    ${addMembershipDays(selected, 30)}
+                </strong>
+            `;
+
+        }
+
+        function closeCalendar() {
+
+            calendar.hidden = true;
+
+            trigger.setAttribute(
+                "aria-expanded", "false"
+            );
+
+        }
+
+        function renderCalendar() {
+
+            const firstDay = new Date(
+                Date.UTC(year, month, 1)
+            ).getUTCDay();
+
+            const totalDays = new Date(
+                Date.UTC(year, month + 1, 0)
+            ).getUTCDate();
+
+            const monthName = new Date(
+                Date.UTC(year, month, 1)
+            ).toLocaleDateString("en-GB", {
+                month: "long",
+                year: "numeric",
+                timeZone: "UTC"
+            });
+
+            let daysHTML = "";
+
+            for (let i = 0; i < firstDay; i++) {
+
+                daysHTML += `<div></div>`;
+
+            }
+
+            for (let day = 1; day <= totalDays; day++) {
+
+                const value =
+                    `${year}-` +
+                    `${String(month + 1).padStart(2, "0")}-` +
+                    `${String(day).padStart(2, "0")}`;
+
+                daysHTML += `
+                    <button type="button"
+                        class="dtcal-day
+                        ${value === selected ? "selected" : ""}
+                        ${value === date() ? "today" : ""}"
+                        data-date="${value}"
+                        aria-label="${value}"
+                        aria-pressed="${value === selected}">
+
+                        ${day}
+
+                    </button>
+                `;
+
+            }
+
+            calendar.innerHTML = `
+
+                <div class="dtcal-title">
+                    Select joining date
+                </div>
+
+                <div class="dtcal-navigation">
+
+                    <button type="button"
+                        data-move="-1"
+                        aria-label="Previous month">
+                        &#8249;
+                    </button>
+
+                    <strong>${monthName}</strong>
+
+                    <button type="button"
+                        data-move="1"
+                        aria-label="Next month">
+                        &#8250;
+                    </button>
+
+                </div>
+
+                <div class="dtcal-grid">
+
+                    ${["Su","Mo","Tu","We","Th","Fr","Sa"]
+                        .map(day =>
+                            `<span class="dtcal-week">${day}</span>`
+                        ).join("")}
+
+                    ${daysHTML}
+
+                </div>
+
+                <div class="dtcal-footer">
+
+                    <button type="button"
+                        class="dtcal-today-btn">
+                        Today
+                    </button>
+
+                    <button type="button"
+                        class="dtcal-done">
+                        Close
+                    </button>
+
+                </div>
+            `;
+
+            calendar.querySelectorAll("[data-move]")
+                .forEach(button => {
+
+                    button.onclick = () => {
+
+                        const next = new Date(Date.UTC(
+                            year,
+                            month + Number(button.dataset.move),
+                            1
+                        ));
+
+                        year = next.getUTCFullYear();
+                        month = next.getUTCMonth();
+
+                        renderCalendar();
+
+                    };
+
+                });
+
+            calendar.querySelectorAll("[data-date]")
+                .forEach(button => {
+
+                    button.onclick = () => {
+
+                        selected = button.dataset.date;
+
+                        updateDates();
+                        closeCalendar();
+                        trigger.focus();
+
+                    };
+
+                });
+
+            calendar.querySelector(
+                ".dtcal-today-btn"
+            ).onclick = () => {
+
+                selected = date();
+
+                updateDates();
+                closeCalendar();
+                trigger.focus();
+
+            };
+
+            calendar.querySelector(
+                ".dtcal-done"
+            ).onclick = () => {
+
+                closeCalendar();
+                trigger.focus();
+
+            };
+
+        }
+
+        trigger.onclick = () => {
+
+            if (!calendar.hidden) {
+
+                closeCalendar();
+                return;
+
+            }
+
+            current = new Date(
+                selected + "T00:00:00Z"
+            );
+
+            year = current.getUTCFullYear();
+            month = current.getUTCMonth();
+
+            renderCalendar();
+
+            calendar.hidden = false;
+
+            trigger.setAttribute(
+                "aria-expanded", "true"
+            );
+
+            calendar.scrollIntoView({
+                block: "nearest",
+                behavior: "smooth"
+            });
+
+        };
+
+        updateDates();
+
+    }
+
+    const observer = new MutationObserver(() => {
+
+        setupJoiningCalendar();
+
+    });
+
+    observer.observe(dialog, {
+        attributes: true,
+        attributeFilter: ["open", "class"],
+        childList: true,
+        subtree: true
+    });
+
+    setupJoiningCalendar();
+
+})();
+/* =========================================
+   GYM OS — DESKTOP PAYMENTS PREMIUM V2
+========================================= */
+
+(function () {
+
+    const desktop = window.matchMedia(
+        "(min-width: 768px)"
+    );
+
+    const previousPayments = renderPayments;
+
+    renderPayments = function (...args) {
+
+        previousPayments.apply(this, args);
+
+        if (!desktop.matches) return;
+
+        const app = document.getElementById("app");
+
+        const stats = app.querySelector(".dt-payment-counts");
+        const table = app.querySelector("table");
+
+        if (!stats || !table) return;
+
+        /* PAGE HEADING */
+
+        const heading = document.createElement("div");
+
+        heading.className = "dtpay-heading";
+
+        heading.innerHTML = `
+            <h1>Payments</h1>
+            <p>Manage membership fees and payment records.</p>
+        `;
+
+        stats.before(heading);
+
+        /* CLICKABLE COUNTING CARDS */
+
+        Array.from(stats.children).forEach((card, index) => {
+
+            const filter = index === 0 ? "Paid" : "Unpaid";
+
+            card.classList.add("dtpay-count-card");
+
+            card.classList.toggle(
+                "dtpay-selected",
+                paymentFilter === filter
+            );
+
+            card.setAttribute("role", "button");
+            card.setAttribute("aria-label", filter + " members");
+            card.tabIndex = 0;
+
+            card.insertAdjacentHTML("beforeend", `
+                <span class="dtpay-arrow">›</span>
+            `);
+
+            card.onclick = () => {
+                changePaymentFilter(filter);
+            };
+
+            card.onkeydown = e => {
+
+                if (e.key === "Enter" || e.key === " ") {
+
+                    e.preventDefault();
+                    card.click();
+
+                }
+
+            };
+
+        });
+
+        /* FIND EXISTING FILTER BUTTONS */
+
+        const oldFilters = Array.from(
+            app.querySelectorAll("button")
+        ).filter(button =>
+            ["All", "Paid", "Unpaid"].includes(
+                button.textContent.trim()
+            )
+        );
+
+        if (!oldFilters.length) return;
+
+        const filterParent = oldFilters[0].parentElement;
+
+        /* NEW PAYMENT TOOLBAR */
+
+        const toolbar = document.createElement("div");
+
+        toolbar.className = "dtpay-toolbar";
+
+        toolbar.innerHTML = `
+
+            <div class="dtpay-record-heading">
+                <h2>Payment Records</h2>
+                <span>Membership transactions</span>
+            </div>
+
+            <div class="dtpay-filters">
+
+                ${["All", "Paid", "Unpaid", "Cash", "UPI"]
+                    .map(filter => `
+                        <button type="button"
+                            data-filter="${filter}"
+                            class="dtpay-filter
+                            ${paymentFilter === filter
+                                ? "selected" : ""}">
+
+                            ${filter}
+
+                        </button>
+                    `).join("")}
+
+            </div>
+
+            <div class="dtpay-search">
+
+                <svg viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linecap="round">
+
+                    <circle cx="10.5" cy="10.5" r="7"/>
+                    <path d="m16 16 5 5"/>
+
+                </svg>
+
+                <input type="search"
+                    placeholder="Search member or mobile number..."
+                    aria-label="Search payment records">
+
+            </div>
+
+        `;
+
+        filterParent.before(toolbar);
+
+        oldFilters.forEach(button => button.remove());
+
+        if (!filterParent.children.length &&
+            !filterParent.textContent.trim()) {
+
+            filterParent.remove();
+
+        }
+
+        /* FILTER FUNCTIONALITY */
+
+        toolbar.querySelectorAll("[data-filter]")
+            .forEach(button => {
+
+                button.onclick = () => {
+
+                    changePaymentFilter(
+                        button.dataset.filter
+                    );
+
+                };
+
+            });
+
+        /* PAYMENT TABLE */
+
+        table.classList.add("dtpay-table");
+
+        const rows = Array.from(
+            table.querySelectorAll("tbody tr")
+        );
+
+        rows.forEach(row => {
+
+            if (row.cells.length < 6) return;
+
+            const statusCell = row.cells[3];
+
+            const status = statusCell.textContent.trim();
+
+            if (["Paid", "Unpaid"].includes(status)) {
+
+                statusCell.innerHTML = `
+                    <span class="dtpay-status
+                        ${status.toLowerCase()}">
+
+                        <i></i>${status}
+
+                    </span>
+                `;
+
+            }
+
+        });
+
+        /* PREMIUM EMPTY STATE */
+
+        const emptyRow = rows.find(row =>
+            row.cells.length === 1
+        );
+
+        if (emptyRow) {
+
+            emptyRow.cells[0].innerHTML = `
+
+                <div class="dtpay-empty">
+
+                    <div class="dtpay-empty-icon">
+
+                        <svg viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="1.6"
+                            stroke-linecap="round">
+
+                            <circle cx="12" cy="12" r="9"/>
+                            <path d="m8 12 3 3 5-6"/>
+
+                        </svg>
+
+                    </div>
+
+                    <h3>
+                        ${paymentFilter === "Unpaid"
+                            ? "No pending payment records"
+                            : "No payment records"}
+                    </h3>
+
+                    <p>No transactions found in this category.</p>
+
+                </div>
+
+            `;
+
+        }
+
+        /* LIVE MEMBER SEARCH */
+
+        const search = toolbar.querySelector("input");
+
+        search.addEventListener("input", () => {
+
+            const query = search.value
+                .trim()
+                .toLowerCase();
+
+            rows.forEach(row => {
+
+                if (row.cells.length < 6) return;
+
+                const member = row.cells[0]
+                    .textContent.toLowerCase();
+
+                row.hidden = !member.includes(query);
+
+            });
+
+        });
+
+    };
+
+})();
+/* =========================================
+   GYM OS — DESKTOP NOTIFICATIONS & SETTINGS
+========================================= */
+
+(function () {
+
+    const desktop = window.matchMedia(
+        "(min-width: 768px)"
+    );
+
+    /* COMMON PAGE HEADING */
+
+    function createHeading(title, description) {
+
+        const heading = document.createElement("div");
+
+        heading.className = "dtns-heading";
+
+        heading.innerHTML = `
+            <h1>${title}</h1>
+            <p>${description}</p>
+        `;
+
+        return heading;
+
+    }
+
+
+    /* =====================================
+       NOTIFICATIONS PAGE
+    ===================================== */
+
+    function upgradeNotifications() {
+
+        const app = document.getElementById("app");
+
+        if (!app || page !== "Notifications") return;
+
+        if (app.querySelector(".dtn-notification-grid")) return;
+
+        const panels = Array.from(
+            app.querySelectorAll(".payment-panel")
+        ).filter(panel =>
+            /Expiring memberships|Expired memberships/i
+                .test(panel.textContent)
+        );
+
+        if (panels.length < 2) return;
+
+        const heading = createHeading(
+            "Notifications",
+            "Stay updated with membership renewals and expiry alerts."
+        );
+
+        const grid = document.createElement("div");
+
+        grid.className = "dtn-notification-grid";
+
+        panels[0].before(heading, grid);
+
+        panels.slice(0, 2).forEach((panel, index) => {
+
+            const expired = index === 1;
+
+            panel.classList.add(
+                "dtn-notification-card",
+                expired ? "dtn-expired" : "dtn-expiring"
+            );
+
+            const title = Array.from(
+                panel.querySelectorAll("h2, h3, h4")
+            ).find(el =>
+                /memberships/i.test(el.textContent)
+            );
+
+            if (title) {
+
+                const count = title.textContent
+                    .match(/\((\d+)\)/)?.[1] || "0";
+
+                title.classList.add("dtn-card-title");
+
+                const description = document.createElement("p");
+
+                description.className = "dtn-description";
+
+                description.textContent = expired
+                    ? "Memberships requiring renewal"
+                    : "Memberships expiring within 2 days";
+
+                title.after(description);
+
+                const counter = document.createElement("span");
+
+                counter.className = "dtn-count";
+                counter.textContent = count;
+
+                panel.prepend(counter);
+
+            }
+
+            /* EMPTY STATE */
+
+            const emptyText = expired
+                ? "No expired memberships."
+                : "No memberships expiring soon.";
+
+            const empty = Array.from(
+                panel.querySelectorAll("p, span, div")
+            ).find(el =>
+                el.children.length === 0 &&
+                el.textContent.trim() === emptyText
+            );
+
+            if (empty) {
+
+                empty.classList.add("dtn-empty-text");
+
+                const emptyTitle = document.createElement("strong");
+
+                emptyTitle.className = "dtn-empty-title";
+
+                emptyTitle.textContent = expired
+                    ? "No expired memberships"
+                    : "No upcoming renewals";
+
+                empty.before(emptyTitle);
+
+            }
+
+            grid.append(panel);
+
+        });
+
+    }
+
+
+    /* =====================================
+       SETTINGS PAGE
+    ===================================== */
+
+    function upgradeSettings() {
+
+        if (page !== "Settings") return;
+
+        const layout = document.getElementById(
+            "desktopSettingsLayout"
+        );
+
+        if (!layout) return;
+
+        if (layout.querySelector(".dtns-heading")) return;
+
+        layout.prepend(
+            createHeading(
+                "Settings",
+                "Manage your account and workspace preferences."
+            )
+        );
+
+        /* PREFERENCES HEADING */
+
+        const label = layout.querySelector(".ds-label");
+
+        if (label) {
+
+            label.textContent = "Workspace Preferences";
+
+        }
+
+
+        /* INSTALL APP CARD */
+
+        const installButton = Array.from(
+            layout.querySelectorAll("button")
+        ).find(button =>
+            button.textContent.trim() === "Install App"
+        );
+
+        if (installButton) {
+
+            const installCard = Array.from(
+                layout.children
+            ).find(el => el.contains(installButton));
+
+            if (installCard &&
+                installCard !== installButton) {
+
+                installCard.classList.add("dts-install-card");
+
+                installButton.classList.add("dts-install-button");
+
+                const icon = document.createElement("span");
+
+                icon.className = "dts-install-icon";
+
+                icon.innerHTML = `
+                    <svg viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.7"
+                        stroke-linecap="round"
+                        stroke-linejoin="round">
+
+                        <rect x="3" y="3"
+                            width="18" height="13" rx="2"/>
+
+                        <path d="M8 21h8M12 16v5
+                            M12 6v6m-3-3 3 3 3-3"/>
+
+                    </svg>
+                `;
+
+                const text = document.createElement("div");
+
+                text.className = "dts-install-text";
+
+                text.innerHTML = `
+                    <strong>Install App</strong>
+                    <small>
+                        Access GYM OS directly from your desktop
+                    </small>
+                `;
+
+                installButton.replaceChildren(icon, text);
+
+                const arrow = document.createElement("span");
+
+                arrow.className = "dts-install-arrow";
+                arrow.textContent = "›";
+
+                installButton.append(arrow);
+
+            }
+
+        }
+
+
+        /* SIGN OUT ICON */
+
+        const signout = layout.querySelector("#signout");
+
+        if (signout) {
+
+            signout.innerHTML = `
+                <svg viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                    stroke-linejoin="round">
+
+                    <path d="M10 17l5-5-5-5M15 12H3"/>
+                    <path d="M14 3h5a2 2 0 0 1 2 2
+                        v14a2 2 0 0 1-2 2h-5"/>
+
+                </svg>
+
+                <span>Sign out</span>
+            `;
+
+        }
+
+    }
+
+
+    /* CONNECT EXISTING RENDER SYSTEM */
+
+    function upgradeDesktopPages() {
+
+        if (!desktop.matches) return;
+
+        upgradeNotifications();
+        upgradeSettings();
+
+    }
+
+    const previousRender = render;
+
+    render = function (...args) {
+
+        const result = previousRender.apply(this, args);
+
+        upgradeDesktopPages();
+
+        return result;
+
+    };
+
+    const app = document.getElementById("app");
+
+    if (app) {
+
+        const observer = new MutationObserver(
+            upgradeDesktopPages
+        );
+
+        observer.observe(app, {
+            childList: true,
+            subtree: true
+        });
+
+    }
+
+    upgradeDesktopPages();
+
+})();

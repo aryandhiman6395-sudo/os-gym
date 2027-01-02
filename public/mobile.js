@@ -7103,7 +7103,16 @@ render = function (...args) {
 
     goBackFromGymMenu = function () {
     /* TRAINER DETAILS BACK NAVIGATION */
+const performanceBack =
+    document.getElementById("mtPerformanceBack");
 
+if (performanceBack) {
+
+    performanceBack.click();
+
+    return;
+
+}
     const trainerProfile =
         document.getElementById("mtProfile");
 
@@ -14831,11 +14840,23 @@ if (root.dataset.directTrainerId) {
         <div>
             <strong id="mtMembersAdded">—</strong>
             <small>Members Added</small>
+            <button type="button"
+    id="mtViewMembers"
+    class="mt-view-btn"
+    disabled>
+    View ›
+</button>
         </div>
 
         <div>
             <strong id="mtFeesCollected">—</strong>
             <small>Fees Collected</small>
+            <button type="button"
+    id="mtViewFees"
+    class="mt-view-btn"
+    disabled>
+    View ›
+</button>
         </div>
 
     </section>
@@ -14852,10 +14873,11 @@ if (root.dataset.directTrainerId) {
             <strong id="mtUPICollection">—</strong>
         </div>
 
-        <div class="mt-performance-row">
-            <span>Payment Transactions</span>
-            <strong id="mtTransactions">—</strong>
-        </div>
+        <div class="mt-performance-row"
+     style="display: none !important;">
+    <span>Received Transaction</span>
+    <strong id="mtTransactions">—</strong>
+</div>
 
     </section>
 
@@ -15008,7 +15030,318 @@ if (root.dataset.directTrainerId) {
 /* ==========================================
    MT.4 — LOAD STAFF PERFORMANCE
 ========================================== */
+/* ==========================================
+   MT.5 — TRAINER PERFORMANCE DETAILS
+========================================== */
 
+let trainerPerformanceData = null;
+
+function openPerformanceDetails(type) {
+
+    if (!valid() || !trainerPerformanceData) return;
+
+    const isMembers = type === "members";
+
+    const records = isMembers
+        ? trainerPerformanceData.memberDetails || []
+        : trainerPerformanceData.paymentDetails || [];
+
+    const detail = element("section", "mt-detail-screen");
+
+    detail.id = "mtPerformanceDetails";
+
+    const previousNodes = Array.from(profile.children)
+        .map(node => ({
+            node,
+            display: node.style.getPropertyValue("display"),
+            priority: node.style.getPropertyPriority("display")
+        }));
+
+    previousNodes.forEach(item => {
+        item.node.style.setProperty(
+            "display", "none", "important"
+        );
+    });
+
+    const formatMoney = value =>
+        Number(value || 0).toLocaleString("en-IN", {
+            style: "currency",
+            currency: "INR",
+            maximumFractionDigits: 2
+        });
+
+    const formatDate = value => {
+
+        if (!value) return "Date unavailable";
+
+        const d = new Date(value);
+
+        return Number.isFinite(d.getTime())
+            ? d.toLocaleDateString("en-IN", {
+                day: "numeric",
+                month: "short",
+                year: "numeric"
+            })
+            : "Date unavailable";
+    };
+
+    /* TOP NAVIGATION */
+
+    const heading = element("div", "mt-detail-heading");
+
+    const back = element(
+        "button",
+        "mt-detail-back",
+        "‹"
+    );
+
+    back.type = "button";
+    back.id = "mtPerformanceBack";
+    back.setAttribute("aria-label", "Go back");
+
+    const titleBox = element("div", "mt-detail-title");
+
+    titleBox.append(
+        element(
+            "h2",
+            "",
+            isMembers ? "Members Added" : "Fees Collected"
+        ),
+        element(
+            "small",
+            "",
+            isMembers
+                ? `Total ${records.length} Members Added`
+                : `Total ${formatMoney(
+                    trainerPerformanceData.feesCollected
+                )} Collected`
+        )
+    );
+
+    heading.append(back, titleBox);
+    detail.append(heading);
+
+    back.onclick = () => {
+
+        detail.remove();
+
+        previousNodes.forEach(item => {
+
+            if (item.display) {
+
+                item.node.style.setProperty(
+                    "display",
+                    item.display,
+                    item.priority
+                );
+
+            } else {
+
+                item.node.style.removeProperty("display");
+
+            }
+
+        });
+
+        profile.scrollTop = 0;
+    };
+
+    /* PAYMENT FILTERS */
+
+    let selectedMethod = "All";
+
+    const filters = element("div", "mt-detail-filters");
+
+    if (!isMembers) {
+
+        ["All", "Cash", "UPI"].forEach(method => {
+
+            const count = method === "All"
+                ? records.length
+                : records.filter(
+                    r => r.method === method
+                ).length;
+
+            const button = element(
+                "button",
+                "mt-filter-btn" +
+                    (method === "All" ? " active" : ""),
+                `${method} (${count})`
+            );
+
+            button.type = "button";
+
+            button.onclick = () => {
+
+                selectedMethod = method;
+
+                filters.querySelectorAll("button")
+                    .forEach(b =>
+                        b.classList.toggle(
+                            "active", b === button
+                        )
+                    );
+
+                renderRecords();
+            };
+
+            filters.append(button);
+
+        });
+
+        detail.append(filters);
+    }
+
+    /* SEARCH BAR */
+
+    const search = element("input", "mt-detail-search");
+
+    search.type = "search";
+
+    search.placeholder = isMembers
+        ? "Search member..."
+        : "Search transaction...";
+
+    search.setAttribute("aria-label", search.placeholder);
+
+    detail.append(search);
+
+    const list = element("div", "mt-detail-list");
+
+    detail.append(list);
+
+    /* MEMBER AND PAYMENT CARDS */
+
+    function renderRecords() {
+
+        const keyword = search.value.trim().toLowerCase();
+
+        const filtered = records.filter(record => {
+
+            const matchesSearch = [
+                record.name,
+                record.phone,
+                record.method,
+                record.amount
+            ].join(" ").toLowerCase().includes(keyword);
+
+            const matchesMethod =
+                isMembers ||
+                selectedMethod === "All" ||
+                record.method === selectedMethod;
+
+            return matchesSearch && matchesMethod;
+
+        }).sort((a, b) =>
+            String(b.joinedAt || b.date || "")
+                .localeCompare(
+                    String(a.joinedAt || a.date || "")
+                )
+        );
+
+        list.replaceChildren();
+
+        if (!filtered.length) {
+
+            list.append(
+                element(
+                    "div",
+                    "mt-detail-empty",
+                    isMembers
+                        ? "No members found"
+                        : "No payment transactions found"
+                )
+            );
+
+            return;
+        }
+
+        filtered.forEach(record => {
+
+            const card = element(
+                "article",
+                "mt-detail-card"
+            );
+
+            const avatar = element(
+                "div",
+                "mt-detail-avatar",
+                initials(record.name || "Member")
+            );
+
+            const info = element("div", "mt-detail-info");
+
+            info.append(
+                element(
+                    "strong",
+                    "",
+                    record.name || "Unknown Member"
+                ),
+                element(
+                    "small",
+                    "",
+                    isMembers
+                        ? record.phone || "No mobile number"
+                        : formatDate(record.date)
+                )
+            );
+
+            const right = element(
+                "div",
+                "mt-detail-right"
+            );
+
+            if (isMembers) {
+
+                right.append(
+                    element(
+                        "span",
+                        "mt-detail-badge",
+                        "Added"
+                    ),
+                    element(
+                        "small",
+                        "",
+                        formatDate(record.joinedAt)
+                    )
+                );
+
+            } else {
+
+                right.append(
+                    element(
+                        "strong",
+                        "",
+                        formatMoney(record.amount)
+                    ),
+                    element(
+                        "span",
+                        "mt-detail-badge " +
+                        (record.method === "UPI"
+                            ? "upi" : "cash"),
+                        record.method
+                    )
+                );
+
+            }
+
+            card.append(avatar, info, right);
+
+            list.append(card);
+
+        });
+
+    }
+
+    search.oninput = renderRecords;
+
+    profile.append(detail);
+
+    profile.scrollTop = 0;
+
+    renderRecords();
+
+}
 async function loadStaffPerformance() {
 
     if (!valid()) return;
@@ -15049,7 +15382,25 @@ async function loadStaffPerformance() {
 
         }
 
-        const stats = result.performance;
+      const stats = result.performance;
+
+trainerPerformanceData = stats;
+const viewMembers = find("#mtViewMembers");
+const viewFees = find("#mtViewFees");
+
+viewMembers.disabled = !Array.isArray(
+    stats.memberDetails
+);
+
+viewFees.disabled = !Array.isArray(
+    stats.paymentDetails
+);
+
+viewMembers.onclick = () =>
+    openPerformanceDetails("members");
+
+viewFees.onclick = () =>
+    openPerformanceDetails("fees");
 
         const currency = value =>
 
@@ -18586,7 +18937,366 @@ go = function (nextPage) {
         Payment: "wallet",
         Expiry: "clock"
     };
+/* ==========================================
+   GYM OS — LIFETIME FINANCE GRAPH
+========================================== */
+const formatAmount = value =>
+    Number(value || 0).toLocaleString("en-IN", {
+        style: "currency",
+        currency: "INR",
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+    });
 
+let lifetimePeriod = 12;
+
+window.gymLifetimePeriod = function (months) {
+
+    months = Number(months);
+
+    if (![3, 6, 12].includes(months)) return;
+
+    lifetimePeriod = months;
+
+    renderPremiumReports();
+
+};
+
+function lifetimeFinanceGraph(data) {
+
+    const now = new Date();
+
+    const months = Array.from(
+        { length: lifetimePeriod },
+        (_, i) => {
+
+            const d = new Date(
+                now.getFullYear(),
+                now.getMonth() - lifetimePeriod + 1 + i,
+                1
+            );
+
+            return {
+
+                key: d.getFullYear() + "-" +
+                    String(d.getMonth() + 1).padStart(2, "0"),
+
+                label: d.toLocaleDateString("en-GB", {
+                    month: "short"
+                })
+
+            };
+
+        }
+    );
+
+    const records = data.paid.filter(p =>
+        months.some(m =>
+            String(p.date || "").startsWith(m.key)
+        )
+    );
+
+    const values = months.map(m =>
+        sum(records.filter(p =>
+            String(p.date || "").startsWith(m.key)
+        ))
+    );
+
+    const cash = sum(records.filter(p =>
+        String(p.method || "").toLowerCase() === "cash"
+    ));
+
+    const upi = sum(records.filter(p =>
+        String(p.method || "").toLowerCase() === "upi"
+    ));
+
+    const total = sum(records);
+
+    const highest = Math.max(0, ...values);
+
+    const step = Math.pow(
+        10,
+        Math.floor(Math.log10(Math.max(highest / 4, 1)))
+    );
+
+    const max = Math.max(
+        100,
+        Math.ceil(highest / (step * 4)) * step * 4
+    );
+
+    const left = 46;
+    const right = 330;
+    const top = 28;
+    const bottom = 180;
+
+    const points = values.map((value, i) => ({
+
+        x: left + (i / (values.length - 1)) *
+            (right - left),
+
+        y: bottom - (value / max) *
+            (bottom - top),
+
+        value
+
+    }));
+
+    let line = `M ${points[0].x} ${points[0].y}`;
+
+    for (let i = 1; i < points.length; i++) {
+
+        const a = points[i - 1];
+        const b = points[i];
+
+        const mid = (a.x + b.x) / 2;
+
+        line += ` C ${mid} ${a.y},
+                    ${mid} ${b.y},
+                    ${b.x} ${b.y}`;
+
+    }
+
+    const area = line +
+        ` L ${right} ${bottom}
+          L ${left} ${bottom} Z`;
+
+    const compact = value => {
+
+        if (value >= 100000) {
+            return Number((value / 100000).toFixed(1)) + "L";
+        }
+
+        if (value >= 1000) {
+            return Number((value / 1000).toFixed(1)) + "K";
+        }
+
+        return Math.round(value);
+
+    };
+
+    return `
+
+        <div class="glf-dashboard">
+
+            <div class="glf-filters">
+
+                ${[3, 6, 12].map(n => `
+
+                    <button type="button"
+                        class="glf-filter ${
+                            lifetimePeriod === n ? "selected" : ""
+                        }"
+                        onclick="gymLifetimePeriod(${n})">
+
+                        ${n} Months
+
+                    </button>
+
+                `).join("")}
+
+            </div>
+
+            <section class="glf-graph-card">
+
+                <div class="glf-graph-heading">
+
+                    <span>Revenue</span>
+
+                    <strong id="glf-selected-amount">
+                        ${formatAmount(total)}
+                    </strong>
+
+                    <small id="glf-selected-month">
+                        Last ${lifetimePeriod} months
+                    </small>
+
+                </div>
+
+                <svg class="glf-chart"
+                    viewBox="0 0 350 220"
+                    xmlns="http://www.w3.org/2000/svg">
+
+                    <defs>
+
+                        <linearGradient id="glf-area"
+                            x1="0%" y1="0%"
+                            x2="0%" y2="100%">
+
+                            <stop offset="0%"
+                                stop-color="#00c8ff"
+                                stop-opacity=".48"/>
+
+                            <stop offset="100%"
+                                stop-color="#00c8ff"
+                                stop-opacity=".015"/>
+
+                        </linearGradient>
+
+                    </defs>
+
+                    ${Array.from({length: 5}, (_, i) => {
+
+                        const y = top +
+                            (bottom - top) * i / 4;
+
+                        return `
+
+                            <line
+                                x1="${left}"
+                                y1="${y}"
+                                x2="${right}"
+                                y2="${y}"
+                                stroke="#ffffff"
+                                stroke-opacity=".12"
+                                stroke-dasharray="4 5"/>
+
+                            <text
+                                x="36"
+                                y="${y + 4}"
+                                text-anchor="end"
+                                class="glf-axis">
+
+                                ${compact(max * (1 - i / 4))}
+
+                            </text>
+
+                        `;
+
+                    }).join("")}
+
+                    <path
+                        d="${area}"
+                        fill="url(#glf-area)"/>
+
+                    <path
+                        d="${line}"
+                        fill="none"
+                        stroke="#00bfff"
+                        stroke-width="7"
+                        opacity=".14"/>
+
+                    <path
+                        d="${line}"
+                        fill="none"
+                        stroke="#60e5ff"
+                        stroke-width="2.8"
+                        stroke-linecap="round"
+                        class="glf-line"/>
+
+                    ${points.map((p, i) => `
+
+                        <circle
+                            cx="${p.x}"
+                            cy="${p.y}"
+                            r="3.5"
+                            fill="#ffffff"
+                            stroke="#35d6ff"
+                            stroke-width="2"/>
+
+                        <circle
+                            cx="${p.x}"
+                            cy="${p.y}"
+                            r="13"
+                            fill="transparent"
+                            class="glf-point"
+                            role="button"
+                            tabindex="0"
+                            aria-label="${months[i].key}: ${p.value} rupees"
+                            onclick="gymLifetimePoint(
+                                ${p.value},
+                                '${months[i].key}'
+                            )"
+                            onkeydown="if(event.key==='Enter'||event.key===' '){
+                                event.preventDefault();
+                                this.dispatchEvent(new MouseEvent('click'));
+                            }"/>
+
+                        ${(lifetimePeriod !== 12 ||
+                            i % 2 === 0 ||
+                            i === 11) ? `
+
+                            <text
+                                x="${p.x}"
+                                y="205"
+                                text-anchor="middle"
+                                class="glf-axis">
+
+                                ${months[i].label}
+
+                            </text>
+
+                        ` : ""}
+
+                    `).join("")}
+
+                </svg>
+
+            </section>
+
+           <div class="glf-info">
+
+    <div class="glf-info-icon">
+
+        <svg viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round">
+
+            <circle cx="12" cy="12" r="9"/>
+            <path d="M12 11v6"/>
+            <circle cx="12" cy="7.5" r=".7"
+                fill="currentColor"/>
+
+        </svg>
+
+    </div>
+
+    <p>
+        This graph shows your gym’s monthly revenue
+        from confirmed payments. Select a time period
+        to view trends and tap any point to see
+        the monthly amount.
+    </p>
+
+</div>
+
+</div>
+
+`;
+
+}
+
+window.gymLifetimePoint = function (value, month) {
+
+    const amount = document.getElementById(
+        "glf-selected-amount"
+    );
+
+    const label = document.getElementById(
+        "glf-selected-month"
+    );
+
+    if (amount) {
+
+        amount.textContent = formatAmount(value);
+
+    }
+
+    if (label) {
+
+        label.textContent = new Date(
+            month + "-01T12:00:00"
+        ).toLocaleDateString("en-GB", {
+
+            month: "long",
+            year: "numeric"
+
+        });
+
+    }
+
+};
     function reportData() {
 
         const paid = db.payments.filter(paymentPaid);
@@ -18918,15 +19628,32 @@ go = function (nextPage) {
             </button>
         `;
     }
+function reportChevron() {
 
+    return `
+        <svg class="gor-report-arrow"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.4"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true">
+
+            <path d="m9 5 7 7-7 7"/>
+
+        </svg>
+    `;
+
+}
    function overview(data) {
 
     const formatAmount = value =>
         Number(value || 0).toLocaleString("en-IN", {
             style: "currency",
             currency: "INR",
-            minimumFractionDigits: 2,
-            maximumFractionDigits: 2
+            minimumFractionDigits: 0,
+            maximumFractionDigits: 0
         });
 
     const inactiveCount =
@@ -18974,147 +19701,100 @@ go = function (nextPage) {
                 </div>
 
             </div>
+<!-- MEMBERS OVERVIEW -->
 
+<div class="gor-grid gor-members-top">
 
-            <!-- MONEY RECEIVED -->
+    <button type="button"
+        class="gor-card gor-small gor-clickable"
+        onclick="gymOpenReport('Member')">
 
-            <button type="button"
-                    class="gor-card gor-revenue"
-                    onclick="gymOpenReport('Revenue')">
+        <span>Total Members</span>
 
-                <span>Money Received</span>
+        <strong>${data.members.length}</strong>
 
-                <strong>
-                    ${formatAmount(data.revenue)}
-                </strong>
+        ${reportChevron()}
 
-                <small>
-                    ${data.monthly.length} confirmed payments
-                </small>
+    </button>
 
-            </button>
+    <button type="button"
+        class="gor-card gor-small gor-clickable"
+        onclick="gymReportExpiry('Expired'); gymOpenReport('Expiry')">
 
+        <span>Inactive Members</span>
 
-            <!-- PENDING FEES -->
+        <strong>${inactiveCount}</strong>
 
-            <div class="gor-card gor-pending">
+        ${reportChevron()}
 
-                <span>Pending Fees</span>
+    </button>
 
-                <div class="gor-pending-value">
+</div>
 
-                    <strong>
-                        ${formatAmount(data.pending)}
-                    </strong>
+<div class="gor-finance-row" style="
+    background: transparent !important;
+    background-image: none !important;
+    border: none !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+">
 
-                    <svg viewBox="0 0 24 24"
-                         fill="none"
-                         stroke="currentColor"
-                         stroke-width="1.8"
-                         stroke-linecap="round">
+<!-- MONEY RECEIVED -->
 
-                        <circle cx="12" cy="12" r="9"/>
-                        <path d="M12 6v6l4 2"/>
+<button type="button"
+    class="gor-card gor-revenue gor-clickable gor-equal-card"
+    onclick="gymOpenReport('Revenue')">
 
-                    </svg>
+    <span>Money Received</span>
 
-                </div>
+    <strong>${formatAmount(data.revenue)}</strong>
 
-                <small>Current outstanding fees</small>
+    <small>
+        ${data.monthly.length} confirmed payments
+    </small>
 
-            </div>
+    ${reportChevron()}
 
+</button>
 
-            <!-- REVENUE BREAKDOWN -->
+<!-- PENDING FEES -->
 
-            <div class="gor-grid">
+<button type="button"
+    class="gor-card gor-pending gor-clickable gor-equal-card"
+    onclick="gymOpenReport('Pending')">
 
-                <button type="button"
-                        class="gor-card gor-small"
-                        onclick="gymReportPayment('Cash'); gymOpenReport('Payment')">
+    <span>Pending Fees</span>
 
-                    <span>Cash Revenue</span>
+    <strong>${formatAmount(data.pending)}</strong>
 
-                    <strong>
-                        ${formatAmount(data.cash)}
-                    </strong>
+    <small>Current outstanding fees</small>
 
-                </button>
+    ${reportChevron()}
 
+</button>
 
-                <button type="button"
-                        class="gor-card gor-small"
-                        onclick="gymReportPayment('UPI'); gymOpenReport('Payment')">
+</div>
 
-                    <span>UPI Revenue</span>
+<!-- TOTAL LIFETIME RECEIVED -->
 
-                    <strong>
-                        ${formatAmount(data.upi)}
-                    </strong>
-
-                </button>
-
-
-                <button type="button"
-                        class="gor-card gor-small"
-                        onclick="gymOpenReport('Member')">
-
-                    <span>Total Members</span>
-
-                    <strong>
-                        ${data.members.length}
-                    </strong>
-
-                </button>
-
-
-                <button type="button"
-                        class="gor-card gor-small"
-                        onclick="gymReportExpiry('Expired'); gymOpenReport('Expiry')">
-
-                    <span>Inactive Members</span>
-
-                    <strong>
-                        ${inactiveCount}
-                    </strong>
-
-                </button>
-
-            </div>
-
-            <!-- TOTAL LIFETIME RECEIVED -->
-
-<div class="gor-card gor-lifetime">
+<button type="button"
+    class="gor-card gor-lifetime gor-clickable gor-equal-card"
+    onclick="gymOpenReport('Lifetime')">
 
     <div class="gor-lifetime-content">
 
         <span>Total Received</span>
 
-        <strong>
-            ${formatAmount(sum(data.paid))}
-        </strong>
+        <strong>${formatAmount(sum(data.paid))}</strong>
 
         <small>Lifetime revenue</small>
 
     </div>
 
-    <svg viewBox="0 0 24 24"
-         fill="none"
-         stroke="currentColor"
-         stroke-width="1.8"
-         stroke-linecap="round"
-         stroke-linejoin="round"
-         aria-hidden="true">
+    ${reportChevron()}
 
-        <rect x="3" y="6"
-              width="18" height="15" rx="3"/>
-
-        <path d="m4 6 13-4 2 4"/>
-        <path d="M21 11h-6v5h6"/>
-
-    </svg>
-
-</div>
+</button>
 
             <!-- OWNER REPORT DOWNLOAD -->
 
@@ -19146,7 +19826,7 @@ go = function (nextPage) {
    function detailHeader(title) {
 
     return `
-        <div class="gr-detail-head">
+        <div class="gr-detail-head ${title === "Lifetime" ? "glf-detail-head" : ""}">
 
             <button type="button"
                 class="gr-back"
@@ -19168,7 +19848,25 @@ go = function (nextPage) {
 
             </button>
 
-           ${["Revenue", "Payment"].includes(title) ? monthPicker() : ""}
+            ${["Member", "Expiry", "Pending"].includes(title)
+    ? `<h2 class="gor-inline-detail-title">${
+        {
+            Member: "Total Members",
+            Expiry: "Inactive Members",
+            Pending: "Pending Fees"
+        }[title]
+    }</h2>`
+    : ""
+}
+
+          ${title === "Lifetime"
+    ? `<h2 class="glf-page-title">Total Received</h2>`
+    : title === "Revenue"
+        ? `<h2 class="gor-inline-detail-title">Money Received</h2>`
+        : title === "Payment"
+            ? monthPicker()
+            : ""
+}
 
         </div>
     `;
@@ -19326,58 +20024,134 @@ function detail(data) {
     // REVENUE REPORT
     // =====================================
 
-    if (reportScreen === "Revenue") {
+ if (reportScreen === "Revenue") {
 
-        const rows = [
-            ["cash", "Cash Payments", data.cash, "green"],
-            ["upi", "UPI Payments", data.upi, "blue"],
-            [
-                "layers",
-                "Other Payments",
-                data.revenue - data.cash - data.upi,
-                "purple"
-            ]
-        ];
+    const icons = {
 
-        content = `
-            <section class="grn-revenue">
+        wallet: `
+            <rect x="3" y="6" width="18"
+                  height="15" rx="3"/>
+            <path d="m4 6 13-4 2 4"/>
+            <path d="M21 11h-6v5h6"/>
+        `,
 
-                <div class="grn-blue-heading">
-                    ${grNewIcon("chart")}
-                    <strong>Revenue Summary</strong>
-                </div>
+        cash: `
+            <rect x="2" y="5" width="20"
+                  height="14" rx="2"/>
+            <path d="M9 9h6M9 12h6
+                     M10 9c5 0 5 6 0 6l5 3"/>
+            <path d="M5 9V8M19 16v-1"/>
+        `,
 
-                <div class="grn-revenue-body">
+        upi: `
+            <path d="m4 3 16 9-16 9 4-9-4-9Z"/>
+            <path d="M8 12h12"/>
+        `,
 
-                    ${rows.map(([icon, label, value, color]) => `
-                        <div class="grn-money-row">
+        layers: `
+            <path d="m12 2 10 6-10 6L2 8Z"/>
+            <path d="m2 12 10 6 10-6"/>
+            <path d="m2 16 10 6 10-6"/>
+        `,
 
-                            <div class="grn-icon ${color}">
-                                ${grNewIcon(icon)}
-                            </div>
+        arrow: `
+            <path d="m9 5 7 7-7 7"/>
+        `
 
-                            <span>${label}</span>
+    };
 
-                            <strong>${money(value)}</strong>
+    const svg = name => `
+        <svg viewBox="0 0 24 24"
+             fill="none"
+             stroke="currentColor"
+             stroke-width="1.8"
+             stroke-linecap="round"
+             stroke-linejoin="round"
+             aria-hidden="true">
 
-                        </div>
-                    `).join("")}
+            ${icons[name]}
 
-                </div>
+        </svg>
+    `;
 
-                <div class="grn-total">
+    const rows = [
+        ["cash", "Cash", data.cash, "Cash"],
+        ["upi", "UPI", data.upi, "UPI"],
+        [
+            "layers",
+            "Other Payments",
+            data.revenue - data.cash - data.upi,
+            "Other"
+        ]
+    ];
 
-                    ${grNewIcon("wallet")}
+    content = `
 
-                    <span>Total Collections</span>
+     <section id="gymMoneyClean" class="gmv4-simple">
 
-                    <strong>${money(data.revenue)}</strong>
+    <!-- MONTH SELECTOR -->
 
-                </div>
+    
 
-            </section>
-        `;
-    }
+
+    <!-- TOTAL RECEIVED -->
+
+    <div class="gmv4-total">
+
+        <span>Total Received</span>
+
+        <strong>
+            ${money(data.revenue)}
+        </strong>
+
+        <svg class="gmv4-curve"
+             viewBox="0 0 360 60"
+             preserveAspectRatio="none"
+             aria-hidden="true">
+
+            <path
+                d="M0 55 Q180 55 360 5"
+                fill="none"
+                stroke="#75adff"
+                stroke-opacity=".55"
+                stroke-width="1.2"/>
+
+        </svg>
+
+    </div>
+
+
+    <!-- PAYMENT BREAKDOWN -->
+
+    <div class="gmv4-list">
+
+        ${rows.map(([icon, label, value]) => `
+
+            <div class="gmv4-row">
+
+                <span class="gmv4-icon">
+                    ${svg(icon)}
+                </span>
+
+                <span class="gmv4-label">
+                    ${label}
+                </span>
+
+                <strong class="gmv4-amount">
+                    ${money(value)}
+                </strong>
+
+            </div>
+
+        `).join("")}
+
+    </div>
+
+</section>
+
+    `;
+
+}
 
     // =====================================
     // MEMBER REPORT
@@ -19385,52 +20159,31 @@ function detail(data) {
 
     else if (reportScreen === "Member") {
 
-        content = `
-            <div class="grn-member-grid">
+    content = `
 
-                <div class="grn-member-stat active">
+        <section class="gor-premium-members">
 
-                    ${grNewIcon("active")}
+            <div class="gor-premium-members-heading">
 
-                    <strong>${activeCount}</strong>
+                <h2>Total Members</h2>
 
-                    <span>Active Members</span>
-
-                </div>
-
-                <div class="grn-member-stat inactive">
-
-                    ${grNewIcon("inactive")}
-
-                    <strong>${inactiveCount}</strong>
-
-                    <span>Inactive Members</span>
-
-                </div>
+                <span>
+                    ${data.members.length} Members
+                </span>
 
             </div>
 
-            <section class="grn-panel">
+            <div class="gor-premium-members-list">
 
-                <div class="grn-panel-heading">
+                ${newMemberRows(data.members)}
 
-                    ${grNewIcon("users")}
+            </div>
 
-                    <strong>
-                        Member List (${data.members.length})
-                    </strong>
+        </section>
 
-                </div>
+    `;
 
-                <div class="grn-list">
-
-                    ${newMemberRows(data.members)}
-
-                </div>
-
-            </section>
-        `;
-    }
+}
 
     // =====================================
     // PAYMENT REPORT
@@ -19438,11 +20191,24 @@ function detail(data) {
 
     else if (reportScreen === "Payment") {
 
-        const records = data.monthly.filter(p =>
-            paymentMode === "All" ||
-            String(p.method).toLowerCase() ===
-                paymentMode.toLowerCase()
-        );
+        const records = data.monthly.filter(p => {
+
+    const method = String(
+        p.method || ""
+    ).toLowerCase();
+
+    if (paymentMode === "All") {
+        return true;
+    }
+
+    if (paymentMode === "Other") {
+        return method !== "cash" &&
+               method !== "upi";
+    }
+
+    return method === paymentMode.toLowerCase();
+
+});
 
         const totals = {
             All: data.revenue,
@@ -19550,62 +20316,120 @@ function detail(data) {
     // =====================================
     // EXPIRY REPORT
     // =====================================
+/* PENDING FEES DETAILS */
 
-    else if (reportScreen === "Expiry") {
+else if (reportScreen === "Pending") {
 
-        const expiringSelected =
-            expiryMode === "Expiring";
+    const records = data.members.map(m => ({
+        member: m,
+        payment: currentPayment(m)
+    })).filter(({ payment }) =>
+        payment &&
+        !paymentPaid(payment) &&
+        Number(payment.dueAmount || 0) > 0
+    );
 
-        const members = expiringSelected
-            ? data.expiring
-            : inactiveMembers;
+    content = `
 
-        content = `
-            <div class="grn-expiry-tabs">
+        <section class="gor-premium-members">
 
-                <button
-                    class="${expiringSelected ? "selected" : ""}"
-                    onclick="gymReportExpiry('Expiring')">
+            <div class="gor-premium-members-heading">
 
-                    ${grNewIcon("calendar")}
+                <h2>Pending Fees</h2>
 
-                    <strong>
-                        Expiring Soon (${data.expiring.length})
-                    </strong>
-
-                </button>
-
-                <button
-                    class="${!expiringSelected ? "selected" : ""}"
-                    onclick="gymReportExpiry('Expired')">
-
-                    ${grNewIcon("inactive")}
-
-                    <strong>
-                        Inactive (${inactiveCount})
-                    </strong>
-
-                </button>
+                <span>
+                    ${records.length} Members
+                </span>
 
             </div>
 
-            <section class="grn-panel">
+            <div class="gor-premium-members-list gor-pending-members-list">
+
+                ${records.length
+                    ? records.map(({ member: m, payment: p }) => `
+
+                        <div class="grn-list-row">
+
+                            <div class="grn-avatar">
+                                ${esc(grNewInitials(m.name))}
+                            </div>
+
+                            <div class="grn-list-info">
+
+                                <strong>
+                                    ${esc(m.name || "Member")}
+                                </strong>
+
+                            </div>
+
+                            <strong class="gor-pending-amount">
+                                ${money(p.dueAmount)}
+                            </strong>
+
+                        </div>
+
+                    `).join("")
+                    : grNewEmpty(
+                        "wallet",
+                        "No pending fees",
+                        "All payments are cleared."
+                    )
+                }
+
+            </div>
+
+        </section>
+
+    `;
+
+
+
+}
+
+
+/* LIFETIME PAYMENT DETAILS */
+
+else if (reportScreen === "Lifetime") {
+
+    content = lifetimeFinanceGraph(data);
+
+}
+   else if (reportScreen === "Expiry") {
+
+    const members = inactiveMembers;
+
+    content = `
+
+        <section class="gor-premium-members">
+
+            <div class="gor-premium-members-heading">
+
+                <h2>Inactive Members</h2>
+
+                <span>
+                    ${members.length} Members
+                </span>
+
+            </div>
+
+            <div class="gor-premium-members-list">
 
                 ${members.length
                     ? newMemberRows(members)
                     : grNewEmpty(
-                        "calendar",
-                        "No members found",
-                        expiringSelected
-                            ? "There are no members expiring soon."
-                            : "There are no inactive members."
+                        "users",
+                        "No inactive members",
+                        "There are no inactive members."
                     )
                 }
 
-            </section>
-        `;
-    }
+            </div>
 
+        </section>
+
+    `;
+
+}
     return detailHeader(reportScreen) + `
         <div class="grn-detail grn-${reportScreen.toLowerCase()}">
             ${content}

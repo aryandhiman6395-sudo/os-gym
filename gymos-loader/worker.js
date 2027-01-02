@@ -63,8 +63,46 @@ export default {
             url.pathname === "/index.html"
         ) {
 
-            return env.ASSETS.fetch(request);
+           /* GYM OS — AUTOMATIC DEVICE DETECTION */
 
+if (url.pathname === "/" || url.pathname === "/index.html") {
+
+    const userAgent =
+        request.headers.get("User-Agent") || "";
+
+    const mobileHint =
+        request.headers.get("Sec-CH-UA-Mobile");
+
+    const isMobile =
+        /Android.*Mobile|iPhone|iPod|Windows Phone/i.test(userAgent) ||
+        mobileHint === "?1";
+
+    if (!isMobile) {
+
+        return new Response(null, {
+            status: 302,
+            headers: {
+                "Location": url.origin + "/desktop.html",
+                "Cache-Control": "no-store",
+                "Vary": "User-Agent, Sec-CH-UA-Mobile"
+            }
+        });
+
+    }
+
+    const response = await env.ASSETS.fetch(request);
+
+    const headers = new Headers(response.headers);
+
+    headers.set("Cache-Control", "no-store");
+    headers.set("Vary", "User-Agent, Sec-CH-UA-Mobile");
+
+    return new Response(response.body, {
+        status: response.status,
+        headers
+    });
+
+}
         }
 
         // HOME SCREEN MANIFEST

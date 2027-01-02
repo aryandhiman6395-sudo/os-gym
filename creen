@@ -1,0 +1,332 @@
+[1mdiff --git a/public/index.html b/public/index.html[m
+[1mindex 4b1e639..c0c20b7 100644[m
+[1m--- a/public/index.html[m
+[1m+++ b/public/index.html[m
+[36m@@ -1,4 +1,39 @@[m
+ <!doctype html><html lang="en"><head>[m
+[32m+[m[32m    <!-- GYM OS — DEVICE ACCESS CONFIGURATION -->[m
+[32m+[m
+[32m+[m[32m<script>[m
+[32m+[m
+[32m+[m[32m    (function () {[m
+[32m+[m
+[32m+[m[32m        /* =====================================[m
+[32m+[m[32m           DESKTOP DASHBOARD FEATURE FLAG[m
+[32m+[m[32m        ===================================== */[m
+[32m+[m
+[32m+[m[32m        const DESKTOP_APP_ENABLED = false;[m
+[32m+[m
+[32m+[m
+[32m+[m[32m        /* DETECT MOBILE DEVICES */[m
+[32m+[m
+[32m+[m[32m        const userAgent = navigator.userAgent || "";[m
+[32m+[m
+[32m+[m[32m        const isMobileDevice =[m
+[32m+[m[32m            /Android.*Mobile|iPhone|iPod|Windows Phone/i[m
+[32m+[m[32m                .test(userAgent) ||[m
+[32m+[m
+[32m+[m[32m            navigator.userAgentData?.mobile === true;[m
+[32m+[m
+[32m+[m
+[32m+[m[32m        /* DESKTOP ACCESS REDIRECT */[m
+[32m+[m
+[32m+[m[32m        if (!DESKTOP_APP_ENABLED && !isMobileDevice) {[m
+[32m+[m
+[32m+[m[32m            window.location.replace("/desktop.html");[m
+[32m+[m
+[32m+[m[32m        }[m
+[32m+[m
+[32m+[m[32m    })();[m
+[32m+[m
+[32m+[m[32m</script>[m
+   <style>[m
+     html.gym-auth-restoring {[m
+         background: #124cb3 !important;[m
+[36m@@ -10,21 +45,194 @@[m
+         pointer-events: none !important;[m
+     }[m
+ [m
+[31m-    #gymStartupLoader {[m
+[31m-        display: none;[m
+[31m-        position: fixed;[m
+[31m-        inset: 0;[m
+[31m-        width: 100%;[m
+[31m-        height: 100%;[m
+[31m-        height: 100dvh;[m
+[31m-        border: none;[m
+[31m-        background: #124cb3;[m
+[31m-        z-index: 2147483647;[m
+[32m+[m[41m  [m
+[32m+[m[32mhtml.gym-auth-restoring {[m
+[32m+[m[32m    background: #000000 !important;[m
+[32m+[m[32m}[m
+[32m+[m
+[32m+[m[32mhtml.gym-auth-restoring #gate,[m
+[32m+[m[32mhtml.gym-auth-restoring #workspace {[m
+[32m+[m[32m    visibility: hidden !important;[m
+[32m+[m[32m    pointer-events: none !important;[m
+[32m+[m[32m}[m
+[32m+[m
+[32m+[m[32m#gymStartupLoader {[m
+[32m+[m[32m    position: fixed;[m
+[32m+[m[32m    inset: 0;[m
+[32m+[m[32m    width: 100%;[m
+[32m+[m[32m    height: 100dvh;[m
+[32m+[m[32m    display: grid;[m
+[32m+[m[32m    place-items: center;[m
+[32m+[m[32m    background: #000000;[m
+[32m+[m[32m    z-index: 2147483647;[m
+[32m+[m[32m    opacity: 0;[m
+[32m+[m[32m    visibility: hidden;[m
+[32m+[m[32m    pointer-events: none;[m
+[32m+[m[32m    transition: opacity .55s ease, visibility 0s linear .55s;[m
+[32m+[m[32m}[m
+[32m+[m
+[32m+[m[32mhtml.gym-auth-restoring #gymStartupLoader {[m
+[32m+[m[32m    opacity: 1;[m
+[32m+[m[32m    visibility: visible;[m
+[32m+[m[32m    pointer-events: auto;[m
+[32m+[m[32m    transition: opacity .25s ease, visibility 0s;[m
+[32m+[m[32m}[m
+[32m+[m
+[32m+[m[32m.gym-loader-content {[m
+[32m+[m[32m    width: min(340px, 86vw);[m
+[32m+[m[32m    display: flex;[m
+[32m+[m[32m    flex-direction: column;[m
+[32m+[m[32m    align-items: center;[m
+[32m+[m[32m    justify-content: center;[m
+[32m+[m[32m    text-align: center;[m
+[32m+[m[32m}[m
+[32m+[m
+[32m+[m[32m.gym-infinity {[m
+[32m+[m[32m    display: block;[m
+[32m+[m[32m    width: min(245px, 68vw);[m
+[32m+[m[32m    height: auto;[m
+[32m+[m[32m    overflow: visible;[m
+[32m+[m[32m    margin-bottom: 18px;[m
+[32m+[m[32m    filter: drop-shadow(0 0 9px #087bff);[m
+[32m+[m[32m}[m
+[32m+[m
+[32m+[m[32m.gym-infinity-base {[m
+[32m+[m[32m    fill: none;[m
+[32m+[m[32m    stroke: #102b4d;[m
+[32m+[m[32m    stroke-width: 3;[m
+[32m+[m[32m}[m
+[32m+[m
+[32m+[m[32m.gym-infinity-glow {[m
+[32m+[m[32m    fill: none;[m
+[32m+[m[32m    stroke: #168bff;[m
+[32m+[m[32m    stroke-width: 8;[m
+[32m+[m[32m    stroke-linecap: round;[m
+[32m+[m[32m    stroke-dasharray: 150 850;[m
+[32m+[m[32m    animation: gymInfinityTravel 2.2s linear infinite;[m
+[32m+[m[32m    filter: drop-shadow(0 0 8px #087bff);[m
+[32m+[m[32m}[m
+[32m+[m
+[32m+[m[32m.gym-infinity-light {[m
+[32m+[m[32m    fill: none;[m
+[32m+[m[32m    stroke: #eaf7ff;[m
+[32m+[m[32m    stroke-width: 3.2;[m
+[32m+[m[32m    stroke-linecap: round;[m
+[32m+[m[32m    stroke-dasharray: 42 958;[m
+[32m+[m[32m    animation: gymInfinityTravel 2.2s linear infinite;[m
+[32m+[m[32m}[m
+[32m+[m
+[32m+[m[32m@keyframes gymInfinityTravel {[m
+[32m+[m[32m    to { stroke-dashoffset: -1000; }[m
+[32m+[m[32m}[m
+[32m+[m
+[32m+[m[32m/* GYM OS BRANDING */[m
+[32m+[m
+[32m+[m
+[32m+[m[32m/* GYM OS — TECH FRAME TYPOGRAPHY */[m
+[32m+[m
+[32m+[m
+[32m+[m[32m/* GYM OS — TECH FRAME FINAL DESIGN */[m
+[32m+[m
+[32m+[m[32m.gym-loader-title {[m
+[32m+[m[32m    display: flex;[m
+[32m+[m[32m    align-items: center;[m
+[32m+[m[32m    justify-content: center;[m
+[32m+[m[32m    gap: 12px;[m
+[32m+[m[32m    white-space: nowrap;[m
+[32m+[m
+[32m+[m[32m    font-family: Arial, sans-serif;[m
+[32m+[m[32m    font-size: 39px;[m
+[32m+[m[32m    font-weight: 900;[m
+[32m+[m[32m    font-style: italic;[m
+[32m+[m[32m    letter-spacing: -1.5px;[m
+[32m+[m[32m    line-height: 1.2;[m
+[32m+[m
+[32m+[m[32m    color: #ffffff;[m
+[32m+[m[32m    margin: 0;[m
+[32m+[m[32m}[m
+[32m+[m
+[32m+[m[32m.gym-loader-title span {[m
+[32m+[m[32m    display: inline-flex;[m
+[32m+[m[32m    align-items: center;[m
+[32m+[m[32m    justify-content: center;[m
+[32m+[m
+[32m+[m[32m    color: #079cff;[m
+[32m+[m[32m    font-size: 39px;[m
+[32m+[m[32m    font-weight: 900;[m
+[32m+[m[32m    font-style: italic;[m
+[32m+[m
+[32m+[m[32m    min-width: 91px;[m
+[32m+[m[32m    padding: 1px 12px 3px;[m
+[32m+[m[32m    margin: 0;[m
+[32m+[m
+[32m+[m[32m    border: 2.5px solid #078fff;[m
+[32m+[m[32m    border-radius: 10px;[m
+[32m+[m
+[32m+[m[32m    background: linear-gradient([m
+[32m+[m[32m        135deg,[m
+[32m+[m[32m        #087dff22,[m
+[32m+[m[32m        #00b7ff12[m
+[32m+[m[32m    );[m
+[32m+[m
+[32m+[m[32m    box-shadow:[m
+[32m+[m[32m        0 0 12px #087bff35,[m
+[32m+[m[32m        inset 0 0 12px #087bff15;[m
+[32m+[m
+[32m+[m[32m    transform: skew(-9deg);[m
+[32m+[m[32m}[m
+[32m+[m
+[32m+[m[32m.gym-loader-caption {[m
+[32m+[m[32m    color: #8ca9c9;[m
+[32m+[m[32m    font-size: 12px;[m
+[32m+[m[32m    font-weight: 500;[m
+[32m+[m[32m    letter-spacing: 1.5px;[m
+[32m+[m[32m    margin-top: 10px;[m
+[32m+[m[32m}[m
+[32m+[m
+[32m+[m
+[32m+[m[32m.gym-loader-caption {[m
+[32m+[m[32m    color: #8ca9c9;[m
+[32m+[m[32m    font-family: Arial, sans-serif;[m
+[32m+[m[32m    font-size: 12px;[m
+[32m+[m[32m    font-weight: 500;[m
+[32m+[m[32m    letter-spacing: 1.5px;[m
+[32m+[m[32m    margin-top: 10px;[m
+[32m+[m[32m}[m
+[32m+[m
+[32m+[m[32m/* ANIMATED PROGRESS BAR */[m
+[32m+[m
+[32m+[m[32m.gym-loader-progress {[m
+[32m+[m[32m    width: 190px;[m
+[32m+[m[32m    height: 3px;[m
+[32m+[m[32m    margin-top: 27px;[m
+[32m+[m[32m    border-radius: 10px;[m
+[32m+[m[32m    background: #102b4d;[m
+[32m+[m[32m    overflow: hidden;[m
+[32m+[m[32m}[m
+[32m+[m
+[32m+[m
+[32m+[m[32m.gym-loader-progress-fill {[m
+[32m+[m[32m    display: block;[m
+[32m+[m[32m    width: 35%;[m
+[32m+[m[32m    height: 100%;[m
+[32m+[m[32m    border-radius: 20px;[m
+[32m+[m[32m    background: #168bff;[m
+[32m+[m[32m    box-shadow: 0 0 10px #168bff;[m
+[32m+[m
+[32m+[m[32m    animation: gymLineMove 1.15s ease-in-out infinite !important;[m
+[32m+[m[32m}[m
+[32m+[m
+[32m+[m[32m@keyframes gymLineMove {[m
+[32m+[m[32m    0% {[m
+[32m+[m[32m        transform: translateX(-110%);[m
+     }[m
+ [m
+[31m-    html.gym-auth-restoring #gymStartupLoader {[m
+[31m-        display: block !important;[m
+[32m+[m[32m    100% {[m
+[32m+[m[32m        transform: translateX(290%);[m
+     }[m
+[32m+[m[32m}[m
+[32m+[m
+[32m+[m
+ </style>[m
+ [m
+ <script>[m
+[36m@@ -63,7 +271,7 @@[m
+   <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">[m
+     <meta charset="utf-8"><meta name="viewport"[m
+     content="width=device-width, initial-scale=1.0, viewport-fit=cover"><title>GYM OS — Owner dashboard</title><link rel="stylesheet" href="style.css">[m
+[31m-<link rel="stylesheet" href="mobile.css?v=26">[m
+[32m+[m[32m<link rel="stylesheet" href="mobile.css?v=31">[m
+ <link rel="stylesheet" href="auth-blue.css?v100"><style>[m
+     #gate[hidden],[m
+     #workspace[hidden],[m
+[36m@@ -80,14 +288,65 @@[m
+     #gate .pa-card {[m
+         animation: none !important;[m
+     }[m
+[32m+[m
+[32m+[m[32m.gym-loader-caption {[m
+[32m+[m[32m    color: #8ca9c9;[m
+[32m+[m[32m    font-size: 12px;[m
+[32m+[m[32m    font-weight: 500;[m
+[32m+[m[32m    letter-spacing: 1.5px;[m
+[32m+[m[32m    margin-top: 10px;[m
+[32m+[m
+[32m+[m[32m    animation: gymTextFade 1.8s ease-in-out infinite;[m
+[32m+[m[32m}[m
+[32m+[m
+[32m+[m[32m@keyframes gymTextFade {[m
+[32m+[m[32m    0%, 100% {[m
+[32m+[m[32m        opacity: 0.25;[m
+[32m+[m[32m    }[m
+[32m+[m
+[32m+[m[32m    50% {[m
+[32m+[m[32m        opacity: 1;[m
+[32m+[m[32m    }[m
+[32m+[m[32m}[m
+[32m+[m
+ </style></head><body>[m
+ [m
+[31m-<iframe[m
+[31m-    id="gymStartupLoader"[m
+[31m-    src="/startup-loader.html"[m
+[31m-    title="GYM OS Loading"[m
+[31m-    tabindex="-1">[m
+[31m-</iframe>[m
+[32m+[m
+[32m+[m[32m<div id="gymStartupLoader"[m
+[32m+[m[32m     role="status"[m
+[32m+[m[32m     aria-label="GYM OS loading">[m
+[32m+[m
+[32m+[m[32m    <div class="gym-loader-content">[m
+[32m+[m
+[32m+[m[32m        <svg class="gym-infinity"[m
+[32m+[m[32m             viewBox="0 0 240 120"[m
+[32m+[m[32m             xmlns="http://www.w3.org/2000/svg"[m
+[32m+[m[32m             aria-hidden="true">[m
+[32m+[m
+[32m+[m[32m            <path class="gym-infinity-base"[m
+[32m+[m[32m                d="M120 60 C98 34 75 24 57 34 C31 49 31 71 57 86 C75 96 98 86 120 60 C142 34 165 24 183 34 C209 49 209 71 183 86 C165 96 142 86 120 60"/>[m
+[32m+[m
+[32m+[m[32m            <path class="gym-infinity-glow"[m
+[32m+[m[32m                pathLength="1000"[m
+[32m+[m[32m                d="M120 60 C98 34 75 24 57 34 C31 49 31 71 57 86 C75 96 98 86 120 60 C142 34 165 24 183 34 C209 49 209 71 183 86 C165 96 142 86 120 60"/>[m
+[32m+[m
+[32m+[m[32m            <path class="gym-infinity-light"[m
+[32m+[m[32m                pathLength="1000"[m
+[32m+[m[32m                d="M120 60 C98 34 75 24 57 34 C31 49 31 71 57 86 C75 96 98 86 120 60 C142 34 165 24 183 34 C209 49 209 71 183 86 C165 96 142 86 120 60"/>[m
+[32m+[m
+[32m+[m[32m        </svg>[m
+[32m+[m
+[32m+[m[32m        <div class="gym-loader-title">[m
+[32m+[m[32m            GYM <span>OS</span>[m
+[32m+[m[32m        </div>[m
+[32m+[m
+[32m+[m[32m        <div class="gym-loader-caption">[m
+[32m+[m[32m            Loading your workspace...[m
+[32m+[m[32m        </div>[m
+[32m+[m[32m    </div>[m
+[32m+[m
+[32m+[m[32m</div>[m
+[32m+[m
+ [m
+ <!-- GYM OS BRAND INTRO -->[m
+ [m

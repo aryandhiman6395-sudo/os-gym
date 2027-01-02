@@ -263,7 +263,37 @@ function friendlyAuthError(error) {
    ===================================================== */
 
 function showAuthView(view) {
+const isTrainer =
+    localStorage.getItem("gymos_entry_role")
+    === "trainer";
 
+const registerForm =
+    document.getElementById("register");
+
+[
+    "firstName",
+    "lastName",
+    "gymName",
+    "contact",
+    "state",
+    "city"
+].forEach(name => {
+
+    const input = registerForm.elements[name];
+
+    if (!input) return;
+
+    input.disabled = isTrainer;
+    input.required = !isTrainer;
+
+    input.closest("label").hidden = isTrainer;
+
+});
+
+registerForm.querySelector(".pa-heading p")
+    .textContent = isTrainer
+        ? "Create your trainer account."
+        : "Start managing your gym smarter.";
     const forms = {
         login: "login",
         register: "register",
@@ -938,6 +968,79 @@ async function (event) {
     if (!firebaseAuth || authWorking) return;
 
     const form = event.target;
+    if (
+    localStorage.getItem("gymos_entry_role")
+    === "trainer"
+) {
+
+    const email =
+        form.email.value.trim().toLowerCase();
+
+    const password = form.password.value;
+
+    if (password.length < 8) {
+
+        return authMessage(
+            "Password must contain at least 8 characters."
+        );
+
+    }
+
+    if (password !== form.confirmPassword.value) {
+
+        return authMessage(
+            "Passwords do not match."
+        );
+
+    }
+
+    setFormLoading(form, true);
+
+    try {
+
+        const result = await firebaseAuth
+            .createUserWithEmailAndPassword(
+                email,
+                password
+            );
+
+        await result.user.sendEmailVerification();
+
+        await firebaseAuth.signOut();
+
+        form.reset();
+
+        showAuthView("login");
+
+        document.getElementById("login")
+            .email.value = email;
+
+        authMessage(
+            "Account created! Verify your email, then login.",
+            true
+        );
+
+    } catch (error) {
+
+        if (firebaseAuth.currentUser) {
+
+            await firebaseAuth.signOut()
+                .catch(() => {});
+
+        }
+
+        authMessage(friendlyAuthError(error));
+
+    } finally {
+
+        setFormLoading(form, false);
+
+    }
+
+    return;
+
+}
+
 
     const firstName = form.firstName.value.trim();
 const lastName = form.lastName.value.trim();
@@ -1824,10 +1927,66 @@ async function continueTrainerAccount(user) {
 
     /* Initialize separate trainer profile */
 
-    await secureRequest(
-        "/api/trainer/initialize",
-        "POST"
-    );
+    /* Initialize and verify trainer profile */
+
+const trainerSetup = await secureRequest(
+    "/api/trainer/initialize",
+    "POST"
+);
+
+if (!trainerSetup.profileCompleted) {
+
+    finishGymAuthRestore();
+
+    await new Promise(resolve => {
+
+        showGymTrainerRegistration(
+
+            user,
+
+            async profile => {
+
+                if (
+                    firebaseAuth.currentUser?.uid
+                    !== user.uid
+                ) {
+
+                    throw new Error(
+                        "Account session changed."
+                    );
+
+                }
+
+                const saved = await secureRequest(
+
+                    "/api/trainer/initialize",
+
+                    "POST",
+
+                    { profile }
+
+                );
+
+                if (
+                    !saved.success ||
+                    !saved.profileCompleted
+                ) {
+
+                    throw new Error(
+                        "Unable to complete trainer profile."
+                    );
+
+                }
+
+                resolve(saved);
+
+            }
+
+        );
+
+    });
+
+}
 
     /* Check existing membership */
 
@@ -1957,9 +2116,9 @@ async function signInTrainerWithGoogle(code) {
 
     } catch (error) {
 
-        trainerEntryMessage(
-            friendlyAuthError(error)
-        );
+        authMessage(
+    friendlyAuthError(error)
+);
 
     } finally {
 
@@ -1979,6 +2138,19 @@ window.signInTrainerWithGoogle =
 async function signInWithGoogle() {
 
     if (!firebaseAuth || authWorking) return;
+
+    if (
+        localStorage.getItem("gymos_entry_role")
+        === "trainer"
+    ) {
+
+        return signInTrainerWithGoogle(
+            localStorage.getItem(
+                "gymos_pending_gym_code"
+            )
+        );
+
+    }
 
     authMessage("");
 
@@ -2352,7 +2524,18 @@ async function (event) {
             return;
 
         }
+if (
+    localStorage.getItem("gymos_entry_role")
+    === "trainer"
+) {
 
+    await continueTrainerAccount(user);
+
+    form.reset();
+
+    return;
+
+}
        const startup = await initializeOwnerProfile(user);
 
 await openOwnerWorkspace(user, startup);
@@ -3523,3 +3706,872 @@ function gymLogoutConfirm() {
     }
 
 })();
+/* GYM OS — TRAINER REGISTRATION FORM */
+
+function showGymTrainerRegistration(user, onSave) {
+
+    document.getElementById(
+        "gymTrainerRegistration"
+    )?.remove();
+
+    const screen = document.createElement("section");
+
+    screen.id = "gymTrainerRegistration";
+
+    const svg = path => `
+        <svg viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round">
+            ${path}
+        </svg>
+    `;
+
+    const userIcon = svg(`
+        <circle cx="12" cy="7" r="4"/>
+        <path d="M4 22v-3a8 8 0 0 1 16 0v3"/>
+    `);
+
+    const calendarIcon = svg(`
+        <rect x="3" y="5" width="18" height="16" rx="3"/>
+        <path d="M7 2v6M17 2v6M3 11h18"/>
+    `);
+
+    const locationIcon = svg(`
+        <path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0z"/>
+        <circle cx="12" cy="10" r="3"/>
+    `);
+
+    const lockIcon = svg(`
+        <rect x="5" y="10" width="14" height="11" rx="2"/>
+        <path d="M8 10V6a4 4 0 0 1 8 0v4"/>
+    `);
+
+    const states = [
+        "Andhra Pradesh",
+        "Arunachal Pradesh",
+        "Assam",
+        "Bihar",
+        "Chhattisgarh",
+        "Delhi",
+        "Goa",
+        "Gujarat",
+        "Haryana",
+        "Himachal Pradesh",
+        "Jharkhand",
+        "Karnataka",
+        "Kerala",
+        "Madhya Pradesh",
+        "Maharashtra",
+        "Manipur",
+        "Meghalaya",
+        "Mizoram",
+        "Nagaland",
+        "Odisha",
+        "Punjab",
+        "Rajasthan",
+        "Sikkim",
+        "Tamil Nadu",
+        "Telangana",
+        "Tripura",
+        "Uttar Pradesh",
+        "Uttarakhand",
+        "West Bengal",
+        "Andaman and Nicobar Islands",
+        "Chandigarh",
+        "Dadra and Nagar Haveli and Daman and Diu",
+        "Jammu and Kashmir",
+        "Ladakh",
+        "Lakshadweep",
+        "Puducherry"
+    ];
+
+    screen.innerHTML = `
+        <div class="gtr-container">
+
+            <div class="gtr-brand">
+
+                <div class="gtr-logo">
+                    <svg viewBox="0 0 24 24"
+                        width="36"
+                        height="36"
+                        fill="none"
+                        stroke="white"
+                        stroke-width="2.5"
+                        stroke-linecap="round">
+                        <path d="M3 9v6M7 5v14M17 5v14M21 9v6M7 12h10"/>
+                    </svg>
+                </div>
+
+                <strong>GYM OS</strong>
+
+            </div>
+
+            <div class="gtr-card">
+
+              <h1>Welcome, <span>Trainer</span></h1>
+
+                <p class="gtr-description">
+                    Complete your profile to access your dashboard.
+                </p>
+
+                <form id="gtrForm">
+
+                    <div class="gtr-fields">
+
+                        <div class="gtr-field">
+                            ${userIcon}
+                            <label for="gtrName">
+                                Full Name *
+                            </label>
+                            <input id="gtrName"
+                                name="name"
+                                maxlength="80"
+                                placeholder="Enter name"
+                                required>
+                        </div>
+
+                        <div class="gtr-field">
+                            ${calendarIcon}
+                            <label for="gtrAge">
+                                Age *
+                            </label>
+                            <input id="gtrAge"
+                                name="age"
+                                type="number"
+                                min="18"
+                                max="100"
+                                placeholder="Enter age"
+                                required>
+                        </div>
+
+                        <div class="gtr-field">
+                            ${userIcon}
+                            <label for="gtrGender">
+                                Gender *
+                            </label>
+                            <select id="gtrGender"
+                                name="gender" required>
+                                <option value="">
+                                    Select gender
+                                </option>
+                                <option>Male</option>
+                                <option>Female</option>
+                                <option>Other</option>
+                                <option>Prefer not to say</option>
+                            </select>
+                        </div>
+
+                        <div class="gtr-field">
+                            ${locationIcon}
+                            <label for="gtrCity">
+                                City *
+                            </label>
+                            <select id="gtrCity" name="city" required>
+    <option value="">Select city</option>
+</select>
+                        </div>
+
+                        <div class="gtr-field">
+                            ${locationIcon}
+                            <label for="gtrState">
+                                State *
+                            </label>
+                            <select id="gtrState"
+                                name="state" required>
+                                <option value="">
+                                    Select state
+                                </option>
+                                ${states.map(state => `
+                                    <option>${state}</option>
+                                `).join("")}
+                            </select>
+                        </div>
+
+                        <div class="gtr-field gtr-role">
+                            ${userIcon}
+                            <label>Role</label>
+                            <strong>Trainer</strong>
+                            ${lockIcon}
+                        </div>
+
+                    </div>
+
+                    <button id="gtrSave" type="submit">
+                        Save & Continue
+                    </button>
+
+                    <div id="gtrError"
+                        role="alert"></div>
+                        <div class="gtr-security">
+    <svg viewBox="0 0 24 24"
+         fill="none"
+         stroke="currentColor"
+         stroke-width="1.8"
+         stroke-linecap="round"
+         stroke-linejoin="round">
+        <path d="M12 3 21 7v5c0 5-9 10-9 10S3 17 3 12V7z"/>
+        <path d="m8 12 3 3 5-6"/>
+    </svg>
+
+    <span>Secure gym management</span>
+</div>
+
+                </form>
+
+            </div>
+
+        </div>
+    `;
+
+    document.body.appendChild(screen);
+    /* GYM OS — TRAINER CITY STATE CONNECTION */
+
+const trainerCities = {
+    "Uttar Pradesh": [
+        "Agra", "Aligarh", "Ayodhya", "Bareilly",
+        "Bijnor", "Bulandshahr", "Deoband", "Etawah",
+        "Ghaziabad", "Gorakhpur", "Greater Noida",
+        "Hapur", "Jhansi", "Kanpur", "Lucknow",
+        "Mathura", "Meerut", "Moradabad",
+        "Muzaffarnagar", "Noida", "Prayagraj",
+        "Rampur", "Saharanpur", "Shamli",
+        "Sitapur", "Varanasi"
+    ],
+
+    "Uttarakhand": [
+        "Almora", "Bageshwar", "Chamoli",
+        "Dehradun", "Haldwani", "Haridwar",
+        "Kashipur", "Kotdwar", "Mussoorie",
+        "Nainital", "Pauri", "Pithoragarh",
+        "Rishikesh", "Roorkee", "Rudrapur",
+        "Tehri", "Uttarkashi"
+    ],
+
+    "Delhi": [
+        "Delhi", "New Delhi", "Dwarka",
+        "Rohini", "Shahdara"
+    ],
+
+    "Haryana": [
+        "Ambala", "Faridabad", "Gurugram",
+        "Hisar", "Karnal", "Kurukshetra",
+        "Panipat", "Panchkula", "Rohtak",
+        "Sonipat", "Yamunanagar"
+    ],
+
+    "Punjab": [
+        "Amritsar", "Bathinda", "Jalandhar",
+        "Ludhiana", "Mohali", "Pathankot",
+        "Patiala", "Hoshiarpur"
+    ],
+
+    "Rajasthan": [
+        "Ajmer", "Alwar", "Bharatpur",
+        "Bikaner", "Jaipur", "Jaisalmer",
+        "Jodhpur", "Kota", "Udaipur", "Sikar"
+    ],
+
+    "Maharashtra": [
+        "Mumbai", "Pune", "Nagpur", "Nashik",
+        "Thane", "Navi Mumbai", "Solapur",
+        "Kolhapur", "Chhatrapati Sambhajinagar"
+    ],
+
+    "Gujarat": [
+        "Ahmedabad", "Surat", "Vadodara",
+        "Rajkot", "Gandhinagar", "Bhavnagar"
+    ],
+
+    "Madhya Pradesh": [
+        "Bhopal", "Indore", "Gwalior",
+        "Jabalpur", "Ujjain", "Sagar", "Rewa"
+    ],
+
+    "Bihar": [
+        "Patna", "Gaya", "Bhagalpur",
+        "Muzaffarpur", "Darbhanga", "Purnia"
+    ],
+
+    "Himachal Pradesh": [
+        "Shimla", "Manali", "Solan",
+        "Mandi", "Dharamshala", "Kullu"
+    ],
+
+    "Karnataka": [
+        "Bengaluru", "Mysuru", "Mangaluru",
+        "Hubballi", "Belagavi", "Shivamogga"
+    ],
+
+    "Tamil Nadu": [
+        "Chennai", "Coimbatore", "Madurai",
+        "Salem", "Tiruchirappalli", "Tiruppur"
+    ],
+
+    "Kerala": [
+        "Kochi", "Thiruvananthapuram",
+        "Kozhikode", "Thrissur", "Kannur",
+        "Kollam", "Alappuzha"
+    ],
+
+    "Telangana": [
+        "Hyderabad", "Warangal",
+        "Karimnagar", "Nizamabad", "Khammam"
+    ],
+
+    "Andhra Pradesh": [
+        "Visakhapatnam", "Vijayawada",
+        "Guntur", "Tirupati", "Kurnool", "Nellore"
+    ],
+
+    "West Bengal": [
+        "Kolkata", "Howrah", "Siliguri",
+        "Durgapur", "Asansol", "Darjeeling"
+    ],
+
+    "Odisha": [
+        "Bhubaneswar", "Cuttack",
+        "Rourkela", "Puri", "Sambalpur"
+    ],
+
+    "Jharkhand": [
+        "Ranchi", "Jamshedpur", "Dhanbad",
+        "Bokaro", "Deoghar", "Hazaribagh"
+    ],
+
+    "Chhattisgarh": [
+        "Raipur", "Bilaspur", "Durg",
+        "Bhilai", "Korba", "Jagdalpur"
+    ],
+
+    "Assam": [
+        "Guwahati", "Silchar", "Dibrugarh",
+        "Jorhat", "Tezpur", "Nagaon"
+    ],
+
+    "Goa": [
+        "Panaji", "Margao", "Mapusa", "Vasco da Gama"
+    ],
+
+    "Arunachal Pradesh": [
+        "Itanagar", "Tawang", "Pasighat", "Naharlagun"
+    ],
+
+    "Manipur": [
+        "Imphal", "Thoubal", "Bishnupur"
+    ],
+
+    "Meghalaya": [
+        "Shillong", "Tura", "Jowai"
+    ],
+
+    "Mizoram": [
+        "Aizawl", "Lunglei", "Champhai"
+    ],
+
+    "Nagaland": [
+        "Kohima", "Dimapur", "Mokokchung"
+    ],
+
+    "Sikkim": [
+        "Gangtok", "Namchi", "Mangan", "Gyalshing"
+    ],
+
+    "Tripura": [
+        "Agartala", "Udaipur", "Dharmanagar"
+    ],
+
+    "Jammu and Kashmir": [
+        "Jammu", "Srinagar", "Anantnag",
+        "Baramulla", "Udhampur", "Kathua"
+    ],
+
+    "Ladakh": ["Leh", "Kargil"],
+
+    "Chandigarh": ["Chandigarh"],
+
+    "Puducherry": [
+        "Puducherry", "Karaikal", "Mahe", "Yanam"
+    ],
+
+    "Andaman and Nicobar Islands": [
+        "Sri Vijaya Puram", "Diglipur", "Mayabunder"
+    ],
+
+    "Dadra and Nagar Haveli and Daman and Diu": [
+        "Silvassa", "Daman", "Diu"
+    ],
+
+    "Lakshadweep": [
+        "Kavaratti", "Agatti", "Minicoy"
+    ]
+};
+/* ADDITIONAL TRAINER CITIES */
+
+const additionalTrainerCities = {
+
+    "Uttar Pradesh": [
+        "Amroha", "Baghpat", "Bahraich",
+        "Ballia", "Banda", "Basti",
+        "Chandausi", "Fatehpur", "Firozabad",
+        "Gajraula", "Gonda", "Hardoi",
+        "Hathras", "Kannauj", "Kasganj",
+        "Khatauli", "Khurja", "Lakhimpur",
+        "Mainpuri", "Mawana", "Modinagar",
+        "Nagina", "Najibabad", "Nakur",
+        "Pilakhua", "Pilibhit", "Raebareli",
+        "Sarsawa", "Shahjahanpur",
+        "Sultanpur", "Gangoh", "Rampur Maniharan"
+    ],
+
+    "Uttarakhand": [
+        "Bhagwanpur", "Manglaur", "Laksar",
+        "Doiwala", "Jaspur", "Kichha",
+        "Sitarganj", "Tanakpur", "Khatima",
+        "Vikasnagar", "Ramnagar", "Joshimath",
+        "Srinagar", "Ranikhet", "Bhimtal",
+        "Chakrata", "Devprayag", "Landhaura"
+    ],
+
+    "Haryana": [
+        "Jagadhri", "Pehowa", "Shahabad",
+        "Gohana", "Rewari", "Palwal",
+        "Bahadurgarh", "Jind", "Kaithal",
+        "Sirsa", "Fatehabad", "Narnaul"
+    ],
+
+    "Rajasthan": [
+        "Churu", "Jhunjhunu", "Tonk",
+        "Bhilwara", "Barmer", "Nagaur",
+        "Dausa", "Hanumangarh", "Sri Ganganagar",
+        "Sawai Madhopur", "Chittorgarh"
+    ]
+};
+
+Object.entries(additionalTrainerCities)
+    .forEach(([state, cities]) => {
+
+        trainerCities[state] = [
+            ...new Set([
+                ...(trainerCities[state] || []),
+                ...cities
+            ])
+        ].sort((a, b) => a.localeCompare(b));
+
+    });
+const trainerCitySelect =
+    screen.querySelector("#gtrCity");
+
+const trainerStateSelect =
+    screen.querySelector("#gtrState");
+
+let syncingTrainerLocation = false;
+
+function loadTrainerCities(state = "", selectedCity = "") {
+
+   const entries = Object.entries(trainerCities);
+
+    const cities = entries.flatMap(
+        ([stateName, cityNames]) =>
+            cityNames.map(city => ({
+                city,
+                state: stateName
+            }))
+    );
+
+    cities.sort((a, b) =>
+        a.city.localeCompare(b.city)
+    );
+
+    trainerCitySelect.replaceChildren(
+        new Option("Select city", "")
+    );
+
+    cities.forEach(item => {
+
+        const option = new Option(
+            item.city,
+            item.city
+        );
+
+        option.dataset.state = item.state;
+
+        // Show state alongside city in all-India list
+       option.dataset.display =
+    `${item.city}, ${item.state}`;
+
+        trainerCitySelect.appendChild(option);
+
+    });
+
+    trainerCitySelect.value = selectedCity;
+
+    trainerCitySelect.dispatchEvent(
+        new Event("change", { bubbles: true })
+    );
+}
+
+/* STATE SELECTED — FILTER CITIES */
+
+trainerStateSelect.addEventListener("change", () => {
+
+    if (syncingTrainerLocation) return;
+
+    syncingTrainerLocation = true;
+
+    const currentCity =
+        trainerCitySelect.value;
+
+    const validCities =
+        trainerCities[trainerStateSelect.value] || [];
+
+    loadTrainerCities(
+        trainerStateSelect.value,
+        validCities.includes(currentCity)
+            ? currentCity
+            : ""
+    );
+
+    syncingTrainerLocation = false;
+
+});
+
+/* CITY SELECTED — AUTOMATIC STATE */
+
+trainerCitySelect.addEventListener("change", () => {
+
+    if (syncingTrainerLocation) return;
+
+    const option =
+        trainerCitySelect.selectedOptions[0];
+
+    if (!option?.dataset.state) return;
+
+    syncingTrainerLocation = true;
+
+    const selectedCity = option.value;
+    const selectedState = option.dataset.state;
+
+    trainerStateSelect.value = selectedState;
+
+    trainerStateSelect.dispatchEvent(
+        new Event("change", { bubbles: true })
+    );
+
+    loadTrainerCities(
+        selectedState,
+        selectedCity
+    );
+
+    syncingTrainerLocation = false;
+
+});
+
+/* INITIAL CITY OPTIONS */
+
+loadTrainerCities();
+    /* GYM OS — PREMIUM TRAINER DROPDOWNS */
+
+if (window.matchMedia("(max-width: 767px)").matches) {
+
+    ["gtrGender", "gtrCity", "gtrState"].forEach(id => {
+
+        const select = screen.querySelector("#" + id);
+
+        if (!select) return;
+
+       const isState = id === "gtrState";
+const isCity = id === "gtrCity";
+
+const pickerTitle = {
+    gtrGender: "Select Gender",
+    gtrCity: "Select City",
+    gtrState: "Select State"
+}[id];
+
+const searchable = isState || isCity;
+
+        const trigger = document.createElement("button");
+
+        trigger.type = "button";
+        trigger.className = "gtr-select-trigger";
+        trigger.setAttribute("aria-haspopup", "dialog");
+
+        trigger.innerHTML = `
+            <span></span>
+            <svg viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.2"
+                stroke-linecap="round">
+                <path d="m6 9 6 6 6-6"/>
+            </svg>
+        `;
+
+        function updateTrigger() {
+
+            trigger.querySelector("span").textContent =
+                select.options[select.selectedIndex]?.text ||
+                (pickerTitle);
+
+        }
+
+        select.classList.add("gtr-native-select");
+        select.tabIndex = -1;
+
+        select.insertAdjacentElement("afterend", trigger);
+
+        updateTrigger();
+
+        select.addEventListener("change", updateTrigger);
+
+        select.addEventListener("invalid", event => {
+
+            event.preventDefault();
+            trigger.focus();
+            trigger.click();
+
+        });
+
+        trigger.addEventListener("click", () => {
+
+            const popup = document.createElement("dialog");
+
+            popup.className = "gtr-picker-dialog";
+
+            popup.innerHTML = `
+                <div class="gtr-picker-header">
+
+                    <strong>
+    ${pickerTitle}
+</strong>
+
+                    <button type="button"
+                        class="gtr-picker-close"
+                        aria-label="Close">
+                        ×
+                    </button>
+
+                </div>
+
+               ${searchable ? `
+                    <div class="gtr-picker-search">
+                        <svg viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2">
+                            <circle cx="10" cy="10" r="6"/>
+                            <path d="m15 15 5 5"/>
+                        </svg>
+
+                        <input type="search"
+                            placeholder="${isCity ? "Search city..." : "Search state..."}"
+aria-label="${isCity ? "Search city" : "Search state"}">
+                    </div>
+                ` : ""}
+
+                <div class="gtr-picker-options"></div>
+            `;
+
+            popup.setAttribute(
+                "aria-label",
+                pickerTitle
+            );
+
+            screen.appendChild(popup);
+
+            const list = popup.querySelector(
+                ".gtr-picker-options"
+            );
+
+            function renderOptions(query = "") {
+
+                list.replaceChildren();
+
+                Array.from(select.options)
+                    .filter(option =>
+                        option.value &&
+                        !option.disabled &&
+                        (option.dataset.display || option.text).toLowerCase()
+                            .includes(query.toLowerCase())
+                    )
+                    .forEach(option => {
+
+                        const item =
+                            document.createElement("button");
+
+                        item.type = "button";
+                        item.className = "gtr-picker-option";
+
+                        const label =
+                            document.createElement("span");
+
+                        label.textContent =
+    option.dataset.display || option.text;
+
+                        item.appendChild(label);
+
+                        if (option.value === select.value) {
+
+                            item.classList.add("selected");
+
+                            item.innerHTML += `
+                                <svg viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    stroke-width="2.5"
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round">
+                                    <path d="m5 12 4 4L19 6"/>
+                                </svg>
+                            `;
+
+                        }
+
+                        item.addEventListener("click", () => {
+
+                            select.value = option.value;
+
+                            select.dispatchEvent(
+                                new Event("change", {
+                                    bubbles: true
+                                })
+                            );
+
+                            popup.close();
+
+                        });
+
+                        list.appendChild(item);
+
+                    });
+
+                if (!list.children.length) {
+
+                    const empty = document.createElement("p");
+
+                    empty.className = "gtr-picker-empty";
+                    empty.textContent = "No results found";
+
+                    list.appendChild(empty);
+
+                }
+
+            }
+
+            renderOptions();
+
+            popup.querySelector(".gtr-picker-close")
+                .onclick = () => popup.close();
+
+            popup.querySelector("input")
+                ?.addEventListener("input", event => {
+
+                    renderOptions(event.target.value.trim());
+
+                });
+
+            popup.addEventListener("click", event => {
+
+                if (event.target === popup) {
+
+                    const rect =
+                        popup.getBoundingClientRect();
+
+                    if (
+                        event.clientX < rect.left ||
+                        event.clientX > rect.right ||
+                        event.clientY < rect.top ||
+                        event.clientY > rect.bottom
+                    ) {
+                        popup.close();
+                    }
+
+                }
+
+            });
+
+            popup.addEventListener("close", () => {
+
+                popup.remove();
+                trigger.focus();
+
+            }, { once: true });
+
+            popup.showModal();
+
+            popup.querySelector(".gtr-picker-close").focus();
+
+            list.querySelector(".selected")
+                ?.scrollIntoView({ block: "nearest" });
+
+        });
+
+    });
+
+}
+
+    screen.querySelector("#gtrName").value =
+        user.displayName || "";
+
+    const form = screen.querySelector("#gtrForm");
+    const button = screen.querySelector("#gtrSave");
+    const errorBox = screen.querySelector("#gtrError");
+
+    form.addEventListener("submit", async event => {
+
+        event.preventDefault();
+
+        if (button.disabled) return;
+
+        const data = new FormData(form);
+
+        const profile = {
+            name: String(data.get("name")).trim(),
+            age: Number(data.get("age")),
+            gender: String(data.get("gender")),
+            city: String(data.get("city")).trim(),
+            state: String(data.get("state"))
+        };
+
+        if (!profile.name || !profile.city) {
+            errorBox.textContent =
+                "Please complete all required fields.";
+            return;
+        }
+
+        if (
+    !trainerCities[profile.state]?.includes(profile.city)
+) {
+    errorBox.textContent =
+        "Please select a valid city and state.";
+    return;
+}
+
+        button.disabled = true;
+        button.textContent = "Saving...";
+        errorBox.textContent = "";
+
+        try {
+
+            await onSave(profile);
+
+            screen.remove();
+
+        } catch (error) {
+
+            errorBox.textContent =
+                error.message || "Unable to save profile.";
+
+        } finally {
+
+            button.disabled = false;
+            button.textContent = "Save & Continue";
+
+        }
+
+    });
+
+}

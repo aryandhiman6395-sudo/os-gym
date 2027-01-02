@@ -1291,6 +1291,21 @@ app.get("/vendor/exceljs.min.js", (req, res) => {
 
 });
 
+/* GYM OS — PDF DOWNLOAD LIBRARY */
+
+app.get("/html2pdf.bundle.min.js", (req, res) => {
+
+    res.sendFile(
+        path.join(
+            __dirname,
+            "node_modules",
+            "html2pdf.js",
+            "dist",
+            "html2pdf.bundle.min.js"
+        )
+    );
+
+});
 /* GYM OS — PUBLIC SERVER HEALTH CHECK */
 
 app.get("/healthz", (req, res) => {
@@ -1717,6 +1732,70 @@ function normalizePublicGymId(value) {
 
 }
 
+/* TRAINER — VERIFY GYM BEFORE LOGIN */
+
+app.post(
+    "/api/trainer/verify-gym",
+
+    rateLimit({
+        windowMs: 60 * 1000,
+        limit: 10,
+        standardHeaders: true,
+        legacyHeaders: false
+    }),
+
+    async (req, res) => {
+
+        try {
+
+            const code = normalizePublicGymId(
+                req.body?.code || ""
+            );
+
+            if (!/^GYM-[A-F0-9]{8}$/.test(code)) {
+
+                return res.status(400).json({
+                    found: false,
+                    message: "Enter a valid Gym ID."
+                });
+
+            }
+
+            const registry =
+                await gymIdRegistry.doc(code).get();
+
+            if (!registry.exists) {
+
+                return res.json({
+                    found: false,
+                    message: "Gym not found."
+                });
+
+            }
+
+            const ownerId = registry.data().ownerId;
+
+            const profile = await store
+                .collection("gymProfiles")
+                .doc(ownerId)
+                .get();
+
+            return res.json({
+                found: profile.exists
+            });
+
+        } catch (error) {
+
+            return res.status(500).json({
+                found: false,
+                message: "Unable to verify Gym ID."
+            });
+
+        }
+
+    }
+);
+
 /* FIND GYM */
 
 app.get(
@@ -1802,6 +1881,27 @@ app.get(
    GYM OS — TRAINER ACCOUNT INITIALIZATION
 ========================================== */
 
+/* ==========================================
+   GYM OS — TRAINER PROFILE INITIALIZATION
+========================================== */
+
+function isTrainerProfileComplete(profile) {
+
+    return Boolean(
+        profile &&
+        profile.profileCompleted === true &&
+        profile.role === "trainer" &&
+        profile.name?.trim() &&
+        Number.isInteger(profile.age) &&
+        profile.age >= 18 &&
+        profile.age <= 100 &&
+        profile.gender &&
+        profile.city?.trim() &&
+        profile.state?.trim()
+    );
+
+}
+
 app.post(
     "/api/trainer/initialize",
     authenticatedAccount,
@@ -1811,69 +1911,142 @@ app.post(
 
             const user = await getAuth().getUser(req.uid);
 
-            const name = String(
-                user.displayName || "Trainer"
-            ).trim().slice(0, 80);
-
             const ref = store
                 .collection("gymTrainerProfiles")
                 .doc(req.uid);
 
-            const accountRole = await store.runTransaction(
-    async transaction => {
+            const submitted = req.body?.profile;
 
-        const snapshot =
-            await transaction.get(ref);
+            let details = null;
 
-        const role = await resolveAccountRole(
+            if (submitted !== undefined) {
 
-            transaction,
+                const clean = value =>
+                    typeof value === "string"
+                        ? value.trim()
+                        : "";
 
-            req.uid,
+                details = {
+                    name: clean(submitted?.name),
+                    age: submitted?.age,
+                    gender: clean(submitted?.gender),
+                    city: clean(submitted?.city),
+                    state: clean(submitted?.state)
+                };
 
-            "trainer"
+                if (
+                    !details.name ||
+                    details.name.length > 80 ||
+                    !Number.isInteger(details.age) ||
+                    details.age < 18 ||
+                    details.age > 100 ||
+                    !["Male", "Female", "Other",
+                      "Prefer not to say"]
+                        .includes(details.gender) ||
+                    !details.city ||
+                    details.city.length > 80 ||
+                    !details.state ||
+                    details.state.length > 80
+                ) {
 
-        );
+                    return res.status(400).json({
+                        success: false,
+                        message: "Enter valid trainer details."
+                    });
 
-        if (!snapshot.exists) {
+                }
 
-            transaction.set(ref, {
+            }
 
-                name,
+            const result = await store.runTransaction(
+                async transaction => {
 
-                email: req.ownerEmail,
+                    const snapshot =
+                        await transaction.get(ref);
 
+                    const accountRole =
+                        await resolveAccountRole(
+                            transaction,
+                            req.uid,
+                            "trainer"
+                        );
+
+                    const existing = snapshot.exists
+                        ? snapshot.data()
+                        : {};
+
+                    let profile = {
+
+                        ...existing,
+
+                        name: existing.name ||
+                            String(
+                                user.displayName || "Trainer"
+                            ).trim().slice(0, 80),
+
+                        email: req.ownerEmail,
+                        role: "trainer",
+
+                        createdAt:
+                            existing.createdAt || Date.now()
+
+                    };
+
+                    if (details) {
+
+                        profile = {
+                            ...profile,
+                            ...details,
+                            profileCompleted: true,
+                            updatedAt: Date.now()
+                        };
+
+                    }
+
+                    transaction.set(
+                        ref,
+                        profile,
+                        { merge: true }
+                    );
+
+                    return {
+                        accountRole,
+                        profile,
+                        profileCompleted:
+                            isTrainerProfileComplete(profile)
+                    };
+
+                }
+            );
+
+            return res.json({
+
+                success: true,
                 role: "trainer",
 
-                createdAt: Date.now()
+                accountRole: result.accountRole,
+
+                profileCompleted:
+                    result.profileCompleted,
+
+                profile: result.profile
 
             });
 
-        }
-
-        return role;
-
-    }
-);
-
-           return res.json({
-
-    success: true,
-
-    role: "trainer",
-
-    accountRole
-
-});
-
         } catch (error) {
-if (error.code === "ACCOUNT_ROLE_CONFLICT") {
-    return res.status(403).json({
-        success: false,
-        code: error.code,
-        message: "Account role conflict."
-    });
-}
+
+            if (error.code === "ACCOUNT_ROLE_CONFLICT") {
+
+                return res.status(403).json({
+
+                    success: false,
+                    code: error.code,
+                    message: "Account role conflict."
+
+                });
+
+            }
+
             console.error(
                 "Trainer initialization:",
                 error.message
@@ -1882,7 +2055,7 @@ if (error.code === "ACCOUNT_ROLE_CONFLICT") {
             return res.status(500).json({
 
                 success: false,
-                message: "Unable to initialize trainer account."
+                message: "Unable to save trainer profile."
 
             });
 
@@ -1890,7 +2063,6 @@ if (error.code === "ACCOUNT_ROLE_CONFLICT") {
 
     }
 );
-
 
 /* SEND JOIN REQUEST */
 
@@ -4100,7 +4272,7 @@ switch (memberStatus) {
         monthly[key].revenue += amount;
 
         monthly[key].transactions++;
-
+       
         if (method === "cash") {
 
             monthly[key].cash += amount;
@@ -4226,15 +4398,21 @@ app.get(
 
                     /* MEMBERS ADDED */
 
-                    const membersAdded =
-                        members.filter(member =>
+                   const trainerMembers = members.filter(member =>
+    member.addedBy === trainerId &&
+    member.addedByRole === "trainer"
+);
 
-                            member.addedBy === trainerId &&
+const membersAdded = trainerMembers.length;
 
-                            member.addedByRole === "trainer"
+const memberDetails = trainerMembers.map(member => ({
+    id: member.id,
+    name: member.name || "Unknown Member",
+    phone: member.phone || "",
+    joinedAt: member.addedAt || member.start || ""
+}));
 
-                        ).length;
-
+const paymentDetails = [];
 
                     /* PAYMENT PERFORMANCE */
 
@@ -4288,7 +4466,40 @@ app.get(
 
                         }
 
-                        transactions++;
+                                            
+
+                        const paidMember = members.find(
+                            m => m.id === payment.memberId
+                        );
+
+                        paymentDetails.push({
+
+                            id: payment.id,
+
+                            memberId: payment.memberId,
+
+                            name:
+                                paidMember?.name ||
+                                payment.memberName ||
+                                "Unknown Member",
+
+                            phone:
+                                paidMember?.phone ||
+                                payment.memberPhone ||
+                                "",
+
+                            amount: amount,
+
+                            method: method === "cash"
+                                ? "Cash"
+                                : "UPI",
+
+                            date:
+                                payment.paidAt ||
+                                payment.date ||
+                                ""
+
+                        });
 
                     }
 
@@ -4296,9 +4507,12 @@ app.get(
 
                         success: true,
 
-                        performance: {
+                       performance: {
 
-                            membersAdded,
+    memberDetails,
+    paymentDetails,
+
+    membersAdded,
 
                             feesCollected:
                                 (cash + upi) / 100,
@@ -4330,7 +4544,16 @@ app.get(
 
             }
 
-            return res.json(result);
+            res.setHeader("Cache-Control", "no-store");
+
+res.setHeader(
+    "X-Gym-Performance-Version",
+    "V3"
+);
+
+
+
+return res.json(result);
 
         } catch (error) {
 
