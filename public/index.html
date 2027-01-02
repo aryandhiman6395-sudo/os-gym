@@ -271,7 +271,7 @@ html.gym-auth-restoring #gymStartupLoader {
   <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
     <meta charset="utf-8"><meta name="viewport"
     content="width=device-width, initial-scale=1.0, viewport-fit=cover"><title>GYM OS — Owner dashboard</title><link rel="stylesheet" href="style.css">
-<link rel="stylesheet" href="mobile.css?v=31">
+<link rel="stylesheet" href="mobile.css?v=38">
 <link rel="stylesheet" href="auth-blue.css?v100">
 <style>
 /* GYM OS STARTUP LOADER */
@@ -637,44 +637,98 @@ html.gym-auth-restoring #gymStartupLoader {
         </form>
 <!-- TRAINER APPROVAL SCREEN -->
 
+<!-- TRAINER APPROVAL SCREEN -->
+
 <div id="grsApproval" hidden>
 
-    <div class="grs-approval-icon">
+    <div class="gap-brand">
 
-    <svg width="36" height="36"
-         viewBox="0 0 24 24"
-         fill="none"
-         stroke="currentColor"
-         stroke-width="1.6"
-         stroke-linecap="round"
-         stroke-linejoin="round">
+        <img src="/gym-logo.png" alt="GYM OS">
 
-        <circle cx="12" cy="12" r="9"/>
-        <path d="M12 7v5l3 2"/>
+        <div>
+            <strong>GYM <b>OS</b></strong>
+            <small>Your Gym. Your Control.</small>
+        </div>
 
-    </svg>
+    </div>
 
-</div>
+    <!-- APPROVAL PROGRESS -->
+
+    <div class="gap-progress"
+         aria-label="Request sent, awaiting approval">
+
+        <div class="gap-step gap-complete">
+
+            <div class="gap-circle">
+                <svg viewBox="0 0 24 24">
+                    <path d="m5 12 4 4L19 6"/>
+                </svg>
+            </div>
+
+            <span>Sent</span>
+
+        </div>
+
+        <div class="gap-step gap-current">
+
+            <div class="gap-circle">
+                <svg viewBox="0 0 24 24">
+                    <circle cx="12" cy="12" r="9"/>
+                    <path d="M12 7v5l4 2"/>
+                </svg>
+            </div>
+
+            <span>In Review</span>
+
+        </div>
+
+        <div class="gap-step gap-locked">
+
+            <div class="gap-circle">
+                <svg viewBox="0 0 24 24">
+                    <rect x="5" y="10" width="14"
+                          height="11" rx="3"/>
+                    <path d="M8 10V7a4 4 0 0 1 8 0v3"/>
+                </svg>
+            </div>
+
+            <span>Access</span>
+
+        </div>
+
+    </div>
+
+    <!-- APPROVAL MESSAGE -->
 
     <h2 id="grsApprovalTitle">
         Waiting for Approval
     </h2>
 
     <p id="grsApprovalDescription">
-        Your request has been sent to the gym owner.
+        Your request is with the gym owner.
     </p>
+
+    <!-- GYM DETAILS -->
 
     <div class="grs-approval-card">
 
-        <small>GYM DETAILS</small>
+        <div class="gap-gym-icon">
 
-        <h3 id="grsApprovalGymName">Gym</h3>
+            <svg viewBox="0 0 24 24">
+                <path d="M3 9v6M7 5v14M17 5v14M21 9v6M7 12h10"/>
+            </svg>
 
-        <p id="grsApprovalGymCode"></p>
+        </div>
+
+        <div class="gap-gym-info">
+
+            <h3 id="grsApprovalGymName">Gym</h3>
+
+            <p id="grsApprovalGymCode"></p>
+
+        </div>
 
         <div class="grs-approval-status">
-
-            <span>Request status</span>
 
             <strong id="grsApprovalStatus">
                 Pending
@@ -684,20 +738,12 @@ html.gym-auth-restoring #gymStartupLoader {
 
     </div>
 
-    <button
-        type="button"
-        id="grsCheckStatus">
-
+    <button type="button" id="grsCheckStatus">
         Check Status
-
     </button>
 
-    <button
-        type="button"
-        id="grsTrainerSignOut">
-
+    <button type="button" id="grsTrainerSignOut">
         Sign out
-
     </button>
 
 </div>
@@ -1132,7 +1178,7 @@ html.gym-auth-restoring #gymStartupLoader {
 
 <script src="/vendor/exceljs.min.js"></script>
 <script src="app.js"></script>
-<script src="mobile.js?v=5"></script>
+<script src="mobile.js?v=11"></script>
 <script src="auth.js?v=5"></script>
 </body>
 </html>

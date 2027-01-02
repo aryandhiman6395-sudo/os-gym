@@ -62,41 +62,7 @@
 
         createMobileShell();
 
-        const currentAlerts = db.members
-    .filter(m =>
-        ["Expiring", "Expired"].includes(status(m))
-    )
-    .map(m => `${m.id}:${status(m)}`);
-
-// Notification seen status — account specific
-const seenAlertsKey =
-    "gymos_seen_alerts_" + (activeUID || "guest");
-
-let seenAlerts = [];
-
-try {
-    const stored = JSON.parse(
-        localStorage.getItem(seenAlertsKey) || "[]"
-    );
-
-    seenAlerts = Array.isArray(stored) ? stored : [];
-} catch {
-    seenAlerts = [];
-}
-
-if (page === "Notifications" && activeUID) {
-    seenAlerts = [...currentAlerts];
-
-    localStorage.setItem(
-        seenAlertsKey,
-        JSON.stringify(seenAlerts)
-    );
-}
-
-const alerts = currentAlerts.filter(
-    id => !seenAlerts.includes(id)
-).length;
-
+      const alerts = 0;
         const name = typeof ownerProfile !== "undefined"
             ? ownerProfile.name || "Owner"
             : "Owner";
@@ -3241,213 +3207,380 @@ $("#gmAddPayment").onclick = () => {
         `;
     }
 
-    function mobileNotifications() {
-notificationFilter = "All";
-        const expiring = db.members.filter(m =>
-            status(m) === "Expiring"
-        );
+ 
+function mobileNotifications() {
+   function notificationIcon(name) {
 
-        const expired = db.members.filter(m =>
-            status(m) === "Expired"
-        );
+    return svg(name).replace(
+        'class="gm-icon"',
+        `class="gon-clean-icon"
+        style="
+            background: transparent !important;
+            background-image: none !important;
+            box-shadow: none !important;
+            border: none !important;
+        "`
+    );
 
-        const allAlerts = [...expired, ...expiring];
+}
 
-        $("#app").innerHTML = `
+    const app = $("#app");
+    const session = captureSettingsSession();
 
-            <div class="gym-mobile-only gm-v2-page">
+    app.innerHTML = `
+        <div class="gym-mobile-only gm-v2-page gon-page">
 
-                <h1 class="gm-title">
-                    Notifications
-                </h1>
+            <h1 class="gm-title">Notifications</h1>
 
-                <p class="gm-subtitle">
-                    Stay updated with your gym.
-                </p>
+            <div id="gonList" class="gon-list"></div>
 
-            
+            <p id="gonMessage" role="status"></p>
 
-                <div class="gm-tabs gm-alert-tabs">
+        </div>
+    `;
 
-                    ${[
-                        ["All", "All Alerts", allAlerts.length],
-                        ["Expiring", "Expiring", expiring.length],
-                        ["Expired", "Expired", expired.length]
-                    ].map(([value, label, count]) => `
+    const list = document.getElementById("gonList");
+    const message = document.getElementById("gonMessage");
 
-                        <button
-                            data-alert-filter="${value}"
-                            class="${
-                                notificationFilter === value
-                                    ? "active" : ""
-                            }">
+    const valid = () =>
+        list.isConnected &&
+        page === "Notifications" &&
+        isSettingsSessionValid(session);
 
-                            ${label} (${count})
+    let trainerRequests = [];
 
-                        </button>
+    function timestamp(value) {
 
-                    `).join("")}
+        if (!value) return 0;
 
-                </div>
+        if (typeof value === "number") {
+    return value;
+}
 
-                <div class="gm-section-head gm-alert-heading">
+        if (typeof value.toMillis === "function") {
+            return value.toMillis();
+        }
 
-                   <h2>Notifications</h2>
+        if (value.seconds) {
+            return value.seconds * 1000;
+        }
 
-                    <span class="gm-live-label">
-                        <i></i> Live
-                    </span>
+        return Date.parse(value) || 0;
+    }
 
-                </div>
+    function drawNotifications() {
 
-                <div id="gmAlertList"></div>
+        if (!valid()) return;
 
-            </div>
-        `;
+        const memberAlerts = db.members
+            .filter(m =>
+                ["Expiring", "Expired"].includes(status(m))
+            )
+            .map(m => {
 
-        function updateAlerts() {
+                const expired = status(m) === "Expired";
+                const remaining = days(m);
 
-          const records = allAlerts;
-
-            $("#gmAlertList").innerHTML = records.length
-                ? records.map(m => {
-
-                    const isExpired =
-                        status(m) === "Expired";
-
-                    const remaining = days(m);
-
-                    const message = isExpired
+                return {
+                    type: "member",
+                    id: m.id,
+                    name: m.name,
+                    symbol: expired ? "expired" : "clock",
+                    description: expired
                         ? remaining === 0
                             ? "Membership expired today"
-                            : "Expired " +
-                              Math.abs(remaining) +
-                              (Math.abs(remaining) === 1
-                                  ? " day ago" : " days ago")
+                            : "Membership expired " +
+                              Math.abs(remaining) + " day(s) ago"
                         : remaining === 1
                             ? "Membership expires tomorrow"
-                            : "Expires in " +
-                              remaining + " days";
+                            : "Membership expires in " +
+                              remaining + " days",
 
-                    const phone = String(m.phone || "")
-                        .replace(/\D/g, "");
+                    time: timestamp(m.end) -
+                        (expired ? 0 : 2 * 86400000)
+                };
+            });
 
-                    const number = phone.length === 10
-                        ? "91" + phone
-                        : phone;
+        const trainerAlerts = trainerRequests
+            .filter(r => r.status === "pending")
+            .map(r => ({
+                type: "trainer",
+                id: r.id,
+                name: r.name || "Trainer",
+                description: "Requested trainer access",
+                symbol: "users",
+                time: timestamp(r.createdAt || r.requestedAt),
+                record: r
+            }));
 
-                    const reminder = isExpired
-                        ? `Hello ${m.name}, your gym membership has expired. Please renew your membership.`
-                        : `Hello ${m.name}, your gym membership expires on ${formatDate(m.end)}. Please renew before expiry.`;
+        const records = [
+    ...trainerAlerts,
+    ...memberAlerts
+].filter(item => {
 
-                    const whatsapp =
-                        "https://wa.me/" +
-                        number +
-                        "?text=" +
-                        encodeURIComponent(reminder);
+    const age = Date.now() - item.time;
 
-                    return `
+    return item.time > 0 &&
+        age >= 0 &&
+        age < 14 * 86400000;
 
-            <button
-    type="button"
-    class="gm-alert-view gn-notification-row ${isExpired ? "gn-red" : "gn-orange"}"
-    data-view-member="${esc(m.id)}">
+}).sort((a, b) => b.time - a.time);
 
-    <div class="gn-notification-icon">
-        ${svg(isExpired ? "expired" : "clock")}
-    </div>
+        list.innerHTML = records.length
+            ? records.map((item, index) => `
 
-    <div class="gn-notification-info">
-        <strong>${esc(m.name)}</strong>
-        <small>${esc(message)}</small>
-    </div>
+                <article class="gon-row">
 
-    <div class="gn-notification-arrow">
-        <svg width="18" height="18"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round">
-            <path d="m9 18 6-6-6-6"/>
-        </svg>
-    </div>
+                    <div class="gon-icon">
+                        ${notificationIcon(item.symbol)}
+                    </div>
 
-</button>
+                    <div class="gon-info">
 
-                    `;
+                        <strong>${esc(item.name)}</strong>
 
-                }).join("")
-
-                : `
-
-                    <div class="gm-alert-empty">
-
-                        <div class="gm-empty-icon">
-                            ${svg("check")}
-                        </div>
-
-                        <h2>You're all caught up!</h2>
-
-                        <p>
-                            No ${
-                                notificationFilter === "All"
-                                    ? "membership"
-                                    : notificationFilter.toLowerCase()
-                            } alerts right now.
-                        </p>
+                        <small>
+                            ${esc(item.description)}
+                        </small>
 
                     </div>
 
-                `;
+                    <button type="button"
+                        class="gon-view"
+                        data-gon-index="${index}">
+                        View
+                    </button>
 
-            document.querySelectorAll("[data-view-member]")
-                .forEach(button => {
+                </article>
 
-                    button.onclick = () => {
+            `).join("")
+            : `
+                <div class="gon-empty">
+                    ${notificationIcon("bell")}
+                    <strong>No notifications</strong>
+                    <small>You're all caught up.</small>
+                </div>
+            `;
 
-                        const m = member(
-                            button.dataset.viewMember
-                        );
-
-                        if (!m) return;
-
-                        go("Members");
-
-                        filter = "All";
-                        query = m.name;
-
-                        render();
-                    };
-                });
-        }
-
-        document.querySelectorAll("[data-alert-filter]")
+        list.querySelectorAll("[data-gon-index]")
             .forEach(button => {
 
                 button.onclick = () => {
 
-                    notificationFilter =
-                        button.dataset.alertFilter;
+                    const item =
+                        records[Number(button.dataset.gonIndex)];
 
-                    document.querySelectorAll(
-                        "[data-alert-filter]"
-                    ).forEach(item => {
+                    if (!item || !valid()) return;
 
-                        item.classList.toggle(
-                            "active",
-                            item.dataset.alertFilter ===
-                            notificationFilter
+                    if (item.type === "trainer") {
+
+                        openRequest(item.record);
+
+                    } else {
+
+                        openMemberDetails(item.id);
+
+                    }
+                };
+            });
+    }
+
+    async function loadRequests() {
+
+        try {
+
+            const result = await secureRequest(
+                "/api/team/share-dashboard",
+                "GET"
+            );
+
+            if (!valid()) return;
+
+            if (!result.success ||
+                !Array.isArray(result.requests)) {
+
+                throw new Error(
+                    "Unable to load trainer requests."
+                );
+            }
+
+            trainerRequests = result.requests;
+
+            message.textContent = "";
+
+            drawNotifications();
+
+        } catch (error) {
+
+            if (!valid()) return;
+
+            message.textContent =
+                "Unable to refresh trainer requests.";
+
+        }
+    }
+
+    function openRequest(record) {
+
+        if (!valid()) return;
+
+        if (document.getElementById("gonRequestDialog")) {
+            return;
+        }
+
+        const dialog = document.createElement("dialog");
+
+        dialog.id = "gonRequestDialog";
+        dialog.setAttribute(
+            "aria-labelledby",
+            "gonRequestTitle"
+        );
+
+        dialog.innerHTML = `
+
+            <div class="gon-popup-head">
+
+                <h2 id="gonRequestTitle">
+                    Trainer Request
+                </h2>
+
+                <button type="button"
+                    id="gonClose"
+                    aria-label="Close">
+                    &times;
+                </button>
+
+            </div>
+
+            <div class="gon-popup-avatar">
+                ${notificationIcon("user")}
+            </div>
+
+            <h3>${esc(record.name || "Trainer")}</h3>
+
+            <p>${esc(record.email || "")}</p>
+
+            <div class="gon-popup-status">
+                Pending approval
+            </div>
+
+            <div class="gon-popup-actions">
+
+                <button type="button"
+                    data-gon-action="reject">
+                    Reject
+                </button>
+
+                <button type="button"
+                    data-gon-action="approve">
+                    Approve
+                </button>
+
+            </div>
+
+            <small id="gonRequestMessage"
+                role="status"></small>
+        `;
+
+        document.body.appendChild(dialog);
+
+        let busy = false;
+
+        dialog.addEventListener("close", () => {
+            dialog.remove();
+        });
+
+        dialog.querySelector("#gonClose").onclick = () => {
+            if (!busy) dialog.close();
+        };
+
+        dialog.addEventListener("cancel", event => {
+            if (busy) event.preventDefault();
+        });
+
+        dialog.querySelectorAll("[data-gon-action]")
+            .forEach(button => {
+
+                button.onclick = async () => {
+
+                    if (busy || !valid()) return;
+
+                    const action = button.dataset.gonAction;
+
+                    const confirmed = confirm(
+                        action === "approve"
+                            ? "Approve this trainer?"
+                            : "Reject this trainer request?"
+                    );
+
+                    if (!confirmed || !valid()) return;
+
+                    busy = true;
+
+                    dialog.querySelectorAll("button")
+                        .forEach(b => b.disabled = true);
+
+                    try {
+
+                        const result = await secureRequest(
+
+                            "/api/team/requests/" +
+                            encodeURIComponent(record.id),
+
+                            "PATCH",
+
+                            { action }
+
                         );
-                    });
 
-                    updateAlerts();
+                        if (!result.success) {
+                            throw new Error(
+                                "Unable to update request."
+                            );
+                        }
+
+                        if (dialog.open) dialog.close();
+
+                        if (!valid()) return;
+
+                        trainerRequests = trainerRequests
+                            .filter(r => r.id !== record.id);
+
+                        drawNotifications();
+
+                        await loadRequests();
+
+                    } catch (error) {
+
+                        if (dialog.isConnected) {
+
+                            dialog.querySelector(
+                                "#gonRequestMessage"
+                            ).textContent =
+                                error.message ||
+                                "Please try again.";
+
+                        }
+
+                    } finally {
+
+                        busy = false;
+
+                        dialog.querySelectorAll("button")
+                            .forEach(b => b.disabled = false);
+
+                    }
                 };
             });
 
-        updateAlerts();
+        dialog.showModal();
     }
+
+    drawNotifications();
+
+    loadRequests();
+
+}
 
     /* =====================================
        SETTINGS PAGE
@@ -14672,7 +14805,11 @@ if (root.dataset.directTrainerId) {
 
                 </button>
 
-                <section class="mt-profile-header">
+              <section class="mt-profile-header"
+    id="mtOpenTrainerInfo"
+    role="button"
+    tabindex="0"
+    aria-label="View trainer information">
 
                     <div id="mtProfileAvatar"
                         class="mt-profile-avatar"></div>
@@ -14969,6 +15106,171 @@ async function loadStaffPerformance() {
 }
 
 loadStaffPerformance();
+
+/* TRAINER INFORMATION PAGE */
+
+const infoPanel = document.createElement("div");
+
+infoPanel.id = "mtTrainerInfoPage";
+infoPanel.hidden = true;
+
+const infoBack = element(
+    "button",
+    "mt-back",
+    "← Trainer Information"
+);
+
+infoBack.type = "button";
+infoBack.id = "mtInfoBack";
+infoBack.innerHTML = `
+    <span class="mt-info-back-icon">
+        <svg viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.2"
+            stroke-linecap="round"
+            stroke-linejoin="round">
+
+            <path d="m15 6-6 6 6 6"/>
+
+        </svg>
+    </span>
+
+    <span class="mt-info-back-title">
+        Trainer Information
+    </span>
+`;
+
+infoPanel.append(infoBack);
+
+const infoFields = [
+    ["Name", trainer.name],
+    ["Age", trainer.age],
+    ["Gender", trainer.gender],
+    ["City", trainer.city],
+    ["State", trainer.state],
+    ["Role", staffRole(trainer)]
+];
+
+infoFields.forEach(([label, value]) => {
+
+    const row = element("div", "mt-detail-row");
+
+    row.append(
+        element("span", "", label),
+        element("strong", "", value ?? "Not provided")
+    );
+
+    infoPanel.append(row);
+
+});
+
+/* Hide old information and management sections */
+
+const oldInfoStart = Array.from(
+    profile.querySelectorAll(".mt-group-title")
+).find(node =>
+    node.textContent.trim() === "TRAINER INFORMATION"
+);
+
+const trainerRemoveAction = find("#mtRemoveTrainer");
+
+if (oldInfoStart && trainerRemoveAction) {
+
+    let currentNode = oldInfoStart;
+
+    while (
+        currentNode &&
+        currentNode !== trainerRemoveAction
+    ) {
+
+        currentNode.style.setProperty(
+            "display",
+            "none",
+            "important"
+        );
+
+        currentNode = currentNode.nextElementSibling;
+
+    }
+
+}
+
+profile.append(infoPanel);
+
+let savedProfileDisplay = [];
+
+function openTrainerInformation() {
+
+    if (!valid()) return;
+
+    savedProfileDisplay = [];
+
+    Array.from(profile.children).forEach(node => {
+
+        if (node === infoPanel) return;
+
+        savedProfileDisplay.push({
+            node,
+            value: node.style.getPropertyValue("display"),
+            priority: node.style.getPropertyPriority("display")
+        });
+
+        node.style.setProperty(
+            "display",
+            "none",
+            "important"
+        );
+
+    });
+
+    infoPanel.hidden = false;
+    profile.scrollTop = 0;
+
+}
+
+const trainerInfoCard = find("#mtOpenTrainerInfo");
+
+
+trainerInfoCard.onclick = openTrainerInformation;
+
+trainerInfoCard.onkeydown = event => {
+
+    if (event.key === "Enter" || event.key === " ") {
+
+        event.preventDefault();
+        openTrainerInformation();
+
+    }
+
+};
+
+infoBack.onclick = () => {
+
+    infoPanel.hidden = true;
+
+    savedProfileDisplay.forEach(item => {
+
+        if (item.value) {
+
+            item.node.style.setProperty(
+                "display",
+                item.value,
+                item.priority
+            );
+
+        } else {
+
+            item.node.style.removeProperty("display");
+
+        }
+
+    });
+
+    profile.scrollTop = 0;
+
+};
+
 
             find("#mtProfileAvatar").textContent =
                 initials(trainer.name);
@@ -22790,5 +23092,240 @@ window.openGymSharePopup = async function () {
     }, { passive: false });
 
     syncSharePopupScroll();
+
+})();
+
+/* =========================================
+   GYM OS — ONE TIME NOTIFICATION BADGE
+   ========================================= */
+
+(function () {
+
+    const screen = window.matchMedia(
+        "(max-width: 767px)"
+    );
+
+    const lifetime = 14 * 86400000;
+
+    let checking = false;
+    let previousPage = null;
+    let previousUID = null;
+    let showDot = false;
+    let navigationVersion = 0;
+
+    function visible() {
+
+        const workspace =
+            document.getElementById("workspace");
+
+        return screen.matches &&
+            !document.hidden &&
+            workspace &&
+            !workspace.hidden &&
+            typeof activeUID !== "undefined" &&
+            Boolean(activeUID);
+    }
+
+    function paintDot() {
+
+        const bell = document.querySelector(
+            '#gymMobileHeader button[aria-label="Notifications"]'
+        );
+
+        if (!bell) return;
+
+        bell.querySelectorAll(".gm-dot")
+            .forEach(dot => dot.remove());
+
+        if (showDot && page !== "Notifications") {
+
+            const dot = document.createElement("i");
+
+            dot.className = "gm-dot gon-trainer-dot";
+
+            bell.appendChild(dot);
+        }
+    }
+
+    async function checkNotifications() {
+
+        if (!visible() || checking) return;
+
+        const session = captureSettingsSession();
+        const uid = activeUID;
+        const version = navigationVersion;
+
+        checking = true;
+
+        try {
+
+            const now = Date.now();
+
+            const key =
+                "gymos_notification_delivered_v1_" + uid;
+
+            let seen = {};
+
+            try {
+
+                seen = JSON.parse(
+                    localStorage.getItem(key) || "{}"
+                ) || {};
+
+            } catch {
+
+                seen = {};
+            }
+
+            const alerts = [];
+
+            db.members.forEach(m => {
+
+                const state = status(m);
+
+                if (!["Expiring", "Expired"]
+                    .includes(state)) return;
+
+                const time = Date.parse(m.end) -
+                    (state === "Expiring"
+                        ? 2 * 86400000 : 0);
+
+                alerts.push({
+                    id: `member:${m.id}:${m.end}:${state}`,
+                    time
+                });
+            });
+
+            const result = await secureRequest(
+                "/api/team/share-dashboard",
+                "GET"
+            );
+
+            if (!visible() ||
+                !isSettingsSessionValid(session) ||
+                activeUID !== uid) return;
+
+            if (result.success &&
+                Array.isArray(result.requests)) {
+
+                result.requests
+                    .filter(r => r.status === "pending")
+                    .forEach(r => {
+
+                        const time =
+                            typeof r.createdAt === "number"
+                                ? r.createdAt
+                                : Date.parse(r.createdAt);
+
+                        alerts.push({
+                            id: `trainer:${r.id}:${time}`,
+                            time
+                        });
+                    });
+            }
+
+            const recent = alerts.filter(item =>
+
+                Number.isFinite(item.time) &&
+                now >= item.time &&
+                now - item.time < lifetime
+
+            );
+
+            let hasNew = false;
+
+            recent.forEach(item => {
+
+                if (!seen[item.id]) {
+
+                    hasNew = true;
+
+                    seen[item.id] = item.time;
+                }
+            });
+
+            Object.keys(seen).forEach(id => {
+
+                if (now - seen[id] >= lifetime) {
+                    delete seen[id];
+                }
+            });
+
+            localStorage.setItem(
+                key,
+                JSON.stringify(seen)
+            );
+
+            if (
+                hasNew &&
+                page !== "Notifications" &&
+                version === navigationVersion
+            ) {
+                showDot = true;
+            }
+
+            if (page === "Notifications") {
+                showDot = false;
+            }
+
+            paintDot();
+
+        } catch (error) {
+
+            console.warn(
+                "Notification check:",
+                error.message
+            );
+
+        } finally {
+
+            checking = false;
+        }
+    }
+
+    const oldRender = render;
+
+    render = function (...args) {
+
+        if (
+            previousPage !== page ||
+            previousUID !== activeUID
+        ) {
+
+            showDot = false;
+
+            navigationVersion++;
+
+            previousPage = page;
+            previousUID = activeUID;
+        }
+
+        const result = oldRender.apply(this, args);
+
+        paintDot();
+
+        checkNotifications();
+
+        return result;
+    };
+
+    setInterval(checkNotifications, 15000);
+
+    document.addEventListener(
+        "visibilitychange",
+        () => {
+
+            showDot = false;
+
+            navigationVersion++;
+
+            if (!document.hidden) {
+
+                paintDot();
+
+                checkNotifications();
+            }
+        }
+    );
 
 })();
